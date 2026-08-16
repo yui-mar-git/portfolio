@@ -2014,7 +2014,7 @@ function renderShop() {
       townItems.appendChild(div);
     });
 
-    // 4. ランダム未所持レリック枠（そのショップで固定 / 購入済みはSOLDOUT）
+    // 4. ランダム未所持レリック枠（そのショップで固定 / 購入済みは売約済）
     if (shopRelicId) {
       const relic = RELIC_DB[shopRelicId];
       const div = document.createElement('div');
@@ -2028,14 +2028,18 @@ function renderShop() {
       btn.appendChild(img);
 
       if (shopRelicBought || player.relics.includes(shopRelicId)) {
-        // 購入済み → SOLDOUT
-        btn.style.opacity = '0.2';
+        // 購入済み → 購入ボタンと同形のグレーアウトボタンで表示
+        btn.style.opacity = '0.5';
         btn.style.cursor = 'not-allowed';
-        const soldText = document.createElement('span');
-        soldText.classList.add('rl-js-style-19');
-        soldText.textContent = 'SOLDOUT';
+        const soldBtn = document.createElement('button');
+        soldBtn.className = 'btn btn-sm';
+        soldBtn.classList.add('rl-js-style-20');
+        soldBtn.textContent = '売約済';
+        soldBtn.disabled = true;
+        soldBtn.style.opacity = '0.45';
+        soldBtn.style.cursor = 'not-allowed';
         div.appendChild(btn);
-        div.appendChild(soldText);
+        div.appendChild(soldBtn);
       } else {
         btn.addEventListener('click', () => {
           showItemDetailModal(relic, 'relic');
@@ -2084,13 +2088,18 @@ function renderShop() {
     btnB.appendChild(imgB);
 
     if (hasBlackCard) {
-      btnB.style.opacity = '0.2';
+      // 購入済み → 購入ボタンと同形のグレーアウトボタンで表示
+      btnB.style.opacity = '0.5';
       btnB.style.cursor = 'not-allowed';
-      const boughtText = document.createElement('span');
-      boughtText.classList.add('rl-js-style-19');
-      boughtText.textContent = 'SOLDOUT';
+      const soldBtnB = document.createElement('button');
+      soldBtnB.className = 'btn btn-sm';
+      soldBtnB.classList.add('rl-js-style-20');
+      soldBtnB.textContent = '売約済';
+      soldBtnB.disabled = true;
+      soldBtnB.style.opacity = '0.45';
+      soldBtnB.style.cursor = 'not-allowed';
       divB.appendChild(btnB);
-      divB.appendChild(boughtText);
+      divB.appendChild(soldBtnB);
     } else {
       btnB.addEventListener('click', () => {
         showItemDetailModal(blackCard, 'relic');
