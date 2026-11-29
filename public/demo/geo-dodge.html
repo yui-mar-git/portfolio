@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幾何ドッジ</title>
+<style>
+  /* Layout: single dark "arcade console" column; one bold game panel, two quiet reference panels below. */
+  :root {
+    /* 白黒 + 5 hues x 3 tones = 17 fixed colors. Nothing else is used anywhere. */
+    --white:#FFFFFF; --black:#141414;
+    --blue-l:#B9C4D6; --blue:#5C6E8C; --blue-d:#313D52;
+    --teal-l:#A9D8D0; --teal:#3F9C8F; --teal-d:#234F49;
+    --green-l:#BFDBB0; --green:#67A54F; --green-d:#37572B;
+    --amber-l:#F2D7A0; --amber:#D59B38; --amber-d:#8A6016;
+    --red-l:#F0ADA4; --red:#D04E40; --red-d:#7C271E;
+
+    /* Roles mapped onto the fixed palette */
+    --bg:var(--black);
+    --surface:var(--blue-d);
+    --ink:var(--white);
+    --muted:var(--blue-l);
+    --line:var(--blue);
+    --accent:var(--teal);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
+    letter-spacing: 0.02em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--teal-l);
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+  header p.lede {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 48ch;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .panel h2 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+  }
+  .panel .sub {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  /* --- Game --- */
+  .stage {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--blue);
+    background: var(--black);
+    touch-action: none;
+  }
+  canvas#game { display: block; width: 100%; height: auto; }
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .hud .score { font-size: 1.5rem; font-weight: 800; }
+  .hud .label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal-l); }
+  .hud .best { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 24px;
+    background: color-mix(in srgb, var(--black) 78%, transparent);
+  }
+  .overlay h3 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+  .overlay p { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 30ch; }
+  .overlay .final { font-size: 1.1rem; color: var(--amber-l); font-variant-numeric: tabular-nums; }
+  button.btn {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 26px;
+    background: var(--teal);
+    color: var(--black);
+    letter-spacing: 0.02em;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button.btn:hover { background: var(--teal-l); }
+  button.btn:active { transform: scale(0.96); }
+  button.btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  button.btn.ghost { background: transparent; color: var(--teal-l); border: 1px solid var(--teal); }
+  button.btn.ghost:hover { background: var(--teal-d); color: var(--white); }
+  .hint { margin-top: 12px; font-size: 0.78rem; color: var(--blue-l); text-align: center; }
+
+  /* --- Asset grid --- */
+  .asset-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .asset-wrap { width: 100%; max-width: 360px; margin: 4px auto 0; }
+  .asset-wrap svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+  /* --- Legend / palette --- */
+  .legend p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+  .legend p .jp { color: var(--white); }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 420px) { .swatches { grid-template-columns: repeat(4, 1fr); } }
+  .sw {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sw .chip {
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--white) 22%, transparent);
+  }
+  .sw .name { font-size: 0.6rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  footer { color: var(--blue); font-size: 0.75rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { button.btn { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Phone → Cloud → Code</p>
+    <h1>幾何ドッジ</h1>
+    <p class="lede">スマホから依頼し、クラウド上で生成した単一ページのデモ。ゲーム・素材・パレットのすべてをコードで描画しています。外部素材は一切ありません。</p>
+  </header>
+
+  <!-- 1. GAME -->
+  <section class="panel" aria-label="ミニゲーム">
+    <h2>ミニゲーム — Dodge</h2>
+    <p class="sub">落ちてくる図形を避けるだけ。生存時間がスコア。</p>
+    <div class="hud">
+      <div>
+        <div class="label">Score</div>
+        <div class="score" id="score">0.0</div>
+      </div>
+      <div class="best" id="best">Best 0.0</div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="game" width="300" height="400"></canvas>
+      <div class="overlay" id="overlay">
+        <h3 id="ov-title">幾何ドッジ</h3>
+        <p id="ov-text">円を左右に動かして、落ちてくる四角と三角を避けよう。だんだん速くなります。</p>
+        <p class="final" id="ov-final" hidden></p>
+        <button class="btn" id="startBtn">スタート</button>
+      </div>
+    </div>
+    <p class="hint">PC: ← → または A / D キー・ドラッグ　｜　スマホ: 指でドラッグ</p>
+  </section>
+
+  <!-- 2. ASSETS -->
+  <section class="panel" aria-label="素材セット">
+    <div class="asset-head">
+      <div>
+        <h2>没個性的アセット</h2>
+        <p class="sub">円・四角・三角・線の規則的な組み合わせ（4×4）。純ベクター。</p>
+      </div>
+      <button class="btn ghost" id="dlBtn">SVGを保存</button>
+    </div>
+    <div class="asset-wrap" id="assetWrap"></div>
+  </section>
+
+  <!-- 3. LEGEND -->
+  <section class="panel legend" aria-label="凡例">
+    <h2>制約の宣言</h2>
+    <p><span class="jp">外部素材・AI生成物は不使用。すべてコードで描画。色は白黒＋5色×濃淡3（計17色）に限定。</span></p>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <footer>Canvas &amp; SVG プリミティブのみ — 17色固定パレット</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Fixed palette: 白黒 + 5 hues x 3 tones = 17 colors. Nothing else. ----
+  var PAL = {
+    white:"#FFFFFF", black:"#141414",
+    blueL:"#B9C4D6", blue:"#5C6E8C", blueD:"#313D52",
+    tealL:"#A9D8D0", teal:"#3F9C8F", tealD:"#234F49",
+    greenL:"#BFDBB0", green:"#67A54F", greenD:"#37572B",
+    amberL:"#F2D7A0", amber:"#D59B38", amberD:"#8A6016",
+    redL:"#F0ADA4", red:"#D04E40", redD:"#7C271E"
+  };
+
+  // =====================================================================
+  //  1. GAME
+  // =====================================================================
+  var VW = 300, VH = 400;               // virtual world units
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var stage = document.getElementById("stage");
+  var overlay = document.getElementById("overlay");
+  var ovTitle = document.getElementById("ov-title");
+  var ovText = document.getElementById("ov-text");
+  var ovFinal = document.getElementById("ov-final");
+  var startBtn = document.getElementById("startBtn");
+  var scoreEl = document.getElementById("score");
+  var bestEl = document.getElementById("best");
+
+  var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  var scale = 1; // backing pixels per virtual unit
+
+  function fit() {
+    var cssW = stage.clientWidth || 300;
+    var cssH = cssW * VH / VW;
+    canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    scale = canvas.width / VW;
+  }
+
+  var STATE = { START: 0, PLAY: 1, OVER: 2 };
+  var state = STATE.START;
+
+  var player, obstacles, elapsed, spawnTimer, best = 0;
+  var targetX = VW / 2;          // where the player wants to be (pointer/keys)
+  var keyLeft = false, keyRight = false;
+
+  function reset() {
+    player = { x: VW / 2, y: VH - 42, r: 11 };
+    targetX = player.x;
+    obstacles = [];
+    elapsed = 0;
+    spawnTimer = 0;
+  }
+
+  function startGame() {
+    reset();
+    state = STATE.PLAY;
+    overlay.hidden = true;
+    ovFinal.hidden = true;
+  }
+
+  function gameOver() {
+    state = STATE.OVER;
+    if (elapsed > best) best = elapsed;
+    bestEl.textContent = "Best " + best.toFixed(1);
+    ovTitle.textContent = "ゲームオーバー";
+    ovText.textContent = "図形に当たりました。もう一度挑戦しよう。";
+    ovFinal.textContent = "スコア " + elapsed.toFixed(1) + " 秒";
+    ovFinal.hidden = false;
+    startBtn.textContent = "リスタート";
+    overlay.hidden = false;
+  }
+
+  function spawn() {
+    var isTri = Math.random() < 0.5;
+    var size = 16 + Math.random() * 16;          // 16..32
+    var margin = size + 6;
+    var x = margin + Math.random() * (VW - margin * 2);
+    obstacles.push({
+      x: x, y: -size,
+      type: isTri ? "tri" : "sq",
+      size: size,
+      rot: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 2.2,
+      r: isTri ? size * 0.52 : size * 0.62     // collision radius
+    });
+  }
+
+  function update(dt) {
+    elapsed += dt;
+
+    // difficulty ramps with time
+    var fallSpeed = 95 + elapsed * 7.5;          // virtual units / sec
+    var spawnEvery = Math.max(0.33, 0.95 - elapsed * 0.02);
+
+    // player movement: keyboard nudges target, pointer sets it
+    var kv = 0;
+    if (keyLeft) kv -= 1;
+    if (keyRight) kv += 1;
+    if (kv !== 0) targetX += kv * 230 * dt;
+    targetX = Math.max(player.r, Math.min(VW - player.r, targetX));
+    // ease toward target for smoothness
+    player.x += (targetX - player.x) * Math.min(1, dt * 18);
+    player.x = Math.max(player.r, Math.min(VW - player.r, player.x));
+
+    spawnTimer += dt;
+    while (spawnTimer >= spawnEvery) {
+      spawnTimer -= spawnEvery;
+      spawn();
+    }
+
+    for (var i = obstacles.length - 1; i >= 0; i--) {
+      var o = obstacles[i];
+      o.y += fallSpeed * dt;
+      o.rot += o.spin * dt;
+      if (o.y - o.size > VH) {
+        obstacles.splice(i, 1);
+        continue;
+      }
+      var dx = o.x - player.x, dy = o.y - player.y;
+      if (dx * dx + dy * dy < (o.r + player.r) * (o.r + player.r)) {
+        gameOver();
+        return;
+      }
+    }
+
+    scoreEl.textContent = elapsed.toFixed(1);
+  }
+
+  function drawGrid() {
+    ctx.strokeStyle = PAL.blueD;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var gx = 0; gx <= VW; gx += 30) {
+      ctx.moveTo(Math.round(gx) + 0.5, 0);
+      ctx.lineTo(Math.round(gx) + 0.5, VH);
+    }
+    for (var gy = 0; gy <= VH; gy += 30) {
+      ctx.moveTo(0, Math.round(gy) + 0.5);
+      ctx.lineTo(VW, Math.round(gy) + 0.5);
+    }
+    ctx.stroke();
+  }
+
+  function drawObstacle(o) {
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.rot);
+    if (o.type === "sq") {
+      var h = o.size * 0.72;
+      ctx.fillStyle = PAL.amber;
+      ctx.strokeStyle = PAL.amberD;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(-h, -h, h * 2, h * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      var s = o.size * 0.95;
+      ctx.fillStyle = PAL.red;
+      ctx.strokeStyle = PAL.redD;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.lineTo(s * 0.866, s * 0.5);
+      ctx.lineTo(-s * 0.866, s * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+    ctx.fillStyle = PAL.teal;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = PAL.tealL;
+    ctx.stroke();
+    // inner dot
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = PAL.white;
+    ctx.fill();
+  }
+
+  function render() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(0, 0, VW, VH);
+    drawGrid();
+    for (var i = 0; i < obstacles.length; i++) drawObstacle(obstacles[i]);
+    if (state !== STATE.START) drawPlayer();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  var last = 0;
+  function loop(ts) {
+    if (!last) last = ts;
+    var dt = (ts - last) / 1000;
+    last = ts;
+    if (dt > 0.05) dt = 0.05;           // clamp big gaps (tab switch)
+    if (state === STATE.PLAY) update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ---- input ----
+  function pointerX(clientX) {
+    var rect = canvas.getBoundingClientRect();
+    var rel = (clientX - rect.left) / rect.width;
+    return Math.max(0, Math.min(1, rel)) * VW;
+  }
+  var dragging = false;
+  stage.addEventListener("pointerdown", function (e) {
+    if (state !== STATE.PLAY) return;
+    dragging = true;
+    targetX = pointerX(e.clientX);
+    if (stage.setPointerCapture) { try { stage.setPointerCapture(e.pointerId); } catch (_) {} }
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!dragging || state !== STATE.PLAY) return;
+    targetX = pointerX(e.clientX);
+    e.preventDefault();
+  });
+  window.addEventListener("pointerup", function () { dragging = false; });
+
+  window.addEventListener("keydown", function (e) {
+    var k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a") { keyLeft = true; e.preventDefault(); }
+    else if (k === "arrowright" || k === "d") { keyRight = true; e.preventDefault(); }
+    else if ((k === " " || k === "enter") && state !== STATE.PLAY) { startGame(); }
+  });
+  window.addEventListener("keyup", function (e) {
+    var k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a") keyLeft = false;
+    else if (k === "arrowright" || k === "d") keyRight = false;
+  });
+
+  startBtn.addEventListener("click", startGame);
+  window.addEventListener("resize", fit);
+
+  // boot
+  fit();
+  reset();
+  render();
+  requestAnimationFrame(loop);
+  // expose minimal hook for headless sanity check
+  window.__game = { get state() { return state; }, get count() { return obstacles.length; }, startGame: startGame };
+
+  // =====================================================================
+  //  2. GENERIC SVG ASSET SET (systematic, drawn from primitives only)
+  // =====================================================================
+  var COLS = [
+    { l: PAL.blueL,  b: PAL.blue,  d: PAL.blueD  },
+    { l: PAL.tealL,  b: PAL.teal,  d: PAL.tealD  },
+    { l: PAL.greenL, b: PAL.green, d: PAL.greenD },
+    { l: PAL.amberL, b: PAL.amber, d: PAL.amberD }
+  ];
+  var ROWS = ["circle", "square", "triangle", "cross"];
+  var T = 80, GAP = 8, N = 4;
+  var DIM = N * T + (N + 1) * GAP;   // 360
+
+  function primitive(kind, cx, cy, col) {
+    var g = "";
+    // backplate: plain light square with thin black keyline — characterless base
+    switch (kind) {
+      case "circle":
+        g += '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="' + col.b + '"/>';
+        g += '<circle cx="' + cx + '" cy="' + cy + '" r="11" fill="' + col.d + '"/>';
+        break;
+      case "square":
+        g += '<rect x="' + (cx - 22) + '" y="' + (cy - 22) + '" width="44" height="44" fill="' + col.b + '"/>';
+        g += '<rect x="' + (cx - 9) + '" y="' + (cy - 9) + '" width="18" height="18" fill="' + col.d + '"/>';
+        break;
+      case "triangle":
+        g += '<polygon points="' + cx + ',' + (cy - 24) + ' ' + (cx + 22) + ',' + (cy + 18) + ' ' + (cx - 22) + ',' + (cy + 18) + '" fill="' + col.b + '"/>';
+        g += '<polygon points="' + cx + ',' + (cy + 16) + ' ' + (cx - 12) + ',' + (cy - 6) + ' ' + (cx + 12) + ',' + (cy - 6) + '" fill="' + col.d + '"/>';
+        break;
+      case "cross":
+        g += '<rect x="' + (cx - 24) + '" y="' + (cy - 4) + '" width="48" height="8" fill="' + col.b + '"/>';
+        g += '<rect x="' + (cx - 4) + '" y="' + (cy - 24) + '" width="8" height="48" fill="' + col.b + '"/>';
+        g += '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + col.d + '"/>';
+        break;
+    }
+    return g;
+  }
+
+  function buildSVG() {
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + DIM + ' ' + DIM + '" width="' + DIM + '" height="' + DIM + '" role="img" aria-label="没個性的な幾何アセット 4x4">';
+    s += '<rect width="' + DIM + '" height="' + DIM + '" fill="' + PAL.black + '"/>';
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var col = COLS[c];
+        var x = GAP + c * (T + GAP);
+        var y = GAP + r * (T + GAP);
+        var cx = x + T / 2, cy = y + T / 2;
+        s += '<g>';
+        s += '<rect x="' + x + '" y="' + y + '" width="' + T + '" height="' + T + '" rx="6" fill="' + col.l + '" stroke="' + PAL.black + '" stroke-width="2"/>';
+        s += primitive(ROWS[r], cx, cy, col);
+        s += '</g>';
+      }
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  var svgMarkup = buildSVG();
+  document.getElementById("assetWrap").innerHTML = svgMarkup;
+
+  document.getElementById("dlBtn").addEventListener("click", function () {
+    var file = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgMarkup;
+    var blob = new Blob([file], { type: "image/svg+xml" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "geometric-asset-set.svg";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  // =====================================================================
+  //  3. PALETTE SWATCHES (17)
+  // =====================================================================
+  var SW = [
+    ["White", "#FFFFFF"], ["Black", "#141414"],
+    ["Blue L", "#B9C4D6"], ["Blue", "#5C6E8C"], ["Blue D", "#313D52"],
+    ["Teal L", "#A9D8D0"], ["Teal", "#3F9C8F"], ["Teal D", "#234F49"],
+    ["Green L", "#BFDBB0"], ["Green", "#67A54F"], ["Green D", "#37572B"],
+    ["Amber L", "#F2D7A0"], ["Amber", "#D59B38"], ["Amber D", "#8A6016"],
+    ["Red L", "#F0ADA4"], ["Red", "#D04E40"], ["Red D", "#7C271E"]
+  ];
+  var swWrap = document.getElementById("swatches");
+  var frag = document.createDocumentFragment();
+  SW.forEach(function (p) {
+    var cell = document.createElement("div");
+    cell.className = "sw";
+    var chip = document.createElement("div");
+    chip.className = "chip";
+    chip.style.background = p[1];
+    var name = document.createElement("div");
+    name.className = "name";
+    name.textContent = p[0] + " " + p[1];
+    cell.appendChild(chip);
+    cell.appendChild(name);
+    frag.appendChild(cell);
+  });
+  swWrap.appendChild(frag);
+})();
+</script>
+</body>
+</html>
