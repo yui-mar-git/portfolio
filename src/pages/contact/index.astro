@@ -39,13 +39,17 @@ if (Astro.request.method === 'POST') {
         const resultData = await result.json();
         isVerified = !!resultData.success;
         if (!isVerified) {
-          const errorCodeStr = JSON.stringify(resultData['error-codes'] || resultData);
-          const keyStatus = secretKey ? '取得成功' : '取得失敗(undefined)';
-          errorMsg = `ボット判定されました。理由: ${errorCodeStr} (Secret: ${keyStatus})`;
-          console.error('Turnstile verification failed:', resultData);
+          // 詳細（エラーコード等）は画面に出さず、サーバーログにだけ残す
+          errorMsg = 'ボット判定により送信できませんでした。ページを再読み込みして、もう一度お試しください。';
+          console.error('Turnstile verification failed:', resultData['error-codes'] || resultData);
         }
-      } else {
+      } else if (import.meta.env.DEV) {
+        // ローカル開発（npm run dev）のみ、シークレット未設定でも通す
         isVerified = true;
+      } else {
+        // 本番でキーが未設定の場合は検証を素通りさせず、拒否する（fail-closed）
+        errorMsg = '現在このフォームは利用できません。時間をおいて再度お試しください。';
+        console.error('TURNSTILE_SECRET_KEY is not configured; rejecting the request.');
       }
 
       if (isVerified) {
@@ -89,7 +93,7 @@ if (Astro.request.method === 'POST') {
     }
   } catch (err) {
     console.error(err);
-    errorMsg = `送信中にエラーが発生しました。理由: ${err.message || String(err)}`;
+    errorMsg = '送信中にエラーが発生しました。時間をおいて再度お試しください。';
   }
 }
 ---

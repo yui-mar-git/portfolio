@@ -6,6 +6,7 @@ import HowToPlayModal from '../components/common/HowToPlayModal.astro';
 import ConfigPanel from '../components/common/ConfigPanel.astro';
 import GameContainer from '../components/common/GameContainer.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
+import { nl2br } from '../lib/html';
 
 export interface TechItem {
   category: string;
@@ -218,7 +219,7 @@ const {
           projectData && (projectData.description || projectData.content) ? (
             <p
               class="description"
-              set:html={(projectData.description || projectData.content).replace(/\n/g, '<br>')}
+              set:html={nl2br(projectData.description || projectData.content)}
             />
           ) : (
             <p class="description">{descriptionFallback}</p>

@@ -5,6 +5,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import CertTree from '@/components/CertTree.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
+import { nl2br } from '@/lib/html';
 import type { MicroCMSSettings, MicroCMSProfile, MicroCMSListResponse } from '@/types/microcms';
 
 // microCMS からプロフィール設定を取得（取得失敗時はプレースホルダーでフォールバック）
@@ -99,7 +100,7 @@ Object.keys(systems).forEach((name) => {
       <section id="intro-section" class="profile-intro">
         <p>{settings.title}</p>
         <h2>{settings.name}</h2>
-        <p set:html={settings.bio.replace(/\n/g, '<br>')} />
+        <p set:html={nl2br(settings.bio)} />
       </section>
 
       <!-- 保有資格 -->
