@@ -1,4 +1,4 @@
-export interface UnitBaseData {
+interface UnitBaseData {
   cost: number;
   hp: number;
   attack: number;
@@ -12,7 +12,7 @@ export interface UnitBaseData {
 
 export type UnitType = 'sword' | 'shield' | 'mage' | 'butouka';
 
-export const BASE_UNIT_DB: Record<UnitType, UnitBaseData> = {
+const BASE_UNIT_DB: Record<UnitType, UnitBaseData> = {
   sword: {
     cost: 130,
     hp: 100,

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // 各ゲームの本体は Astro ページの <script src="..."> から読み込まれており、knip が辿れないためエントリとして指定する
+  "entry": [
+    "src/scripts/*/main.js",
+    // .claude/settings.json の PostToolUse フックから実行される
+    ".claude/hooks/*.mjs",
+    // スキルの手順書（SKILL.md）に従って手動で実行する
+    ".claude/skills/*/scripts/*.mjs",
+  ],
+  // BaseLayout.astro が BASE_URL を付けたパス（`${BASE_URL}/script.js`）で読み込んでおり、静的に解析できないため除外する
+  "ignore": ["public/script.js"],
+  // `npx astro check`（型チェック）が内部で使用するため、import されていなくても必要
+  "ignoreDependencies": [
+    "@astrojs/check",
+    // regression-check スキル専用。手順書どおりプロジェクト外の作業用フォルダに入れるため、依存には加えない
+    "puppeteer-core",
+  ],
+}

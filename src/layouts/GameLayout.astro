@@ -8,22 +8,22 @@ import GameContainer from '../components/common/GameContainer.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
 import { nl2br } from '../lib/html';
 
-export interface TechItem {
+interface TechItem {
   category: string;
   items: string;
 }
 
-export interface MaterialItem {
+interface MaterialItem {
   name: string;
   url: string;
 }
 
-export interface MaterialCategory {
+interface MaterialCategory {
   category: string;
   items: MaterialItem[];
 }
 
-export interface Props {
+interface Props {
   title: string;
   pageId: string;
   pageLabel: string;
@@ -212,10 +212,10 @@ const {
       <section class="project-details">
         <h2>概要</h2>
         {
-          projectData && (projectData.description || projectData.content) ? (
+          projectData?.description ? (
             <p
               class="description"
-              set:html={nl2br(projectData.description || projectData.content)}
+              set:html={nl2br(projectData.description)}
             />
           ) : (
             <p class="description">{descriptionFallback}</p>
@@ -260,7 +260,7 @@ const {
                         <th>{mat.category}</th>
                         <td>
                           {mat.items.map((item, index) => (
-                            <span key={item.name}>
+                            <span>
                               <a href={item.url} target="_blank" rel="noopener noreferrer">
                                 {item.name}
                               </a>

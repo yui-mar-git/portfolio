@@ -53,9 +53,12 @@ try {
   console.warn('microCMSからの制作物一覧取得に失敗しました。フォールバックを使用します:', err);
 }
 
+// 各ページが `export const pageTitle` で公開しているタイトル
+type PageModule = { url?: string; pageTitle?: string };
+
 // フォールバック: microCMSが空の場合のみ Astro.glob から自動生成
 if (portfolioChildren.length === 0) {
-  const rawPortfolioFiles = await Astro.glob('./portfolio/**/index.astro');
+  const rawPortfolioFiles = await Astro.glob<PageModule>('./portfolio/**/index.astro');
   portfolioChildren = rawPortfolioFiles
     .filter((file) => {
       const url = file.url || '';
@@ -64,7 +67,7 @@ if (portfolioChildren.length === 0) {
     .map((file) => {
       const parts = (file.url || '').split('/').filter(Boolean);
       return {
-        title: file.pageTitle || file.frontmatter?.title || parts[parts.length - 1] || '制作物',
+        title: file.pageTitle || parts[parts.length - 1] || '制作物',
         url: file.url || '',
         parts,
         children: [],
@@ -73,7 +76,7 @@ if (portfolioChildren.length === 0) {
 }
 
 // Astro.glob で全ページの存在と第一階層ナビを動的フェッチ
-const allPageImports = await Astro.glob('/src/pages/**/index.astro');
+const allPageImports = await Astro.glob<PageModule>('/src/pages/**/index.astro');
 
 // 第一階層のメインページ群を動的に抽出し、ナビ順に自動ソート
 const mainChildren = allPageImports
@@ -87,7 +90,7 @@ const mainChildren = allPageImports
   .map((p) => {
     const cleanUrl = (p.url || '').replace(base, '').replace(/^\/+|\/+$/g, '');
     const key = cleanUrl.split('/')[0] || '';
-    const title = titleMap[key] || p.pageTitle || p.frontmatter?.title || key;
+    const title = titleMap[key] || p.pageTitle || key;
     const parts = (p.url || '').split('/').filter(Boolean);
     const children = key === 'portfolio' ? portfolioChildren : [];
     return {
@@ -319,7 +322,7 @@ const sitemapTree = [
 
                 <p class="api-note">
                   ※ このセクションは、e-Gov法令API
-                  を使用し、毎時定期バッチにて指定の法令からランダムな条文を抽出して表示するデモ実装です。
+                  を使用し、1日1回（日本時間0時）の定期ビルドにて指定の法令からランダムな条文を抽出して表示するデモ実装です。
                 </p>
               </div>
             </section>

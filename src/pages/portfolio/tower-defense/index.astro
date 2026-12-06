@@ -6,7 +6,7 @@ import { fetchMicroCMS } from '../../../lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/microcms';
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
-const projectData = portfolioResponse.contents.find((c) => c.url.includes('/tower-defense/'));
+const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/tower-defense/'));
 
 const techStack = [
   { category: '言語', items: 'JavaScript, TypeScript' },
@@ -36,12 +36,7 @@ const materialCategories = [
     items: [
       { name: '魔王魂', url: 'https://maou.audio/' },
       { name: '効果音ラボ', url: 'https://soundeffect-lab.info/' },
-      { name: 'PANICPUMPKIN', url: 'http://pansound.com/panicpumpkin/' },
     ],
-  },
-  {
-    category: 'アイコン',
-    items: [{ name: 'Simple Icons（CC0 1.0 Universal）', url: 'https://simpleicons.org/' }],
   },
 ];
 ---

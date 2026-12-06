@@ -409,7 +409,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
 /**
  * MonsterMeta から EnemyTemplate オブジェクトを自動生成する変換関数
  */
-export function createEnemyTemplateFromMonster(m: MonsterMeta): EnemyTemplate {
+function createEnemyTemplateFromMonster(m: MonsterMeta): EnemyTemplate {
   return {
     name: m.name,
     hp: m.hp,
@@ -435,7 +435,7 @@ export function createEnemyTemplateFromMonster(m: MonsterMeta): EnemyTemplate {
 /**
  * MONSTER_DB の単一マスタから動的生成する敵テンプレート集
  */
-export const enemyTemplates = {
+const enemyTemplates = {
   get early(): EnemyTemplate[] {
     return Object.values(MONSTER_DB)
       .filter((m) => m.pools?.includes('early'))
