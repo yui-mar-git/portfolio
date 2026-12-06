@@ -5,6 +5,7 @@
  */
 
 import { TD_ACHIEVEMENTS } from '../../data/tower-defense/achievements';
+import { bindModalButton, bindVolumeSlider, closeModal, openModal } from '../common/game-modals.js';
 import { calculateUnitStats } from '../../data/tower-defense/units';
 import { STAGE_CONFIGS } from '../../data/tower-defense/stages';
 
@@ -1403,29 +1404,15 @@ if (_modalOverlay) {
   });
 }
 
-const _credBtn = document.getElementById('credits-btn');
-if (_credBtn) {
-  _credBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    playSE('cursor');
-    document.getElementById('config-modal')?.classList.remove('active');
-    document.getElementById('credits-modal')?.classList.add('active');
-    document.getElementById('modal-overlay')?.classList.add('active');
-  });
-  _credBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-  _credBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-}
-const _closeCredBtn = document.getElementById('close-credits-btn');
-if (_closeCredBtn) {
-  _closeCredBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    playSE('cursor');
-    document.getElementById('credits-modal')?.classList.remove('active');
-    document.getElementById('modal-overlay')?.classList.remove('active');
-  });
-  _closeCredBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-  _closeCredBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-}
+bindModalButton('credits-btn', () => {
+  playSE('cursor');
+  document.getElementById('config-modal')?.classList.remove('active');
+  openModal('credits-modal');
+});
+bindModalButton('close-credits-btn', () => {
+  playSE('cursor');
+  closeModal('credits-modal');
+});
 
 const howtoBtn = document.getElementById('howto-btn');
 const closeHowtoBtn = document.getElementById('close-howto-btn');
@@ -1498,19 +1485,13 @@ document.addEventListener('click', (e) => {
   }
 });
 
-const seVolumeInput = document.getElementById('se-volume');
-if (seVolumeInput) {
-  seVolumeInput.addEventListener('input', (e) => {
-    configSeVolume = parseFloat(e.target.value) / 100;
-  });
-}
-const bgmVolumeInput = document.getElementById('bgm-volume');
-if (bgmVolumeInput) {
-  bgmVolumeInput.addEventListener('input', (e) => {
-    configBgmVolume = parseFloat(e.target.value) / 100;
-    if (currentBgmAudio) currentBgmAudio.volume = configBgmVolume;
-  });
-}
+bindVolumeSlider('se-volume', (volume) => {
+  configSeVolume = volume;
+});
+bindVolumeSlider('bgm-volume', (volume) => {
+  configBgmVolume = volume;
+  if (currentBgmAudio) currentBgmAudio.volume = configBgmVolume;
+});
 
 } // end __initGame
 

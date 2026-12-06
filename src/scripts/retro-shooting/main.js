@@ -19,6 +19,7 @@ import bgmMain from '../../assets/games/retro-shooting/audio/bgm/maou_game_town2
 import bgmAchieve from '../../assets/games/retro-shooting/audio/bgm/maou_game_town16.mp3';
 import { STG_ACHIEVEMENTS } from '../../data/retro-shooting/achievements';
 import { getWaveConfig, ENEMY_SCORES } from '../../data/retro-shooting/waves';
+import { setupAchievementsUI } from '../common/achievements-ui.js';
 
 const STORAGE_KEY = 'stg_high_score';
 let highScore = 0;
@@ -26,7 +27,7 @@ let highScore = 0;
 function loadHighScore() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
-    highScore = parseInt(saved, 10) || 0;
+    highScore = Number.parseInt(saved, 10) || 0;
   }
 }
 
@@ -935,74 +936,20 @@ function renderStgAchievements() {
   });
 }
 
-const btnOpenAchievements = document.getElementById('btn-open-achievements');
-const achievementsScreen = document.getElementById('achievements-screen');
-const btnCloseAchievements = document.getElementById('btn-close-achievements');
-const btnBackAchievements = document.getElementById('btn-back-achievements');
-const btnAchieveDetailClose = document.getElementById('btn-achieve-detail-close');
-
-const btnResetData = document.getElementById('btn-reset-data');
-const dataResetModal = document.getElementById('data-reset-modal');
-const btnCancelReset = document.getElementById('btn-cancel-reset');
-const btnConfirmReset = document.getElementById('btn-confirm-reset');
-
-if (btnOpenAchievements) {
-  btnOpenAchievements.addEventListener('click', () => {
-    playSE('confirm');
+setupAchievementsUI({
+  tabBarId: 'stg-achieve-tab-bar',
+  playSE,
+  onOpen: () => {
     playBGM(bgmAchieve);
     renderStgAchievements();
-    if (achievementsScreen) achievementsScreen.style.display = 'flex';
-  });
-}
-
-document.querySelectorAll('#stg-achieve-tab-bar .achieve-tab').forEach(tabBtn => {
-  tabBtn.addEventListener('click', (e) => {
-    playSE('confirm');
-    document.querySelectorAll('#stg-achieve-tab-bar .achieve-tab').forEach(b => b.classList.remove('active'));
-    e.currentTarget.classList.add('active');
-    currentStgAchieveTab = e.currentTarget.dataset.tab;
+  },
+  onTabChange: (tab) => {
+    currentStgAchieveTab = tab;
     renderStgAchievements();
-  });
+  },
+  onClose: stopBGM,
+  clearSaveData: () => localStorage.removeItem(STORAGE_KEY),
 });
-
-if (btnAchieveDetailClose) {
-  btnAchieveDetailClose.addEventListener('click', () => {
-    playSE('cancel');
-    const modal = document.getElementById('achieve-detail-modal');
-    if (modal) modal.style.display = 'none';
-  });
-}
-
-function closeAchievementsScreen() {
-  playSE('cancel');
-  stopBGM();
-  if (achievementsScreen) achievementsScreen.style.display = 'none';
-}
-
-if (btnCloseAchievements) btnCloseAchievements.addEventListener('click', closeAchievementsScreen);
-if (btnBackAchievements) btnBackAchievements.addEventListener('click', closeAchievementsScreen);
-
-if (btnResetData) {
-  btnResetData.addEventListener('click', () => {
-    playSE('confirm');
-    if (dataResetModal) dataResetModal.style.display = 'flex';
-  });
-}
-
-if (btnCancelReset) {
-  btnCancelReset.addEventListener('click', () => {
-    playSE('cancel');
-    if (dataResetModal) dataResetModal.style.display = 'none';
-  });
-}
-
-if (btnConfirmReset) {
-  btnConfirmReset.addEventListener('click', () => {
-    playSE('confirm');
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  });
-}
 
 } // end __initGame
 

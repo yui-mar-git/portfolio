@@ -1,16 +1,3 @@
-import { fetchMicroCMS } from './microcms';
-import type { MicroCMSListResponse } from '@/types/microcms';
-
-export interface Article {
-  id: string;
-  title: string;
-  link: string;
-  pubDate: string;
-  source: 'Zenn' | 'Qiita' | 'note' | 'Hatena' | 'microCMS' | 'Blog';
-  description?: string;
-  thumbnail?: string;
-}
-
 export interface TechArticle {
   title: string;
   url: string;
@@ -119,7 +106,7 @@ async function parseRssFeed(url: string, source: 'Zenn' | 'note'): Promise<TechA
         if (dateRaw) {
           try {
             const parsed = new Date(dateRaw);
-            if (!isNaN(parsed.getTime())) {
+            if (!Number.isNaN(parsed.getTime())) {
               dateStr = parsed.toISOString().split('T')[0];
             } else {
               dateStr = dateRaw.split('T')[0] || dateRaw;
@@ -175,97 +162,4 @@ export async function getTechArticles(limit: number = 6): Promise<TechArticle[]>
     console.error('Failed to get tech articles:', e);
     return [];
   }
-}
-
-// 登録したい外部RSSフィードのURLリスト（旧互換用）
-export const RSS_FEED_URLS: { url: string; source: Article['source'] }[] = [
-  { url: `https://zenn.dev/${ZENN_USER_ID}/feed`, source: 'Zenn' },
-  { url: `https://note.com/${NOTE_USER_ID}/rss`, source: 'note' },
-];
-
-async function fetchRssFeedLegacy(feedUrl: string, source: Article['source']): Promise<Article[]> {
-  const items: Article[] = [];
-  try {
-    const res = await fetch(feedUrl);
-    if (!res.ok) return items;
-    const text = await res.text();
-    const matches = text.matchAll(/<item>([\s\S]*?)<\/item>|<entry>([\s\S]*?)<\/entry>/gi);
-    for (const match of matches) {
-      const block = match[1] || match[2];
-      const titleMatch = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
-      const linkMatch = block.match(
-        /<link[^>]*href="([^"]+)"|<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/i,
-      );
-      const dateMatch = block.match(
-        /<pubDate>([\s\S]*?)<\/pubDate>|<published>([\s\S]*?)<\/published>|<updated>([\s\S]*?)<\/updated>/i,
-      );
-      const descMatch = block.match(
-        /<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>|<summary>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/summary>/i,
-      );
-
-      const title = titleMatch ? titleMatch[1].trim() : '';
-      const link = linkMatch ? (linkMatch[1] || linkMatch[2] || '').trim() : '';
-      const dateRaw = dateMatch ? (dateMatch[1] || dateMatch[2] || dateMatch[3] || '').trim() : '';
-      const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, '').trim() : '';
-
-      if (title && link) {
-        items.push({
-          id: link,
-          title,
-          link,
-          pubDate: dateRaw ? new Date(dateRaw).toISOString().split('T')[0] : '',
-          source,
-          description: description.slice(0, 120),
-        });
-      }
-    }
-  } catch (e) {
-    console.warn(`Failed to fetch RSS feed from ${feedUrl}:`, e);
-  }
-  return items;
-}
-
-export async function getArticles(): Promise<Article[]> {
-  const articles: Article[] = [];
-
-  // Qiita API
-  const qiitaTech = await fetchQiitaArticles();
-  qiitaTech.forEach((q) => {
-    articles.push({
-      id: q.url,
-      title: q.title,
-      link: q.url,
-      pubDate: q.date,
-      source: 'Qiita',
-    });
-  });
-
-  // 外部RSS
-  for (const feed of RSS_FEED_URLS) {
-    const fetched = await fetchRssFeedLegacy(feed.url, feed.source);
-    articles.push(...fetched);
-  }
-
-  // microCMS からの取得
-  try {
-    const cmsRes = await fetchMicroCMS<MicroCMSListResponse<MicroCMSNote>>('notes', {
-      limit: '100',
-    });
-    if (cmsRes && cmsRes.contents) {
-      cmsRes.contents.forEach((item) => {
-        articles.push({
-          id: item.id,
-          title: item.title,
-          link: item.url || `/notes/${item.id}`,
-          pubDate: (item.publishedAt || item.createdAt).split('T')[0],
-          source: 'microCMS',
-          description: item.description || '',
-        });
-      });
-    }
-  } catch {
-    // microCMS 未作成時は安全にスルー
-  }
-
-  return articles.sort((a, b) => (a.pubDate < b.pubDate ? 1 : -1));
 }

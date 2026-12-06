@@ -75,7 +75,7 @@ function saveState() {
 
 export function unlockCard(cardId) {
   if (!cardId || !CARD_DB[cardId]) return;
-  const baseId = cardId.replace(/\+.*$/, '');
+  const baseId = cardId.split('+')[0];
   if (!unlockedCards.includes(baseId)) {
     unlockedCards.push(baseId);
     saveState();
