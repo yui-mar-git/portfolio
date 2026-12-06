@@ -10,6 +10,17 @@
 - **ボット対策とレートリミット。** 連絡フォームは Cloudflare Turnstile によるサーバー側検証に加え、Cloudflare KV による同一IPあたりのレートリミット(1時間あたり3回まで)を実施しています。なお連絡フォームの送信処理自体はデモ(ダミー)であり、実際のメール送信は行いません。
 - **意図的な noindex。** サイト全体を `noindex, nofollow` に設定しており、検索エンジンへのインデックスは行いません。
 
+## 自動チェックと監視
+
+コードと依存パッケージは、次の仕組みで継続的にチェックしています。
+
+- **CodeQL（GitHub Code Scanning）:** プルリクエストと `main` への push のたびに、JavaScript / TypeScript と GitHub Actions のワークフローを解析し、脆弱性につながるコードを検出します。
+- **Dependabot:** 依存パッケージの既知の脆弱性を検知し、修正版へ更新するプルリクエストを自動で作成します。
+- **Secret scanning と push protection:** API キーやトークンを誤ってコミットした場合に検出し、push の段階でブロックします。
+- **SonarQube Cloud:** バグ、脆弱性、セキュリティ上の注意点（Security Hotspot）を解析し、品質ゲートで判定します。
+- **CI（GitHub Actions）:** ワークフローの権限は読み取りのみ（`contents: read`）に絞り、依存パッケージのインストール時にはスクリプトを実行しない設定（`npm ci --ignore-scripts`）にしています。
+- **セキュリティヘッダー:** `public/_headers` で、クリックジャッキング対策（`X-Frame-Options`）、MIME スニッフィング対策（`X-Content-Type-Options`）、リファラーの制限、カメラ・マイク等の利用制限（`Permissions-Policy`）を設定しています。
+
 ## 脆弱性の報告方法
 
 このプロジェクトに関するセキュリティ上の問題を見つけた場合は、GitHub を通じてご連絡ください。

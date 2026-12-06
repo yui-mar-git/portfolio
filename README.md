@@ -27,21 +27,17 @@ Astro と Cloudflare Pages で構築したポートフォリオサイトです�
 
 ### 開発環境・ツール
 
-- **CI/CD:** GitHub Actions（毎日の定期ビルド）
-- **品質管理:** ESLint / Stylelint / Prettier / SonarQube Cloud（静的解析）
-- **エディタ・AIアシスタント:** Google Antigravity / Cursor / Google Gemini / Anthropic Claude / OpenAI ChatGPT
+- **CI:** GitHub Actions（プルリクエストごとの Lint・ビルド）
+- **品質管理:** ESLint / Stylelint / Prettier / SonarQube Cloud
+- **セキュリティ:** CodeQL / Dependabot / Secret scanning
+- **エディタ・AIアシスタント:** Google Antigravity / Google Gemini / Anthropic Claude / OpenAI ChatGPT
 
-## 🤖 AI を使った開発のしかた
+## 🔧 開発フローと品質管理
 
-AI に書かせたコードが冗長にならないよう、ルールと機械的なチェックで品質を保っています。
+プルリクエストごとに CI（Lint・ビルド）、SonarQube Cloud、CodeQL が自動で走り、その結果を確認してから `main` にマージしています。
+AI を使って開発していますが、共通のコーディング規約（[`AGENTS.md`](AGENTS.md)）と上記の自動チェックで品質を保っています。
 
-| 仕組み               | 置き場所                                                                 | 意図                                                                                 |
-| -------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| AGENTS.md            | [`AGENTS.md`](AGENTS.md)                                                 | すべての AI ツールに共通のコーディング規約。過剰な実装や冗長なコードを防ぐ           |
-| CLAUDE.md            | [`CLAUDE.md`](CLAUDE.md)                                                 | Claude Code に AGENTS.md を読み込ませる                                              |
-| add-game-page スキル | [`.claude/skills/add-game-page/`](.claude/skills/add-game-page/SKILL.md) | ゲームページの追加・修正と、クレジット表記の規則。該当する作業のときだけ読み込まれる |
-| ESLint / Stylelint   | `npm run lint`                                                           | AI が作業したあとに実行し、エラーをゼロにする                                        |
-| SonarQube Cloud      | 自動解析                                                                 | バグ、脆弱性、コードの重複を継続的に監視する                                         |
+詳しくは [開発フローと品質管理](docs/DEVELOPMENT.md) を参照してください。
 
 ## 🎮 収録ゲーム
 
@@ -77,5 +73,4 @@ AI に書かせたコードが冗長にならないよう、ルールと機械�
 
 ## 🔒 セキュリティ
 
-- Cloudflare Turnstileによるボット保護（お問い合わせフォーム）
-- APIキーなどの環境変数はCloudflare Pagesの環境変数管理機能を使用し、セキュアに運用
+セキュリティの方針と脆弱性の報告方法は [SECURITY.md](SECURITY.md) にまとめています。
