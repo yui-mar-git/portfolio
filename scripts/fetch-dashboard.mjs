@@ -75,6 +75,17 @@ const condMap = {
   99: '雷雨⛈️',
 };
 
+// タグを1回除去しただけでは、入れ子の「<scr<script>ipt>」のようにタグが残るため、変化がなくなるまで繰り返す
+function stripTags(html) {
+  let text = html;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>?/gm, '');
+  } while (text !== previous);
+  return text;
+}
+
 async function fetchWithRetry(url, retries = 3) {
   for (let i = 0; i < retries; i++) {
     try {
@@ -169,7 +180,7 @@ async function fetchSingleArticle(lawObj, categoryName) {
         lawId: lawObj.id,
         name: lawObj.name,
         title: selected.title,
-        sentence: selected.sentence.replace(/<[^>]*>?/gm, '').trim(),
+        sentence: stripTags(selected.sentence).trim(),
       };
     }
   } catch (e) {

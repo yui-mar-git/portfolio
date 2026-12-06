@@ -6,6 +6,10 @@ on:
     - cron: '0 15 * * *'
   workflow_dispatch: # GitHub UIからの手動即時実行ボタンを有効化
 
+# データ取得とデプロイフックの呼び出しのみで、リポジトリへの書き込みは不要
+permissions:
+  contents: read
+
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
