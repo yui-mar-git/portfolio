@@ -212,10 +212,10 @@ const {
       <section class="project-details">
         <h2>概要</h2>
         {
-          projectData && (projectData.description || projectData.content) ? (
+          projectData?.description ? (
             <p
               class="description"
-              set:html={nl2br(projectData.description || projectData.content)}
+              set:html={nl2br(projectData.description)}
             />
           ) : (
             <p class="description">{descriptionFallback}</p>
@@ -260,7 +260,7 @@ const {
                         <th>{mat.category}</th>
                         <td>
                           {mat.items.map((item, index) => (
-                            <span key={item.name}>
+                            <span>
                               <a href={item.url} target="_blank" rel="noopener noreferrer">
                                 {item.name}
                               </a>

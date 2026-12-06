@@ -7,7 +7,7 @@ import { fetchMicroCMS } from '../../../lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/microcms';
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
-const projectData = portfolioResponse.contents.find((c) => c.url.includes('/roguelike/'));
+const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/roguelike/'));
 
 const techStack = [
   { category: '言語', items: 'HTML, CSS, JavaScript, TypeScript' },
