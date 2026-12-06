@@ -36,10 +36,13 @@
 AI に書かせたコードが冗長にならないよう、ルールと機械的なチェックで品質を保っています。
 AI の出力は、上記の自動チェックを通過し、内容を確認してからマージします。
 
-| 仕組み               | 置き場所                                                                    | 意図                                                                                 |
-| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| AGENTS.md            | [`AGENTS.md`](../AGENTS.md)                                                 | すべての AI ツールに共通のコーディング規約。過剰な実装や冗長なコードを防ぐ           |
-| CLAUDE.md            | [`CLAUDE.md`](../CLAUDE.md)                                                 | Claude Code に AGENTS.md を読み込ませる                                              |
-| add-game-page スキル | [`.claude/skills/add-game-page/`](../.claude/skills/add-game-page/SKILL.md) | ゲームページの追加・修正と、クレジット表記の規則。該当する作業のときだけ読み込まれる |
-| ESLint / Stylelint   | `npm run lint`                                                              | AI が作業したあとに実行し、エラーをゼロにする。CI でも同じチェックを実行する         |
-| SonarQube Cloud      | 自動解析                                                                    | バグ、脆弱性、コードの重複を継続的に監視する                                         |
+| 仕組み                  | 置き場所                                                                          | 意図                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| AGENTS.md               | [`AGENTS.md`](../AGENTS.md)                                                       | すべての AI ツールに共通のコーディング規約。過剰な実装や冗長なコードを防ぐ                              |
+| CLAUDE.md               | [`CLAUDE.md`](../CLAUDE.md)                                                       | Claude Code に AGENTS.md を読み込ませる                                                                 |
+| add-game-page スキル    | [`.claude/skills/add-game-page/`](../.claude/skills/add-game-page/SKILL.md)       | ゲームページの追加・修正と、クレジット表記の規則。該当する作業のときだけ読み込まれる                    |
+| lint フック             | [`.claude/settings.json`](../.claude/settings.json)                               | Claude がファイルを編集した直後に、そのファイルだけ ESLint / Stylelint を実行し、エラーを Claude に返す |
+| fix-sonar-issues スキル | [`.claude/skills/fix-sonar-issues/`](../.claude/skills/fix-sonar-issues/SKILL.md) | SonarQube Cloud の指摘の取得・分類・修正と、品質ゲートで気をつける点                                    |
+| regression-check スキル | [`.claude/skills/regression-check/`](../.claude/skills/regression-check/SKILL.md) | ゲームページのボタン操作の結果を本番とローカルで比べ、動作が変わっていないか確かめる                    |
+| ESLint / Stylelint      | `npm run lint`                                                                    | AI が作業したあとに実行し、エラーをゼロにする。CI でも同じチェックを実行する                            |
+| SonarQube Cloud         | 自動解析                                                                          | バグ、脆弱性、コードの重複を継続的に監視する                                                            |
