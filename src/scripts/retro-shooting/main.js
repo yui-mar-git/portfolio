@@ -92,7 +92,6 @@ function showWaveStartModal(wave, onConfirmCallback) {
   const modal = document.getElementById('wave-start-modal');
   const title = document.getElementById('wave-announce-title');
   const desc = document.getElementById('wave-announce-desc');
-  const btn = document.getElementById('btn-wave-start');
 
   if (title) title.textContent = `WAVE ${wave}`;
   if (desc) {
@@ -683,7 +682,7 @@ class MainScene extends Phaser.Scene {
     this.takeDamage();
   }
 
-  handlePlayerHitByEnemy(player, enemy) {
+  handlePlayerHitByEnemy() {
     if (this.isInvulnerable || this.isGameOver) return;
     this.takeDamage();
   }

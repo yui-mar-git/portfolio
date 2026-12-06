@@ -93,6 +93,16 @@ const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
 </div>
 
 <script>
+  // ゲーム側のスクリプトが window に公開する音声 API
+  type GameAudioWindow = Window & {
+    playSE?: (name: string) => void;
+    setBGMVolume?: (volume: number) => void;
+    setSEVolume?: (volume: number) => void;
+    bgm?: HTMLAudioElement;
+    seVolume?: number;
+  };
+  const gameWindow = window as GameAudioWindow;
+
   (() => {
     document.addEventListener('DOMContentLoaded', () => {
       const bgmInput = document.getElementById('bgm-volume') as HTMLInputElement | null;
@@ -106,27 +116,27 @@ const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
       let prevSeVal = 50;
 
       function safePlaySE(seName: string) {
-        if (typeof (window as any).playSE === 'function') {
-          (window as any).playSE(seName);
+        if (typeof gameWindow.playSE === 'function') {
+          gameWindow.playSE(seName);
         }
       }
 
       // Audio volume handling
       function updateBGM(val: number) {
         const vol = val / 100;
-        if (typeof (window as any).setBGMVolume === 'function') {
-          (window as any).setBGMVolume(vol);
-        } else if ((window as any).bgm) {
-          (window as any).bgm.volume = vol;
+        if (typeof gameWindow.setBGMVolume === 'function') {
+          gameWindow.setBGMVolume(vol);
+        } else if (gameWindow.bgm) {
+          gameWindow.bgm.volume = vol;
         }
       }
 
       function updateSE(val: number) {
         const vol = val / 100;
-        if (typeof (window as any).setSEVolume === 'function') {
-          (window as any).setSEVolume(vol);
-        } else if ((window as any).seVolume !== undefined) {
-          (window as any).seVolume = vol;
+        if (typeof gameWindow.setSEVolume === 'function') {
+          gameWindow.setSEVolume(vol);
+        } else if (gameWindow.seVolume !== undefined) {
+          gameWindow.seVolume = vol;
         }
       }
 
@@ -242,10 +252,10 @@ const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
   }
 
   .sound-toggle-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgb(255 255 255 / 10%);
+    border: 1px solid rgb(255 255 255 / 20%);
     border-radius: 4px;
-    color: var(--text-color, #ffffff);
+    color: var(--text-color, #fff);
     padding: 0.2rem 0.6rem;
     font-size: 0.8rem;
     cursor: pointer;
@@ -253,7 +263,7 @@ const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
   }
 
   .sound-toggle-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgb(255 255 255 / 20%);
   }
 
   .config-actions {

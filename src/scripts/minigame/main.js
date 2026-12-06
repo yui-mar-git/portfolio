@@ -65,13 +65,6 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
   const howtoBtn = document.getElementById('howto-btn');
   const closeHowtoBtn = document.getElementById('close-howto-btn-x'); // ✕ボタンのID
   const howtoModal = document.getElementById('howto-modal');
-  const configBtn = document.getElementById('config-btn');
-  const closeConfigBtn = document.getElementById('close-config-btn-x'); // ✕ボタンのID
-  const configModal = document.getElementById('config-modal');
-
-  const creditsBtn = document.getElementById('credits-btn');
-  const closeCreditsBtn = document.getElementById('close-credits-btn-x'); // ✕ボタンのID
-  const creditsModal = document.getElementById('credits-modal');
   const modalOverlay = document.getElementById('modal-overlay');
   const scoreElement = document.getElementById('score');
   const timeElement = document.getElementById('time');
@@ -373,7 +366,7 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
       // --- ポップアップ表示 ---
       const popupX = randomX + type.size / 2 - 20;
       const popupY = randomY;
-      let popupText = '';
+      let popupText;
       let popupClass = 'popup-good';
 
       if (type.special === 'slow') {

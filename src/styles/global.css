@@ -7,20 +7,20 @@
   --card-bg-rgb: 30, 41, 59;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --border-color: rgba(255, 255, 255, 0.08);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --header-bg: rgba(15, 23, 42, 0.75);
-  --card-shadow: rgba(0, 0, 0, 0.5);
+  --border-color: rgb(255 255 255 / 8%);
+  --glass-border: rgb(255 255 255 / 12%);
+  --header-bg: rgb(15 23 42 / 75%);
+  --card-shadow: rgb(0 0 0 / 50%);
   --table-border: #0f3460;
 
   /* Natural Multi-Layered Elevation Shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 6px 12px -2px rgba(0, 0, 0, 0.1), 0 3px 6px -3px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.15), 0 6px 12px -6px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
+  --shadow-md: 0 6px 12px -2px rgb(0 0 0 / 10%), 0 3px 6px -3px rgb(0 0 0 / 5%);
+  --shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 15%), 0 6px 12px -6px rgb(0 0 0 / 8%);
   --shadow-bento:
-    0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 28px -4px rgba(0, 0, 0, 0.16),
-    0 24px 50px -8px rgba(0, 0, 0, 0.12);
-  --shadow-glow: 0 0 28px rgba(99, 102, 241, 0.22);
+    0 2px 6px rgb(0 0 0 / 4%), 0 12px 28px -4px rgb(0 0 0 / 16%),
+    0 24px 50px -8px rgb(0 0 0 / 12%);
+  --shadow-glow: 0 0 28px rgb(99 102 241 / 22%);
 
   /* Border Radii & Spacing Scale */
   --radius-sm: 8px;
@@ -35,22 +35,21 @@
 
 [data-theme='light'] {
   --bg-color: #f8fafc;
-  --surface: #ffffff;
+  --surface: #fff;
   --surface-hover: #f1f5f9;
   --card-bg-rgb: 255, 255, 255;
   --text-main: #0f172a;
   --text-muted: #64748b;
-  --border-color: rgba(15, 23, 42, 0.08);
-  --glass-border: rgba(15, 23, 42, 0.08);
-  --header-bg: rgba(248, 250, 252, 0.8);
-  --card-shadow: rgba(0, 0, 0, 0.05);
+  --border-color: rgb(15 23 42 / 8%);
+  --glass-border: rgb(15 23 42 / 8%);
+  --header-bg: rgb(248 250 252 / 80%);
+  --card-shadow: rgb(0 0 0 / 5%);
   --table-border: #cbd5e1;
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.07);
-  --shadow-bento: 0 2px 8px rgba(0, 0, 0, 0.02), 0 12px 24px -2px rgba(0, 0, 0, 0.06);
-  --shadow-glow: 0 0 24px rgba(99, 102, 241, 0.15);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 3%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 5%);
+  --shadow-lg: 0 10px 30px rgb(0 0 0 / 7%);
+  --shadow-bento: 0 2px 8px rgb(0 0 0 / 2%), 0 12px 24px -2px rgb(0 0 0 / 6%);
+  --shadow-glow: 0 0 24px rgb(99 102 241 / 15%);
 }
 
 * {
@@ -61,7 +60,7 @@
 
 body {
   font-family:
-    'Inter',
+    Inter,
     system-ui,
     -apple-system,
     sans-serif;
@@ -97,10 +96,6 @@ a {
   transition: color 0.3s var(--ease-out-cubic);
 }
 
-a:hover {
-  color: var(--primary-hover);
-}
-
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -116,7 +111,7 @@ a:hover {
 
 .bento-card,
 .glass-card {
-  background: rgba(var(--card-bg-rgb), 0.7);
+  background: rgb(var(--card-bg-rgb), 0.7);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-radius: var(--radius-bento);
@@ -135,7 +130,7 @@ a:hover {
 .glass-card:hover {
   transform: translateY(-6px) scale(1.01);
   box-shadow: var(--shadow-bento), var(--shadow-glow);
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: rgb(99 102 241 / 35%);
 }
 
 /* Header */
@@ -166,6 +161,10 @@ header {
   -webkit-text-fill-color: transparent;
 }
 
+ul {
+  padding-left: 1.5rem;
+}
+
 nav ul {
   list-style: none;
   display: flex;
@@ -178,6 +177,14 @@ nav a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+.credits-table a {
+  color: var(--primary);
 }
 
 nav a:hover {
@@ -290,6 +297,10 @@ section p {
   gap: 1.5rem;
 }
 
+footer p {
+  font-size: 0.85rem;
+}
+
 .hero p {
   max-width: 600px;
   color: var(--text-muted);
@@ -342,7 +353,7 @@ section p {
 }
 
 .project-card {
-  background: rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
   border-radius: 1rem;
   padding: 2rem;
   transition:
@@ -363,12 +374,6 @@ section p {
 .project-card h3 {
   margin-bottom: 1rem;
   font-weight: 800;
-}
-
-.project-card p {
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-  line-height: 1.6;
 }
 
 /* Custom Utility Classes */
@@ -432,7 +437,7 @@ section p {
 .profile-card {
   margin: 1.5rem auto 0;
   text-align: left;
-  background: rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 2.5rem;
@@ -454,7 +459,7 @@ section p {
 }
 
 .contact-form-container {
-  background: rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 3rem;
@@ -470,7 +475,7 @@ section p {
   margin-top: 2rem;
   margin-bottom: 0;
   padding: 1rem 1.5rem;
-  background: rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
   border-left: 4px solid var(--primary);
   border-radius: 0 0.5rem 0.5rem 0;
   font-size: 0.9rem;
@@ -510,7 +515,7 @@ section p {
 .form-control:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 20%);
   background: var(--surface-hover);
 }
 
@@ -565,6 +570,7 @@ section p {
   width: 100%;
   overflow-x: auto;
   padding-bottom: 2rem;
+
   /* space for scrollbar */
 }
 
@@ -578,8 +584,10 @@ section p {
   flex-direction: column;
   justify-content: center;
   position: relative;
+
   /* Parent stem (20px) + branch length */
   --branch-len: 40px;
+
   padding-left: calc(var(--branch-len) + 20px);
   list-style: none;
   margin: 0;
@@ -611,30 +619,37 @@ section p {
   margin-bottom: 20px;
 }
 
+.project-details p,
+.project-details li,
+.project-details td {
+  color: var(--text-muted);
+}
+
+.materials-list li {
+  margin-bottom: 0.5rem;
+  padding-left: 1.5rem;
+  position: relative;
+  color: var(--text-muted, #aaa);
+}
+
 .cert-tree li:last-child {
   margin-bottom: 0;
 }
 
 /* Remove connecting lines for the very first root item */
-.cert-tree > ul > li::before,
-.cert-tree > ul > li::after {
-  display: none;
-}
 
-/* --- Curves and Lines --- */
-/* Base vertical line (middle children) */
 .cert-tree li::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: -20px;
+
   /* span the margin */
   left: calc(var(--branch-len) * -1);
   border-left: 2px solid var(--border-color);
   z-index: 0;
 }
 
-/* Base horizontal line (middle children) */
 .cert-tree li::before {
   content: '';
   position: absolute;
@@ -645,10 +660,29 @@ section p {
   z-index: 0;
 }
 
+.materials-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--primary-color, #e94560);
+}
+
+.cert-tree > ul > li::before,
+.cert-tree > ul > li::after {
+  display: none;
+}
+
+/* --- Curves and Lines --- */
+
+/* Base vertical line (middle children) */
+
+/* Base horizontal line (middle children) */
+
 /* First child curve (top-left rounded) */
 .cert-tree li:first-child::before {
   top: 50%;
   bottom: -20px;
+
   /* go down through the margin */
   height: auto;
   border-top: 2px solid var(--border-color);
@@ -658,6 +692,7 @@ section p {
 
 .cert-tree li:first-child::after {
   display: none;
+
   /* Replaced by ::before's left border */
 }
 
@@ -674,6 +709,7 @@ section p {
 
 .cert-tree li:last-child::after {
   display: none;
+
   /* Replaced by ::before's left border */
 }
 
@@ -698,9 +734,11 @@ section p {
   flex-direction: column;
   justify-content: center;
   z-index: 1;
+
   /* Stay above connecting lines */
   position: relative;
   width: 250px;
+
   /* 統一した横幅 */
   min-height: 80px;
   text-align: center;
@@ -720,10 +758,10 @@ section p {
 
 /* ステータス: 取得済（.acquired） */
 .cert-node.acquired {
-  background: rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
   border-color: var(--primary);
   color: var(--text-main);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 15px rgb(99 102 241 / 15%);
 }
 
 .cert-node.acquired .cert-date {
@@ -739,10 +777,10 @@ section p {
 .cert-node.partial {
   border: 1px solid transparent;
   background:
-    linear-gradient(rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.1)) padding-box,
+    linear-gradient(rgb(99 102 241 / 10%), rgb(99 102 241 / 10%)) padding-box,
     linear-gradient(var(--bg-color), var(--bg-color)) padding-box,
     linear-gradient(to right, var(--primary) 50%, var(--border-color) 50%) border-box;
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 15px rgb(99 102 241 / 10%);
 }
 
 .cert-node.partial .cert-date {
@@ -754,8 +792,8 @@ section p {
    背景に rgba tint のみ。ボーダーはデフォルト（var(--border-color)）のまま。
    tree の接続線のみ var(--primary) になる（li.li-challenge で制御）。 */
 .cert-node.challenge {
-  background: rgba(99, 102, 241, 0.1);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
+  box-shadow: 0 0 15px rgb(99 102 241 / 10%);
 }
 
 .cert-node.challenge .cert-date {
@@ -788,8 +826,8 @@ section p {
 /* 親カードから子 ul に伸びるスタブ（ul::before の 20px 水平線）
    取得済みカードのみ right スタブを primary に。
    挑戦中・一部合格はまだ右への道が開いていないのでデフォルト色のまま。 */
-.cert-tree li.li-acquired > ul::before,
-.cert-tree > ul > li > ul::before {
+.cert-tree > ul > li > ul::before,
+.cert-tree li.li-acquired > ul::before {
   border-top-color: var(--primary);
 }
 
@@ -807,7 +845,7 @@ section p {
   font-weight: 800;
   font-size: 1.1rem;
   border: none;
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 20px rgb(99 102 241 / 40%);
   padding: 0;
 }
 
@@ -821,18 +859,49 @@ section p {
   border-collapse: collapse;
   font-size: 0.95rem;
   table-layout: fixed;
+
   /* 列の幅を制御可能にする */
+}
+
+.tech-table th,
+.tech-table td {
+  padding: 1rem;
+  border: 1px solid var(--table-border);
+  text-align: left;
+}
+
+.tech-table th {
+  width: 30%;
+  font-weight: bold;
 }
 
 .credits-table thead th {
   text-align: left;
   padding: 1rem;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 2px solid rgb(255 255 255 / 10%);
   color: var(--text-main);
   font-weight: 600;
 }
 
 /* 1列目（素材名）の幅を調整 */
+
+.credits-empty td {
+  text-align: center;
+  padding: 2rem 1rem;
+  font-style: italic;
+  opacity: 0.6;
+}
+
+.credits-table tbody td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-muted);
+  vertical-align: middle;
+
+  /* 長い単語を折り返す */
+  overflow-wrap: break-word;
+}
+
 .credits-table th:nth-child(1),
 .credits-table td:nth-child(1) {
   width: 30%;
@@ -846,29 +915,8 @@ section p {
   min-width: 150px;
 }
 
-.credits-table tbody td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-muted);
-  vertical-align: middle;
-  word-wrap: break-word;
-  /* 長い単語を折り返す */
-  overflow-wrap: break-word;
-}
-
 .credits-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.credits-table a {
-  color: var(--primary);
-}
-
-.credits-empty td {
-  text-align: center;
-  padding: 2rem 1rem;
-  font-style: italic;
-  opacity: 0.6;
+  background: rgb(255 255 255 / 2%);
 }
 
 /* Footer */
@@ -878,10 +926,6 @@ footer {
   color: var(--text-muted);
   border-top: 1px solid var(--border-color);
   margin-top: 5rem;
-}
-
-footer p {
-  font-size: 0.85rem;
 }
 
 .footer-sns {
@@ -916,9 +960,9 @@ footer p {
 .sns-icon.linked {
   color: var(--text-main);
   cursor: pointer;
-  background: rgba(99, 102, 241, 0.1);
+  background: rgb(99 102 241 / 10%);
   border-color: var(--primary);
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 12px rgb(99 102 241 / 15%);
   opacity: 1;
 }
 
@@ -927,11 +971,11 @@ footer p {
   background: var(--primary);
   border-color: var(--primary);
   transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 5px 15px rgb(99 102 241 / 30%);
   opacity: 1;
 }
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
   section {
     padding: 2rem 0;
   }
@@ -975,6 +1019,7 @@ footer p {
     display: none;
     position: absolute;
     top: 100%;
+
     /* Headerの直下から開始 */
     left: 0;
     width: 100%;
@@ -987,13 +1032,14 @@ footer p {
 
   #global-nav.open {
     display: block;
-    animation: slideDown 0.3s ease;
+    animation: slide-down 0.3s ease;
   }
 
   #global-nav ul {
     flex-direction: column;
     gap: 0;
     padding: 1rem 2rem;
+
     /* 横の余白をcontainerに合わせる */
   }
 
@@ -1016,7 +1062,7 @@ footer p {
   }
 }
 
-@keyframes slideDown {
+@keyframes slide-down {
   from {
     opacity: 0;
     transform: translateY(-10px);
@@ -1040,6 +1086,7 @@ footer p {
   color: var(--text-main);
   transition: transform 0.3s ease;
   order: 2;
+
   /* Desktop: after nav */
 }
 
@@ -1064,7 +1111,7 @@ footer p {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
   .hamburger {
     display: flex;
     order: 0;
@@ -1079,6 +1126,7 @@ footer p {
 
   .theme-toggle {
     order: 2;
+
     /* rightmost */
     margin-left: auto;
     margin-right: 1rem;
@@ -1097,6 +1145,9 @@ footer p {
 }
 
 .project-card p {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1105,11 +1156,6 @@ footer p {
 }
 
 /* --- 追加：ゲームUI共通ユーティリティ --- */
-.project-details p,
-.project-details li,
-.project-details td {
-  color: var(--text-muted);
-}
 
 .table-responsive {
   width: 100%;
@@ -1119,14 +1165,14 @@ footer p {
 
 .config-modal {
   display: none;
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   background: var(--surface);
   padding: 2rem;
   border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 25px rgb(0 0 0 / 50%);
   z-index: 1000;
   width: 90%;
   max-width: 400px;
@@ -1160,12 +1206,12 @@ footer p {
 
 .modal-overlay {
   display: none;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgb(0 0 0 / 60%);
   z-index: 999;
 }
 
@@ -1174,14 +1220,10 @@ footer p {
 }
 
 /* === 注意：.start-screen / .overlay のグローバルルールは削除しました ===
-   各ゲームコンポーネント（RoguelikeUI.astro 等）の <style> ブロック内で
+   各ゲームコンポーネント（RoguelikeUI.astro 等）の \3c style> ブロック内で
    スコープを持って定義するため、ここに書くとサイト全体に漏れ出します。 */
 
 /* === 追加：SPでのリストマーカー位置調整 === */
-ul {
-  padding-left: 1.5rem;
-}
-
 .project-details ul {
   padding-left: 1.5rem;
 }
@@ -1223,6 +1265,7 @@ ul {
 /* =========================================
    Game Layout & Portfolio Common Styles
    ========================================= */
+
 /* 共通のゲームレイアウトCSS（ローグライクやエンドレスランに準拠） */
 .game-container {
   /* ゲームごとに --game-height を上書きして高さを制御する */
@@ -1231,10 +1274,11 @@ ul {
   --surface: #1e293b;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --border-color: rgba(255, 255, 255, 0.15);
-  --header-bg: rgba(15, 23, 42, 0.85);
-  --card-shadow: rgba(0, 0, 0, 0.5);
+  --border-color: rgb(255 255 255 / 15%);
+  --header-bg: rgb(15 23 42 / 85%);
+  --card-shadow: rgb(0 0 0 / 50%);
   --game-width: 800px;
+
   color: var(--text-main);
   position: relative;
   width: var(--game-width);
@@ -1242,7 +1286,7 @@ ul {
   height: var(--game-height);
   border: 2px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
   overflow: hidden;
   background-color: var(--bg-color);
 }
@@ -1254,16 +1298,16 @@ ul {
 /* ゲーム内のボタンにテーマカラーを付与（悪目立ちしない程度に） */
 .game-container .btn-secondary,
 .config-modal .btn-secondary {
-  background: rgba(99, 102, 241, 0.15);
+  background: rgb(99 102 241 / 15%);
   color: var(--text-main);
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  border: 1px solid rgb(99 102 241 / 40%);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 
 .game-container .btn-secondary:hover,
 .config-modal .btn-secondary:hover {
-  background: rgba(99, 102, 241, 0.3);
+  background: rgb(99 102 241 / 30%);
   border-color: var(--primary);
 }
 
@@ -1283,15 +1327,17 @@ ul {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgb(0 0 0 / 85%);
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: white;
   z-index: 10;
+
   /* Canvas(1)より手前 */
   pointer-events: auto;
+
   /* ボタンクリックを有効にするため */
 }
 
@@ -1301,7 +1347,7 @@ ul {
 
 /* モーダルインナー */
 .modal-inner {
-  background-color: var(--bg-secondary, #111111);
+  background-color: var(--bg-secondary, #111);
   padding: 2rem;
   border-radius: 8px;
   border: 2px solid var(--border-color, #0f3460);
@@ -1347,42 +1393,13 @@ ul {
   margin-top: 1rem;
 }
 
-.tech-table th,
-.tech-table td {
-  padding: 1rem;
-  border: 1px solid var(--table-border);
-  text-align: left;
-}
-
-.tech-table th {
-  width: 30%;
-  font-weight: bold;
-}
-
 .materials-list ul {
   list-style-type: none;
   padding: 0;
   margin: 0;
 }
 
-.materials-list li {
-  margin-bottom: 0.5rem;
-  padding-left: 1.5rem;
-  position: relative;
-  color: var(--text-muted, #aaa);
-}
-
-.materials-list li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
-  color: var(--primary-color, #e94560);
-}
-
 /* Modal Close X Button */
-.config-modal {
-  position: relative;
-}
 .modal-close-x-btn {
   position: absolute;
   top: 10px;
@@ -1394,16 +1411,18 @@ ul {
   cursor: pointer;
   z-index: 10;
 }
+
 .modal-close-x-btn:hover {
   color: #ffb84d;
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .config-modal {
     padding: 1.5rem 1rem;
     width: 95%;
     max-width: 350px;
   }
+
   .config-modal h3 {
     margin-bottom: 1rem;
   }
@@ -1424,19 +1443,22 @@ ul {
   align-items: center;
   z-index: 10;
 }
+
 .btn-sub-reset {
   padding: 0.4rem 0.8rem;
   background: transparent;
-  border: 1px solid #ff4444;
-  color: #ff4444;
+  border: 1px solid #f44;
+  color: #f44;
   font-size: 0.75rem;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 .btn-sub-reset:hover {
-  background: rgba(255, 68, 68, 0.15);
+  background: rgb(255 68 68 / 15%);
 }
+
 .btn-sub-achieve {
   padding: 0.4rem 0.8rem;
   background: transparent;
@@ -1447,8 +1469,9 @@ ul {
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 .btn-sub-achieve:hover {
-  background: rgba(56, 189, 248, 0.15);
+  background: rgb(56 189 248 / 15%);
 }
 
 /* --- オーバーレイ共通基盤 --- */
@@ -1460,7 +1483,7 @@ ul {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(15, 23, 42, 0.96);
+  background: rgb(15 23 42 / 96%);
   backdrop-filter: blur(8px);
   display: none;
   flex-direction: column;
@@ -1479,9 +1502,9 @@ ul {
 .data-reset-modal-overlay .data-reset-modal-card {
   max-width: 420px;
   width: 90%;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-  border: 1px solid rgba(248, 113, 113, 0.4);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(239, 68, 68, 0.2);
+  background: linear-gradient(135deg, rgb(30 41 59 / 98%), rgb(15 23 42 / 98%));
+  border: 1px solid rgb(248 113 113 / 40%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 80%), 0 0 15px rgb(239 68 68 / 20%);
   border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
@@ -1490,6 +1513,7 @@ ul {
   gap: 0.8rem;
   box-sizing: border-box;
 }
+
 .reset-modal-title,
 .data-reset-modal-card .reset-modal-title {
   font-size: 1.3rem;
@@ -1497,30 +1521,35 @@ ul {
   color: #ef4444;
   margin: 0;
 }
+
 .reset-modal-desc {
   color: #e2e8f0;
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0;
 }
+
 .reset-modal-warning {
   color: #f87171;
   font-size: 0.8rem;
   font-weight: bold;
   margin: 0;
 }
+
 .reset-modal-btn-row {
   display: flex;
   gap: 12px;
   justify-content: center;
   margin-top: 0.5rem;
 }
+
 .btn-danger {
   background: #ef4444;
-  color: #ffffff;
+  color: #fff;
   border: 1px solid #dc2626;
   font-weight: bold;
 }
+
 .btn-danger:hover {
   background: #dc2626;
 }
@@ -1532,7 +1561,7 @@ ul {
   left: 10px;
   width: 36px;
   height: 36px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgb(0 0 0 / 60%);
   color: white;
   display: flex;
   justify-content: center;
@@ -1543,8 +1572,9 @@ ul {
   z-index: 50;
   transition: background 0.2s;
 }
+
 .global-back-btn:hover {
-  background: rgba(0, 0, 0, 0.9);
+  background: rgb(0 0 0 / 90%);
 }
 
 /* --- 実績ページ: コンテナ --- */
@@ -1553,9 +1583,9 @@ ul {
   max-width: 680px;
   max-height: 88%;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.15);
+  background: linear-gradient(135deg, rgb(30 41 59 / 98%), rgb(15 23 42 / 98%));
+  border: 1px solid rgb(56 189 248 / 30%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 80%), 0 0 20px rgb(56 189 248 / 15%);
   border-radius: 12px;
   padding: 1.25rem 1.5rem;
   color: #fff;
@@ -1569,10 +1599,11 @@ ul {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
   padding-bottom: 0.4rem;
   flex-shrink: 0;
 }
+
 .achievements-page-header .modal-title {
   margin: 0;
   font-size: 1.3rem;
@@ -1591,14 +1622,15 @@ ul {
 .achieve-tab-bar {
   display: flex;
   gap: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
   padding-bottom: 6px;
   margin-bottom: 6px;
   flex-shrink: 0;
 }
+
 .achieve-tab {
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(30 41 59 / 60%);
+  border: 1px solid rgb(255 255 255 / 10%);
   color: #94a3b8;
   padding: 5px 12px;
   font-size: 0.8rem;
@@ -1606,8 +1638,9 @@ ul {
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 .achieve-tab.active {
-  background: rgba(56, 189, 248, 0.15);
+  background: rgb(56 189 248 / 15%);
   border-color: #38bdf8;
   color: #cbd5e1;
   font-weight: bold;
@@ -1624,22 +1657,23 @@ ul {
   max-width: 630px;
   margin: 0 auto;
   max-height: 380px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden auto;
   padding: 4px 6px;
   box-sizing: border-box;
 }
-@media (max-width: 768px) {
+
+@media (width <= 768px) {
   .achieve-card-grid {
     grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   }
 }
+
 .achieve-card {
   width: 100%;
   min-width: 0;
   aspect-ratio: 90 / 145;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgb(15 23 42 / 85%);
+  border: 1px solid rgb(255 255 255 / 20%);
   border-radius: 8px;
   padding: 8px 4px;
   display: flex;
@@ -1651,20 +1685,24 @@ ul {
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 .achieve-card.unlocked {
   border-color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  background: rgb(56 189 248 / 12%);
+  box-shadow: 0 0 10px rgb(56 189 248 / 20%);
 }
+
 .achieve-card.locked {
-  border-color: rgba(255, 255, 255, 0.15);
-  background: rgba(15, 23, 42, 0.9);
+  border-color: rgb(255 255 255 / 15%);
+  background: rgb(15 23 42 / 90%);
   opacity: 0.75;
 }
+
 .achieve-card:hover {
   transform: translateY(-2px);
   border-color: #fbbf24;
 }
+
 .achieve-card-badge {
   font-size: 0.65rem;
   font-weight: bold;
@@ -1673,12 +1711,14 @@ ul {
   margin-bottom: 6px;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgb(0 0 0 / 40%);
 }
+
 .achieve-card.unlocked .achieve-card-badge {
   color: #fbbf24;
-  background: rgba(251, 191, 36, 0.15);
+  background: rgb(251 191 36 / 15%);
 }
+
 .achieve-card-title {
   font-size: 0.8rem;
   font-weight: bold;
@@ -1692,9 +1732,9 @@ ul {
 .achieve-detail-overlay .achieve-detail-modal-inner {
   max-width: 420px;
   width: 90%;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  background: linear-gradient(135deg, rgb(30 41 59 / 98%), rgb(15 23 42 / 98%));
+  border: 1px solid rgb(56 189 248 / 30%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 80%);
   border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
@@ -1702,6 +1742,7 @@ ul {
   flex-direction: column;
   gap: 0.75rem;
 }
+
 .achieve-detail-badge {
   display: inline-block;
   align-self: center;
@@ -1709,31 +1750,36 @@ ul {
   font-size: 0.75rem;
   font-weight: bold;
   border-radius: 12px;
-  background: rgba(148, 163, 184, 0.2);
+  background: rgb(148 163 184 / 20%);
   color: #94a3b8;
 }
+
 .achieve-detail-badge.unlocked {
-  background: rgba(251, 191, 36, 0.2);
+  background: rgb(251 191 36 / 20%);
   color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.4);
+  border: 1px solid rgb(251 191 36 / 40%);
 }
+
 .achieve-detail-box {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(15 23 42 / 60%);
+  border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 8px;
   padding: 12px;
   text-align: left;
   font-size: 0.85rem;
 }
+
 .achieve-detail-label {
   color: #38bdf8;
   font-weight: bold;
   margin-top: 6px;
   font-size: 0.8rem;
 }
+
 .achieve-detail-label:first-child {
   margin-top: 0;
 }
+
 .achieve-detail-text {
   color: #e2e8f0;
   margin-top: 2px;

@@ -119,20 +119,16 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
   const stageBackBtn = document.getElementById('stage-back-btn');
   const stageListEl = document.getElementById('stage-list');
   const stageCoinsVal = document.getElementById('stage-coins-val');
-  const stageActiveItemsEl = document.getElementById('stage-active-items');
 
   const shopBackBtn = document.getElementById('shop-back-btn');
   const shopCoinsVal = document.getElementById('shop-coins-val');
-  const shopActiveItemsEl = document.getElementById('shop-active-items');
   const shopItemsGridEl = document.getElementById('shop-items-grid');
 
   const itemSettingModal = document.getElementById('item-setting-modal');
   const closeItemSettingBtn = document.getElementById('close-item-setting-btn-x');
-  const itemSettingListEl = document.getElementById('item-setting-list');
 
   const startCoinsVal = document.getElementById('start-coins-val');
   const hudCoinsEl = document.getElementById('hud-coins');
-  const hudActiveItemsEl = document.getElementById('hud-active-items');
 
   // Save Data Management
   let saveData = {
@@ -1513,7 +1509,7 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
       row.className = 'shop-item-row';
       const imgSrc = item.img.src || item.img;
 
-      let actionHtml = '';
+      let actionHtml;
       if (isOwned) {
         actionHtml = `<button class="btn btn-secondary btn-buy" disabled>購入済み</button>`;
       } else if (!isUnlocked) {

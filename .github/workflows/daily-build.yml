@@ -20,7 +20,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Fetch Latest Dashboard & 5-Domain Laws Data
         run: node scripts/fetch-dashboard.mjs

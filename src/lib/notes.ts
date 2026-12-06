@@ -46,6 +46,13 @@ function extractThumbnailFromXml(block: string): string | undefined {
   return undefined;
 }
 
+interface QiitaItem {
+  title?: string;
+  url?: string;
+  created_at?: string;
+  body?: string;
+}
+
 async function fetchQiitaArticles(): Promise<TechArticle[]> {
   try {
     const res = await fetch(`https://qiita.com/api/v2/users/${QIITA_USER_ID}/items?per_page=5`, {
@@ -57,11 +64,11 @@ async function fetchQiitaArticles(): Promise<TechArticle[]> {
     const data = await res.json();
     if (!Array.isArray(data)) return [];
 
-    return data.map((item: any) => {
+    return data.map((item: QiitaItem) => {
       let thumbnail: string | undefined = undefined;
       if (item.body) {
         const match =
-          item.body.match(/!\[.*?\]\((https?:\/\/[^\s\)]+)\)/i) ||
+          item.body.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/i) ||
           item.body.match(/<img[^>]*src=["']([^"']+)["']/i);
         if (match && match[1]) thumbnail = match[1];
       }

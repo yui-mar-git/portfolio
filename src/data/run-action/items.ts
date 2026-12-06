@@ -13,7 +13,7 @@ export interface ShopItem {
   desc: string;
   price: number;
   unlockStage: number;
-  img: any;
+  img: string;
 }
 
 export const ITEM_DB: ShopItem[] = [

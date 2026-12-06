@@ -4,8 +4,6 @@ import kenshiImg from '../../assets/games/roguelike/images/characters/figure_rpg
 import mahoutsukaiImg from '../../assets/games/roguelike/images/characters/figure_rpg_character_mahoutsukai.png';
 import butoukaImg from '../../assets/games/roguelike/images/characters/figure_rpg_character_butouka.png';
 import hotelImg from '../../assets/games/roguelike/images/map/building_hotel_pet.png';
-import pixyImg from '../../assets/games/roguelike/images/characters/fantasy_pixy2.png';
-import shopImg from '../../assets/games/roguelike/images/map/omise_shop_tatemono.png';
 import noImageImg from '../../assets/games/roguelike/images/icons/no_image_square.jpg';
 import kingImg from '../../assets/games/roguelike/images/characters/royal_king.png';
 
@@ -97,7 +95,7 @@ const { projectData } = Astro.props;
   </div>
 
   <!-- Achievements Screen (Full Overlay Page) -->
-  <div id="achievements-screen" class="overlay achieve-page-overlay" style="display: none; z-index: 200;">
+  <div id="achievements-screen" class="overlay achieve-page-overlay">
     <div id="btn-back-achievements" class="global-back-btn" title="戻る">◀</div>
     <div class="achievements-page-container">
       <div class="achievements-page-header">
@@ -115,7 +113,7 @@ const { projectData } = Astro.props;
   </div>
 
   <!-- Achievement Detail Modal -->
-  <div id="achieve-detail-modal" class="overlay achieve-detail-overlay" style="display: none; z-index: 250;">
+  <div id="achieve-detail-modal" class="overlay achieve-detail-overlay">
     <div class="modal-inner achieve-detail-modal-inner">
       <div id="achieve-detail-badge" class="achieve-detail-badge"></div>
       <h3 id="achieve-detail-title" class="modal-title"></h3>
@@ -130,7 +128,7 @@ const { projectData } = Astro.props;
   </div>
 
   <!-- Data Reset Confirm Modal -->
-  <div id="data-reset-modal" class="overlay data-reset-modal-overlay" style="display: none; z-index: 200;">
+  <div id="data-reset-modal" class="overlay data-reset-modal-overlay">
     <div class="modal-inner data-reset-modal-card">
       <h2 class="modal-title reset-modal-title">データリセット</h2>
       <p class="reset-modal-desc">図鑑解禁状況およびセーブデータを初期化しますか？</p>
@@ -355,7 +353,7 @@ const { projectData } = Astro.props;
         id="item-confirm-image"
         src=""
         alt=""
-        style="display:none; width:80px; height:80px; object-fit:contain; margin:0 auto 0.5rem auto;"
+        class="item-confirm-image"
       />
       <p id="item-confirm-text" class="item-confirm-text-custom"></p>
       <div class="item-modal-btn-group">
@@ -520,9 +518,34 @@ const { projectData } = Astro.props;
 </div><!-- /.game-container -->
 
 <style>
+  /* アイテム確認ダイアログの画像（JS が画像の有無で表示を切り替える） */
+  .item-confirm-image {
+    display: none;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    margin: 0 auto 0.5rem;
+  }
+
+  /* 実績・リセット画面：初期状態は非表示（JS が style.display で開閉する） */
+  .overlay.achieve-page-overlay {
+    display: none;
+    z-index: 200;
+  }
+
+  .overlay.achieve-detail-overlay {
+    display: none;
+    z-index: 250;
+  }
+
+  .overlay.data-reset-modal-overlay {
+    display: none;
+    z-index: 200;
+  }
+
   .rl-overlay {
     display: none;
-    background-color: rgba(0, 0, 0, 0.95);
+    background-color: rgb(0 0 0 / 95%);
     position: absolute;
     top: 0;
     left: 0;
@@ -538,25 +561,26 @@ const { projectData } = Astro.props;
 
   @keyframes slow-pulse {
     0% {
-      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 0 rgb(255 255 255 / 40%);
       opacity: 1;
     }
 
     50% {
-      box-shadow: 0 0 8px 4px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 8px 4px rgb(255 255 255 / 20%);
       opacity: 0.7;
     }
 
     100% {
-      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 0 rgb(255 255 255 / 40%);
       opacity: 1;
     }
   }
 
-  .btn-pulse {
+  /* 打てるカードがないとき、ターン終了ボタンを点滅させて促す */
+  .btn-end-turn.btn-pulse {
     animation: slow-pulse 2s infinite ease-in-out;
-    border-color: #fff !important;
-    color: #fff !important;
+    border-color: #fff;
+    color: #fff;
   }
 
   /* =============================
@@ -566,12 +590,13 @@ const { projectData } = Astro.props;
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
+
     /* 1fr 1fr instead of 85px auto avoids cutoff */
     gap: 12px;
     padding: 10px;
     margin-bottom: 0.3rem;
     position: relative;
-    background: linear-gradient(180deg, rgba(30, 15, 5, 0.6) 0%, rgba(5, 15, 30, 0.6) 100%);
+    background: linear-gradient(180deg, rgb(30 15 5 / 60%) 0%, rgb(5 15 30 / 60%) 100%);
     border-radius: 8px;
     border: 1px solid #333;
     flex-shrink: 0;
@@ -591,19 +616,21 @@ const { projectData } = Astro.props;
 
   .enemy-status-panel {
     align-items: flex-start;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgb(0 0 0 / 75%);
     border: 1px solid #666;
-    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+    box-shadow: 2px 2px 8px rgb(0 0 0 / 60%);
     transform: translateX(10px);
+
     /* Adjust inward slightly */
   }
 
   .player-status-panel {
-    /*align-items: flex-end;*/
-    background: rgba(0, 0, 50, 0.75);
+    /* align-items: flex-end; */
+    background: rgb(0 0 50 / 75%);
     border: 1px solid #007bff;
-    box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.6);
+    box-shadow: -2px 2px 8px rgb(0 0 0 / 60%);
     transform: translateX(-10px);
+
     /* Adjust inward slightly */
   }
 
@@ -756,12 +783,12 @@ const { projectData } = Astro.props;
   }
 
   :global(.enemy-intent-tag) {
-    background: rgba(255, 184, 77, 0.2);
+    background: rgb(255 184 77 / 20%);
     color: #ffc107;
     padding: 1px 5px;
     border-radius: 4px;
     font-weight: bold;
-    border: 1px solid rgba(255, 184, 77, 0.4);
+    border: 1px solid rgb(255 184 77 / 40%);
     display: inline-block;
     font-size: 0.68rem;
     margin: 0 2px;
@@ -824,7 +851,7 @@ const { projectData } = Astro.props;
   }
 
   .player-image-container {
-    /*justify-content: flex-start;*/
+    /* justify-content: flex-start; */
     padding-left: 0.5rem;
   }
 
@@ -834,12 +861,8 @@ const { projectData } = Astro.props;
     object-fit: contain;
   }
 
-  .enemy-image {
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.8));
-  }
-
   .player-image {
-    filter: drop-shadow(-2px 2px 4px rgba(0, 0, 50, 0.8));
+    filter: drop-shadow(-2px 2px 4px rgb(0 0 50 / 80%));
   }
 
   /* =============================
@@ -849,7 +872,7 @@ const { projectData } = Astro.props;
     display: none;
     justify-content: space-between;
     align-items: center;
-    background: rgba(15, 15, 26, 0.95);
+    background: rgb(15 15 26 / 95%);
     border-bottom: 1px solid #333;
     padding: 0.5rem 3rem 0.5rem 0.8rem;
     font-size: 0.9rem;
@@ -861,7 +884,7 @@ const { projectData } = Astro.props;
     display: none;
     justify-content: space-between;
     align-items: center;
-    background: rgba(15, 15, 26, 0.95);
+    background: rgb(15 15 26 / 95%);
     border-top: 1px solid #333;
     padding: 0.4rem 0.8rem;
     z-index: 100;
@@ -949,7 +972,7 @@ const { projectData } = Astro.props;
     background: var(--bg-secondary);
     border-radius: 12px;
     padding: 0;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
     position: relative;
     overflow: hidden;
     max-width: 800px;
@@ -963,7 +986,7 @@ const { projectData } = Astro.props;
   /* 職業選択カード */
   .class-card {
     border: 1px solid #444;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     padding: 0.6rem;
     border-radius: 8px;
     cursor: pointer;
@@ -972,26 +995,22 @@ const { projectData } = Astro.props;
   }
 
   .class-card:hover {
-    border-color: #ffd700 !important;
-    background: rgba(255, 215, 0, 0.06) !important;
+    border-color: #ffd700;
+    background: rgb(255 215 0 / 6%);
     transform: translateY(-2px);
   }
 
   .class-card.selected {
-    border-color: #ff922b !important;
-    border-width: 2px !important;
-    background: rgba(255, 146, 43, 0.18) !important;
-    box-shadow: 0 0 10px rgba(255, 146, 43, 0.35);
+    border-color: #ff922b;
+    border-width: 2px;
+    background: rgb(255 146 43 / 18%);
+    box-shadow: 0 0 10px rgb(255 146 43 / 35%);
   }
 
   /* 属性・特殊カラーテーマ (Vite動的生成用グローバルセレクタ) */
-  /* card-cost: 全カード共通（青丸） */
-  :global(.card-cost) {
-    background: #3d5af1 !important;
-    color: white !important;
-  }
 
   /* ===== 属性カラードット（card-descの下・右下に出る小さな丸） ===== */
+
   /* .card-color-dot はJS側でcardに.card-color-dot要素を追加して使う */
   :global(.card-color-dot) {
     width: 10px;
@@ -1000,73 +1019,66 @@ const { projectData } = Astro.props;
     position: absolute;
     bottom: 5px;
     right: 5px;
-    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    border: 1.5px solid rgb(255 255 255 / 30%);
     flex-shrink: 0;
   }
 
   /* 白 (回復・能昇) */
   :global(.color-dot-white) {
     background: #e9ecef;
-    box-shadow: 0 0 4px rgba(233, 236, 239, 0.8);
+    box-shadow: 0 0 4px rgb(233 236 239 / 80%);
   }
 
   /* 黒 (状態異常・能降) */
   :global(.color-dot-black) {
     background: #495057;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 4px rgb(0 0 0 / 80%);
   }
 
   /* 赤 (炎) */
   :global(.color-dot-red) {
     background: #ff6b6b;
-    box-shadow: 0 0 4px rgba(255, 107, 107, 0.8);
+    box-shadow: 0 0 4px rgb(255 107 107 / 80%);
   }
 
   /* 青 (水) */
   :global(.color-dot-blue) {
     background: #4dabf7;
-    box-shadow: 0 0 4px rgba(77, 171, 247, 0.8);
+    box-shadow: 0 0 4px rgb(77 171 247 / 80%);
   }
 
   /* 緑 (風) */
   :global(.color-dot-green) {
     background: #51cf66;
-    box-shadow: 0 0 4px rgba(81, 207, 102, 0.8);
+    box-shadow: 0 0 4px rgb(81 207 102 / 80%);
   }
 
   /* 橙 (土) */
   :global(.color-dot-orange) {
     background: #ff922b;
-    box-shadow: 0 0 4px rgba(255, 146, 43, 0.8);
+    box-shadow: 0 0 4px rgb(255 146 43 / 80%);
   }
 
   /* 黄 (雷) */
   :global(.color-dot-yellow) {
     background: #fcc419;
-    box-shadow: 0 0 4px rgba(252, 196, 25, 0.8);
+    box-shadow: 0 0 4px rgb(252 196 25 / 80%);
   }
 
   /* 紫 (特殊・スペシャル) */
   :global(.color-dot-purple) {
     background: #cc5de8;
-    box-shadow: 0 0 6px rgba(204, 93, 232, 0.9);
+    box-shadow: 0 0 6px rgb(204 93 232 / 90%);
   }
 
   /* 紫カードのみ特殊グロー背景 */
-  :global(.color-purple) {
-    background: linear-gradient(135deg, rgba(20, 20, 35, 0.85), rgba(50, 15, 70, 0.6)) !important;
-    box-shadow: 0 0 8px rgba(204, 93, 232, 0.4) !important;
-  }
 
   /* =============================
        オーバーレイ共通
        ============================= */
   .overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
     background-color: var(--bg-secondary);
@@ -1080,7 +1092,7 @@ const { projectData } = Astro.props;
   }
 
   .card-detail-modal {
-    background-color: rgba(0, 0, 0, 0.85);
+    background-color: rgb(0 0 0 / 85%);
     z-index: 600;
   }
 
@@ -1092,7 +1104,7 @@ const { projectData } = Astro.props;
     width: 100%;
     max-width: 300px;
     text-align: center;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 15px rgb(0 0 0 / 50%);
     position: relative;
   }
 
@@ -1114,7 +1126,7 @@ const { projectData } = Astro.props;
     cursor: pointer;
     padding: 0;
     margin: 0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
   }
 
   .card-detail-content {
@@ -1130,7 +1142,7 @@ const { projectData } = Astro.props;
     font-size: 0.9rem;
     line-height: 1.5;
     text-align: left;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     padding: 0.8rem;
     border-radius: 6px;
     display: flex;
@@ -1204,7 +1216,7 @@ const { projectData } = Astro.props;
     overflow-y: auto;
     justify-content: center;
     width: 100%;
-    padding: 0 8% 0.5rem 8%;
+    padding: 0 8% 0.5rem;
   }
 
   :global(.dv-card-list.active) {
@@ -1223,6 +1235,7 @@ const { projectData } = Astro.props;
   /* =============================
        バトルレイアウト（2段）
        ============================= */
+
   /* =============================
        バトルレイアウト（2段）
        ============================= */
@@ -1246,7 +1259,7 @@ const { projectData } = Astro.props;
 
   /* 敵エリア */
   .enemy-panel {
-    background: rgba(0, 0, 0, 0.5);
+    background: rgb(0 0 0 / 50%);
     border: 1px solid #dc3545;
     border-radius: 8px;
     padding: 0.6rem;
@@ -1270,10 +1283,11 @@ const { projectData } = Astro.props;
     font-size: 0.8rem;
     font-weight: bold;
     white-space: nowrap;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 50%);
   }
 
   .enemy-image {
+    filter: drop-shadow(2px 2px 4px rgb(0 0 0 / 80%));
     max-height: 80px;
     max-width: 100%;
     object-fit: contain;
@@ -1290,7 +1304,7 @@ const { projectData } = Astro.props;
 
   /* バトルログ */
   .battle-log-panel {
-    background: rgba(0, 0, 0, 0.7);
+    background: rgb(0 0 0 / 70%);
     border: 1px solid #444;
     border-radius: 8px;
     padding: 0.6rem;
@@ -1303,7 +1317,7 @@ const { projectData } = Astro.props;
   }
 
   .battle-log-panel p {
-    margin: 0 0 0.3rem 0;
+    margin: 0 0 0.3rem;
     border-bottom: 1px solid #333;
     padding-bottom: 0.2rem;
   }
@@ -1374,7 +1388,7 @@ const { projectData } = Astro.props;
        プレイヤーエリア
        ============================= */
   .player-panel {
-    background: rgba(0, 0, 50, 0.5);
+    background: rgb(0 0 50 / 50%);
     border: 1px solid #007bff;
     border-radius: 8px;
     padding: 0.5rem 0.8rem;
@@ -1451,7 +1465,7 @@ const { projectData } = Astro.props;
        手札エリア
        ============================= */
   .hand-section {
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     border-radius: 8px;
     padding: 0.5rem;
   }
@@ -1476,7 +1490,7 @@ const { projectData } = Astro.props;
   }
 
   .btn-icon:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgb(255 255 255 / 10%);
   }
 
   .hand-area {
@@ -1496,25 +1510,14 @@ const { projectData } = Astro.props;
   .btn-end-turn {
     background: linear-gradient(135deg, var(--primary-color), #5046e5);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgb(255 255 255 / 20%);
     padding: 0.5rem 3rem;
     border-radius: 20px;
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: bold;
     transition: all 0.2s;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-  }
-
-  .btn-end-turn:hover:not(:disabled) {
-    opacity: 0.9;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 12px rgba(80, 70, 229, 0.4);
-  }
-
-  .btn-end-turn:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 6px rgb(0 0 0 / 20%);
   }
 
   .btn-end-turn:disabled {
@@ -1525,6 +1528,17 @@ const { projectData } = Astro.props;
     transform: none;
     box-shadow: none;
     border-color: transparent;
+  }
+
+  .btn-end-turn:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 12px rgb(80 70 229 / 40%);
+  }
+
+  .btn-end-turn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 20%);
   }
 
   /* =============================
@@ -1553,7 +1567,7 @@ const { projectData } = Astro.props;
 
   :global(.battle-card:hover) {
     transform: translateY(-12px) scale(1.04);
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 14px 28px rgb(0 0 0 / 50%);
     border-color: #7cc5ff;
     z-index: 10;
   }
@@ -1571,6 +1585,8 @@ const { projectData } = Astro.props;
   }
 
   /* MP消費バッジ（左上丸） */
+
+  /* card-cost: 全カード共通（青丸） */
   :global(.card-cost) {
     position: absolute;
     top: 3px;
@@ -1585,8 +1601,8 @@ const { projectData } = Astro.props;
     justify-content: center;
     font-weight: bold;
     font-size: 0.72rem;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    border: 2px solid rgb(255 255 255 / 25%);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 60%);
     z-index: 3;
   }
 
@@ -1599,7 +1615,7 @@ const { projectData } = Astro.props;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgb(0 0 0 / 20%);
     position: relative;
   }
 
@@ -1625,21 +1641,21 @@ const { projectData } = Astro.props;
   }
 
   :global(.cat-physical) {
-    background: rgba(200, 40, 40, 0.82);
+    background: rgb(200 40 40 / 82%);
     color: #ffe0e0;
-    border: 1px solid rgba(255, 120, 120, 0.6);
+    border: 1px solid rgb(255 120 120 / 60%);
   }
 
   :global(.cat-spell) {
-    background: rgba(100, 40, 180, 0.82);
+    background: rgb(100 40 180 / 82%);
     color: #e8d0ff;
-    border: 1px solid rgba(160, 100, 255, 0.6);
+    border: 1px solid rgb(160 100 255 / 60%);
   }
 
   :global(.cat-special-cat) {
-    background: rgba(160, 120, 0, 0.82);
+    background: rgb(160 120 0 / 82%);
     color: #fff5cc;
-    border: 1px solid rgba(255, 210, 60, 0.6);
+    border: 1px solid rgb(255 210 60 / 60%);
   }
 
   /* カード名帯 */
@@ -1649,7 +1665,7 @@ const { projectData } = Astro.props;
     color: #fff;
     padding: 2px 4px;
     line-height: 1.2;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgb(0 0 0 / 75%);
     position: relative;
     display: flex;
     align-items: center;
@@ -1668,7 +1684,7 @@ const { projectData } = Astro.props;
   /* 効果テキスト */
   :global(.card-desc) {
     font-size: 0.58rem;
-    color: #ccc !important;
+    color: #ccc;
     text-align: center;
     padding: 2px 4px 0;
     line-height: 1.25;
@@ -1710,8 +1726,8 @@ const { projectData } = Astro.props;
     color: #fff;
     font-weight: bold;
     line-height: 1.1;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgb(255 255 255 / 30%);
+    background: rgb(0 0 0 / 60%);
     white-space: nowrap;
     text-align: center;
     display: inline-block;
@@ -1748,58 +1764,60 @@ const { projectData } = Astro.props;
   }
 
   :global(.tag-fire) {
-    color: #ff6666;
-    border-color: #ff6666;
+    color: #f66;
+    border-color: #f66;
   }
 
   :global(.tag-ice) {
-    color: #66ccff;
-    border-color: #66ccff;
+    color: #6cf;
+    border-color: #6cf;
   }
 
   :global(.tag-thunder) {
-    color: #ffee66;
-    border-color: #ffee66;
+    color: #fe6;
+    border-color: #fe6;
   }
 
   :global(.tag-wind) {
-    color: #88ff88;
-    border-color: #88ff88;
+    color: #8f8;
+    border-color: #8f8;
   }
 
   :global(.tag-stone) {
-    color: #ffaa66;
-    border-color: #ffaa66;
+    color: #fa6;
+    border-color: #fa6;
   }
 
   /* カテゴリバッジ（物理/呪文/特殊） */
   :global(.tag-physical) {
-    color: #ff8888;
-    border-color: #ff6666;
-    background: rgba(255, 80, 80, 0.12);
+    color: #f88;
+    border-color: #f66;
+    background: rgb(255 80 80 / 12%);
     font-weight: bold;
   }
 
   :global(.tag-spell) {
-    color: #cc88ff;
-    border-color: #aa55ff;
-    background: rgba(150, 60, 255, 0.12);
+    color: #c8f;
+    border-color: #a5f;
+    background: rgb(150 60 255 / 12%);
     font-weight: bold;
   }
 
   :global(.tag-special-cat) {
     color: #ffd966;
-    border-color: #ffcc00;
-    background: rgba(255, 200, 0, 0.12);
+    border-color: #fc0;
+    background: rgb(255 200 0 / 12%);
     font-weight: bold;
   }
 
   /* 紫カード特殊背景 */
+  /* stylelint-disable declaration-no-important -- ホバー時や図鑑の未解放表示よりも、紫属性の配色を優先させるため */
   :global(.color-purple) {
     background: linear-gradient(160deg, #1a0a25 0%, #2d0a4a 100%) !important;
     border-color: #9b3fbf !important;
-    box-shadow: 0 0 10px rgba(155, 63, 191, 0.4) !important;
+    box-shadow: 0 0 10px rgb(155 63 191 / 40%) !important;
   }
+  /* stylelint-enable declaration-no-important */
 
   /* すごろくマップノード・接続 */
   :global(.map-node) {
@@ -1815,7 +1833,7 @@ const { projectData } = Astro.props;
     position: relative;
     transition: all 0.2s ease;
     z-index: 2;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 50%);
   }
 
   :global(.map-node img.node-icon) {
@@ -1833,14 +1851,14 @@ const { projectData } = Astro.props;
   :global(.map-node.active) {
     border-color: #ffd700;
     box-shadow: 0 0 10px #ffd700;
-    animation: pulseActive 1.5s infinite;
+    animation: pulse-active 1.5s infinite;
     z-index: 10;
     pointer-events: auto;
   }
 
   :global(.map-node.completed) {
-    background: #4dabf7 !important;
-    border-color: #4dabf7 !important;
+    background: #4dabf7;
+    border-color: #4dabf7;
     opacity: 0.6;
   }
 
@@ -1873,17 +1891,17 @@ const { projectData } = Astro.props;
     }
   }
 
-  @keyframes pulseActive {
+  @keyframes pulse-active {
     0% {
-      box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.5);
+      box-shadow: 0 0 0 0 rgb(255 215 0 / 50%);
     }
 
     70% {
-      box-shadow: 0 0 0 8px rgba(255, 215, 0, 0);
+      box-shadow: 0 0 0 8px rgb(255 215 0 / 0%);
     }
 
     100% {
-      box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
+      box-shadow: 0 0 0 0 rgb(255 215 0 / 0%);
     }
   }
 
@@ -1898,8 +1916,8 @@ const { projectData } = Astro.props;
   }
 
   :global(.map-connection-line.active) {
-    background: #ffd700 !important;
-    box-shadow: 0 0 6px rgba(255, 215, 0, 0.6) !important;
+    background: #ffd700;
+    box-shadow: 0 0 6px rgb(255 215 0 / 60%);
   }
 
   .project-details {
@@ -1973,26 +1991,6 @@ const { projectData } = Astro.props;
 
   .game-footer-custom {
     display: none;
-  }
-
-  .btn-shop-service-leave-custom {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    overflow: hidden;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
-    border: 1px solid #333;
-    box-sizing: border-box;
-  }
-
-  .town-items-custom {
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    font-weight: bold;
-    white-space: nowrap;
   }
 
   .footer-player-items-custom {
@@ -2143,63 +2141,6 @@ const { projectData } = Astro.props;
     margin-top: 0.25rem;
   }
 
-  .hero-icon-img {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    margin-bottom: 0.3rem;
-  }
-
-  .hero-name-label {
-    font-size: 0.85rem;
-    font-weight: bold;
-  }
-
-  .hero-hp-label {
-    font-size: 0.62rem;
-    color: var(--text-muted);
-    line-height: 1.3;
-    margin-top: 0.25rem;
-  }
-
-  .hero-icon-img {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    margin-bottom: 0.3rem;
-  }
-
-  .hero-name-label {
-    font-size: 0.85rem;
-    font-weight: bold;
-  }
-
-  .hero-hp-label {
-    font-size: 0.62rem;
-    color: var(--text-muted);
-    line-height: 1.3;
-    margin-top: 0.25rem;
-  }
-
-  .hero-icon-img {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    margin-bottom: 0.3rem;
-  }
-
-  .hero-name-label {
-    font-size: 0.85rem;
-    font-weight: bold;
-  }
-
-  .hero-hp-label {
-    font-size: 0.62rem;
-    color: var(--text-muted);
-    line-height: 1.3;
-    margin-top: 0.25rem;
-  }
-
   .class-select-preview-custom {
     font-size: 0.7rem;
     color: #ffb84d;
@@ -2238,11 +2179,10 @@ const { projectData } = Astro.props;
 
   .map-scroll-wrapper-custom {
     flex: 1;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: auto hidden;
     display: flex;
     align-items: center;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     border: 1px solid #333;
     border-radius: 8px;
     padding: 1.5rem 1rem;
@@ -2306,10 +2246,6 @@ const { projectData } = Astro.props;
     width: 100%;
   }
 
-  .town-btn-text {
-    font-size: 0.65rem;
-  }
-
   .btn-inn-rest-full-custom {
     width: 100%;
   }
@@ -2362,10 +2298,9 @@ const { projectData } = Astro.props;
     padding: 1rem 8%;
     border: 1px solid #333;
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     max-height: 400px;
-    justify-items: center;
-    align-items: start;
+    place-items: start center;
     grid-auto-rows: max-content;
   }
 
@@ -2376,6 +2311,15 @@ const { projectData } = Astro.props;
   }
 
   .btn-shop-service-leave-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    overflow: hidden;
+    background: rgb(0 0 0 / 30%);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid #333;
+    box-sizing: border-box;
     flex: 1;
   }
 
@@ -2425,14 +2369,6 @@ const { projectData } = Astro.props;
     overflow-y: auto;
   }
 
-  .shop-card-category {
-    font-size: 0.72rem;
-    color: #ff922b;
-    font-weight: bold;
-    margin-bottom: 0.3rem;
-    border-bottom: 1px solid #444;
-  }
-
   .town-cards-custom {
     display: flex;
     gap: 8px;
@@ -2452,6 +2388,10 @@ const { projectData } = Astro.props;
   }
 
   .town-items-custom {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-weight: bold;
+    white-space: nowrap;
     display: flex;
     gap: 6px;
     overflow-x: auto;
@@ -2542,7 +2482,7 @@ const { projectData } = Astro.props;
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgb(0 0 0 / 85%);
     z-index: 300;
     display: none;
     flex-direction: column;
@@ -2592,7 +2532,7 @@ const { projectData } = Astro.props;
 
   .battle-map-overlay-custom {
     display: none;
-    background-color: rgba(0, 0, 0, 0.9);
+    background-color: rgb(0 0 0 / 90%);
     z-index: 250;
     padding: 1rem;
     flex-direction: column;
@@ -2607,11 +2547,10 @@ const { projectData } = Astro.props;
 
   .battle-map-scroll-wrapper-custom {
     flex: 1;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: auto hidden;
     display: flex;
     align-items: center;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     border: 1px solid #333;
     border-radius: 8px;
     padding: 1.5rem 1rem;
@@ -2632,7 +2571,7 @@ const { projectData } = Astro.props;
 
   .king-event-modal-custom {
     display: none;
-    background-color: rgba(15, 15, 26, 0.98);
+    background-color: rgb(15 15 26 / 98%);
     z-index: 210;
     flex-direction: column;
     align-items: center;
@@ -2670,7 +2609,7 @@ const { projectData } = Astro.props;
 
   .cutscene-modal-custom {
     display: none;
-    background: rgba(5, 5, 20, 0.97);
+    background: rgb(5 5 20 / 97%);
     z-index: 300;
     flex-direction: column;
     align-items: center;
@@ -2705,11 +2644,11 @@ const { projectData } = Astro.props;
     z-index: 3;
     width: 92%;
     max-width: 420px;
-    background: rgba(10, 8, 25, 0.92);
+    background: rgb(10 8 25 / 92%);
     border: 2px solid #6a5acd;
     border-radius: 12px;
     padding: 1rem 1.2rem 0.8rem;
-    box-shadow: 0 0 30px rgba(106, 90, 205, 0.4);
+    box-shadow: 0 0 30px rgb(106 90 205 / 40%);
   }
 
   .cutscene-speaker-custom {
@@ -2739,7 +2678,7 @@ const { projectData } = Astro.props;
 
   .game-dialog-modal-custom {
     display: none;
-    background-color: rgba(0, 0, 0, 0.85);
+    background-color: rgb(0 0 0 / 85%);
     z-index: 500;
     align-items: center;
     justify-content: center;
@@ -2754,7 +2693,7 @@ const { projectData } = Astro.props;
     width: 85%;
     max-width: 530px;
     text-align: center;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 15px rgb(0 0 0 / 50%);
   }
 
   .deck-card-list-wrap :global(.dv-card-list) {
@@ -2841,11 +2780,11 @@ const { projectData } = Astro.props;
   }
 
   :global(.card-category-badge.has-tooltip) {
-    pointer-events: auto !important;
+    pointer-events: auto;
   }
 
   :global(.has-tooltip) {
-    cursor: help !important;
+    cursor: help;
     transition:
       transform 0.15s ease,
       filter 0.15s ease;
@@ -2859,14 +2798,14 @@ const { projectData } = Astro.props;
   :global(.rl-tooltip-popup) {
     position: absolute;
     z-index: 9999;
-    background: rgba(18, 18, 30, 0.95);
+    background: rgb(18 18 30 / 95%);
     border: 1px solid #ffb84d;
     border-radius: 8px;
     padding: 0.6rem 0.8rem;
     color: #eee;
     font-size: 0.72rem;
     line-height: 1.5;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 60%);
     max-width: 260px;
     width: max-content;
     text-align: left;
@@ -2894,48 +2833,63 @@ const { projectData } = Astro.props;
   :global(.tt-physical) {
     color: #ff6b6b;
   }
+
   :global(.tt-spell) {
     color: #b197fc;
   }
+
   :global(.tt-special) {
     color: #ffd43b;
   }
+
   :global(.tt-fire) {
     color: #ff6b6b;
   }
+
   :global(.tt-ice) {
     color: #4dabf7;
   }
+
   :global(.tt-wind) {
     color: #51cf66;
   }
+
   :global(.tt-stone) {
     color: #fcc419;
   }
+
   :global(.tt-thunder) {
     color: #ffec99;
   }
+
   :global(.tt-none) {
     color: #e9ecef;
   }
+
   :global(.tt-poison) {
     color: #cc5de8;
   }
+
   :global(.tt-paralyze) {
     color: #ffd43b;
   }
+
   :global(.tt-dazzle) {
     color: #ff922b;
   }
+
   :global(.tt-silence) {
     color: #845ef7;
   }
+
   :global(.tt-buff-up) {
     color: #51cf66;
   }
+
   :global(.tt-buff-down) {
     color: #ff6b6b;
   }
+
   :global(.tt-heal) {
     color: #51cf66;
   }
@@ -2950,7 +2904,7 @@ const { projectData } = Astro.props;
     padding: 0.4rem 0.5rem 0.3rem;
   }
 
-  @media (max-width: 600px) {
+  @media (width <= 600px) {
     .battle-layout-custom {
       padding: 0.3rem 0.3rem 0.2rem;
     }
@@ -2974,7 +2928,7 @@ const { projectData } = Astro.props;
     border-radius: 16px;
     border-color: #ffb84d;
     color: #ffb84d;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgb(0 0 0 / 60%);
   }
 
   .enemy-poison-badge-custom {
@@ -2995,7 +2949,7 @@ const { projectData } = Astro.props;
 
   .battle-log-custom {
     height: 60px;
-    background: rgba(0, 0, 0, 0.25);
+    background: rgb(0 0 0 / 25%);
     border: 1px solid #333;
     border-radius: 6px;
     padding: 0.2rem 0.4rem;
@@ -3099,47 +3053,46 @@ const { projectData } = Astro.props;
     flex-wrap: wrap;
     margin-bottom: 12px;
   }
+
   :global(.comp-compare-col) {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
   }
+
   :global(.comp-compare-label-before) {
     font-size: 0.75rem;
     color: #94a3b8;
     font-weight: bold;
   }
+
   :global(.comp-compare-label-after) {
     font-size: 0.75rem;
     color: #4ade80;
     font-weight: bold;
   }
+
   :global(.comp-compare-col .battle-card) {
     transform: scale(1);
     cursor: default;
   }
+
   :global(.comp-compare-arrow) {
     font-size: 1.3rem;
     color: #38bdf8;
     font-weight: bold;
     margin-top: 14px;
   }
+
   :global(.comp-compare-desc) {
     font-size: 0.75rem;
     text-align: left;
     line-height: 1.4;
   }
+
   :global(.comp-label-after) {
     color: #4ade80;
-  }
-
-  :global(.card-flavor-text) {
-    margin-top: auto;
-    padding-top: 1rem;
-    color: #888;
-    font-size: 0.8rem;
-    font-style: italic;
   }
 
   :global(.card-desc-container) {
@@ -3263,7 +3216,7 @@ const { projectData } = Astro.props;
     object-fit: contain;
     border: 1px solid #444;
     border-radius: 3px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgb(255 255 255 / 5%);
     cursor: pointer;
   }
 
@@ -3278,9 +3231,9 @@ const { projectData } = Astro.props;
     align-items: center;
     padding: 0.4rem;
     position: relative;
-    background: rgba(15, 12, 5, 0.9);
+    background: rgb(15 12 5 / 90%);
     border-radius: 8px;
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+    box-shadow: 0 0 12px rgb(255 215 0 / 30%);
     transition: transform 0.15s;
     flex-shrink: 0;
   }
@@ -3313,7 +3266,7 @@ const { projectData } = Astro.props;
   :global(.rl-js-style-6) {
     margin-top: 1rem;
     text-align: left;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     padding: 0.5rem;
     border-radius: 6px;
   }
@@ -3365,7 +3318,7 @@ const { projectData } = Astro.props;
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgb(0 0 0 / 60%);
     z-index: 10;
     border-radius: 4px;
   }
@@ -3404,7 +3357,7 @@ const { projectData } = Astro.props;
     height: 44px;
     border: 1px solid #444;
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgb(0 0 0 / 50%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3437,7 +3390,7 @@ const { projectData } = Astro.props;
     background-color: #1976d2;
     color: #fff;
     border: 1px solid #1565c0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 30%);
   }
 
   :global(.rl-js-style-21) {
@@ -3484,7 +3437,7 @@ const { projectData } = Astro.props;
     padding: 1.5rem 1rem;
     box-sizing: border-box;
     z-index: 200;
-    background: rgba(15, 23, 42, 0.96);
+    background: rgb(15 23 42 / 96%);
     backdrop-filter: blur(8px);
     overflow-y: auto;
   }
@@ -3506,7 +3459,7 @@ const { projectData } = Astro.props;
     width: 100%;
     max-width: 400px;
     height: 8px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgb(255 255 255 / 15%);
     border-radius: 4px;
     overflow: hidden;
     margin: 0.4rem auto 0;
@@ -3526,8 +3479,8 @@ const { projectData } = Astro.props;
   }
 
   .comp-main-tab {
-    background: rgba(30, 41, 59, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgb(30 41 59 / 80%);
+    border: 1px solid rgb(255 255 255 / 20%);
     color: #94a3b8;
     padding: 0.4rem 1.2rem;
     border-radius: 8px;
@@ -3539,9 +3492,9 @@ const { projectData } = Astro.props;
 
   .comp-main-tab.active {
     background: #2563eb;
-    color: #ffffff;
+    color: #fff;
     border-color: #60a5fa;
-    box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
+    box-shadow: 0 0 10px rgb(37 99 235 / 50%);
   }
 
   .compendium-tabs {
@@ -3551,8 +3504,8 @@ const { projectData } = Astro.props;
   }
 
   .comp-tab {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgb(255 255 255 / 10%);
+    border: 1px solid rgb(255 255 255 / 20%);
     color: white;
     padding: 0.25rem 0.8rem;
     border-radius: 14px;
@@ -3571,8 +3524,7 @@ const { projectData } = Astro.props;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
     grid-auto-rows: min-content;
-    justify-items: center;
-    align-items: start;
+    place-items: start center;
     gap: 6px;
     width: 100%;
     max-width: 610px;
@@ -3580,7 +3532,7 @@ const { projectData } = Astro.props;
     overflow-y: auto;
     padding: 0.5rem;
     box-sizing: border-box;
-    margin: 0 auto 1rem auto;
+    margin: 0 auto 1rem;
   }
 
   :global(.compendium-card-grid .battle-card) {
@@ -3593,8 +3545,8 @@ const { projectData } = Astro.props;
   }
 
   :global(.compendium-card-grid .battle-card.comp-card-locked) {
-    background: rgba(15, 23, 42, 0.8);
-    border-color: rgba(255, 255, 255, 0.1);
+    background: rgb(15 23 42 / 80%);
+    border-color: rgb(255 255 255 / 10%);
     opacity: 0.45;
     cursor: not-allowed;
     filter: grayscale(100%);
@@ -3602,7 +3554,7 @@ const { projectData } = Astro.props;
 
   :global(.compendium-card-grid .battle-card.comp-card-locked:hover) {
     transform: none;
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: rgb(255 255 255 / 10%);
   }
 
   :global(.comp-card-desc) {
@@ -3622,7 +3574,7 @@ const { projectData } = Astro.props;
     align-items: center;
     justify-content: center;
     z-index: 300;
-    background: rgba(15, 23, 42, 0.95);
+    background: rgb(15 23 42 / 95%);
     backdrop-filter: blur(8px);
     padding: 1rem;
     box-sizing: border-box;
@@ -3635,8 +3587,8 @@ const { projectData } = Astro.props;
     padding: 1.2rem;
     width: 90%;
     max-width: 380px;
-    color: #ffffff;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 60%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3646,13 +3598,13 @@ const { projectData } = Astro.props;
   .md-image-box {
     width: 80px;
     height: 80px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgb(255 255 255 / 5%);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 0.6rem;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgb(255 255 255 / 15%);
   }
 
   .md-image-box img {
@@ -3707,7 +3659,7 @@ const { projectData } = Astro.props;
   .md-attributes {
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(0 0 0 / 30%);
     border-radius: 6px;
     padding: 0.4rem 0.6rem;
     font-size: 0.75rem;
@@ -3736,7 +3688,7 @@ const { projectData } = Astro.props;
   }
 
   :global(.md-skill-tag) {
-    background: rgba(59, 130, 246, 0.25);
+    background: rgb(59 130 246 / 25%);
     border: 1px solid #3b82f6;
     color: #93c5fd;
     padding: 0.1rem 0.5rem;
@@ -3753,9 +3705,11 @@ const { projectData } = Astro.props;
     justify-content: space-between;
     padding: 6px 4px;
   }
+
   :global(.compendium-card-grid .comp-item-badge) {
     background: #2563eb;
   }
+
   :global(.comp-item-img-wrap) {
     display: flex;
     align-items: center;
@@ -3764,18 +3718,21 @@ const { projectData } = Astro.props;
     height: 52px;
     margin: 2px 0;
   }
+
   :global(.comp-item-img) {
     width: 48px;
     height: 48px;
     object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
   }
+
   :global(.comp-item-name) {
     font-size: 0.78rem;
     font-weight: bold;
     color: #f8fafc;
     margin-bottom: 2px;
   }
+
   :global(.comp-item-desc) {
     font-size: 0.68rem;
     color: #94a3b8;
@@ -3791,9 +3748,11 @@ const { projectData } = Astro.props;
     justify-content: space-between;
     padding: 6px 4px;
   }
+
   :global(.compendium-card-grid .comp-relic-badge) {
     background: #d97706;
   }
+
   :global(.comp-relic-img-wrap) {
     display: flex;
     align-items: center;
@@ -3802,18 +3761,21 @@ const { projectData } = Astro.props;
     height: 52px;
     margin: 2px 0;
   }
+
   :global(.comp-relic-img) {
     width: 48px;
     height: 48px;
     object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
   }
+
   :global(.comp-relic-name) {
     font-size: 0.78rem;
     font-weight: bold;
     color: #fef08a;
     margin-bottom: 2px;
   }
+
   :global(.comp-relic-desc) {
     font-size: 0.68rem;
     color: #cbd5e1;
@@ -3829,9 +3791,11 @@ const { projectData } = Astro.props;
     justify-content: space-between;
     padding: 6px 4px;
   }
+
   :global(.compendium-card-grid .comp-monster-badge) {
     background: #dc2626;
   }
+
   :global(.comp-monster-img-wrap) {
     display: flex;
     align-items: center;
@@ -3840,18 +3804,21 @@ const { projectData } = Astro.props;
     height: 54px;
     margin: 2px 0;
   }
+
   :global(.comp-monster-img) {
     width: 50px;
     height: 50px;
     object-fit: contain;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 60%));
   }
+
   :global(.comp-monster-name) {
     font-size: 0.78rem;
     font-weight: bold;
     color: #fca5a5;
     margin-bottom: 2px;
   }
+
   :global(.comp-monster-stats) {
     font-size: 0.7rem;
     font-weight: bold;
@@ -3863,18 +3830,21 @@ const { projectData } = Astro.props;
     line-height: 1.25;
     width: 100%;
   }
+
   :global(.comp-stat-line) {
     display: flex;
     justify-content: center;
     gap: 4px;
     width: 100%;
   }
+
   :global(.comp-stat-line span) {
     display: inline-block;
     width: 24px;
     text-align: right;
     color: #94a3b8;
   }
+
   :global(.comp-stat-line strong) {
     display: inline-block;
     width: 28px;
