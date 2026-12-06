@@ -17,7 +17,7 @@ export const STAGE_CONFIGS: Record<number, StageWaveConfig> = {
     maxWaves: 3,
     enemiesPerWave: [5, 8, 12],
     bgm: 'field05',
-    getEnemyForSpawn: (_wave, _isLast) => ENEMY_DB.slime,
+    getEnemyForSpawn: () => ENEMY_DB.slime,
   },
   2: {
     stageId: 2,

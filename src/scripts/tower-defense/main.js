@@ -20,7 +20,9 @@ function loadSaveData() {
   if (saved) {
     try {
       saveData = { ...saveData, ...JSON.parse(saved) };
-    } catch (e) {}
+    } catch {
+      // 壊れたセーブデータは無視して初期値を使う
+    }
   }
   if (!saveData.levels) saveData.levels = { sword: 1, shield: 1, mage: 1, butouka: 1, base: 1 };
   const legacyBase = saveData.levels.base || 1;
@@ -513,7 +515,7 @@ class MainScene extends Phaser.Scene {
     }
   }
 
-  update(time, delta) {
+  update(time) {
     if (this.isGameOver) return;
 
     this.allies.getChildren().forEach((ally) => {
@@ -1390,7 +1392,7 @@ if (_closeCfgBtn) {
 
 const _modalOverlay = document.getElementById('modal-overlay');
 if (_modalOverlay) {
-  _modalOverlay.addEventListener('click', (e) => {
+  _modalOverlay.addEventListener('click', () => {
     // 画面外クリック（オーバーレイクリック）で閉じた際もゲームを再開する
     if (typeof game !== 'undefined') {
       const scene = game.scene.getScene('MainScene');

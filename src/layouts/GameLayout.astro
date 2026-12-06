@@ -40,7 +40,6 @@ export interface Props {
 const {
   title,
   pageId,
-  pageLabel,
   projectData,
   descriptionFallback,
   techStack,
@@ -86,10 +85,7 @@ const {
             hasRetire && (
               <div id="retire-modal" class="config-modal" role="dialog" aria-hidden="true">
                 <h3>リタイアしますか？</h3>
-                <div
-                  class="result-actions"
-                  style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; width: 80%; max-width: 300px; margin-left: auto; margin-right: auto;"
-                >
+                <div class="result-actions retire-actions">
                   <button id="retire-retry-btn" class="btn btn-primary btn-full">
                     リトライ
                   </button>
@@ -287,6 +283,17 @@ const {
   <Footer />
 
   <style>
+    .retire-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      width: 80%;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
     .tech-note {
       font-size: 0.85rem;
       color: var(--text-muted);

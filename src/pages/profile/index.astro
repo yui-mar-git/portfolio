@@ -58,8 +58,8 @@ const rankDefinitions = [
 const systems: Record<string, (MicroCMSProfile & { rank: number })[]> = {};
 
 certs.forEach((cert) => {
-  let systemName = '';
-  let rank = 99;
+  let systemName: string;
+  let rank: number;
 
   const def = rankDefinitions.find((d) => d.keywords.some((k) => cert.name.includes(k)));
 
@@ -377,19 +377,19 @@ Object.keys(systems).forEach((name) => {
     margin-top: 1rem;
   }
 
-  @media (min-width: 1024px) {
+  @media (width >= 1024px) {
     .skill-bento-grid {
       grid-template-columns: repeat(3, 1fr);
     }
   }
 
-  @media (min-width: 640px) and (max-width: 1023px) {
+  @media (width >= 640px) and (width <= 1023px) {
     .skill-bento-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
-  @media (max-width: 639px) {
+  @media (width <= 639px) {
     .skill-bento-grid {
       grid-template-columns: 1fr;
     }
@@ -399,16 +399,16 @@ Object.keys(systems).forEach((name) => {
     box-sizing: border-box;
     padding: 1.5rem;
     border-radius: 1rem;
-    background: rgba(99, 102, 241, 0.1);
+    background: rgb(99 102 241 / 10%);
     border: 1px solid var(--primary);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 20px rgb(0 0 0 / 6%);
     transition: box-shadow 0.25s ease;
     display: flex;
     flex-direction: column;
   }
 
   .skill-bento-card:hover {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
   }
 
   .skill-bento-card h3 {
@@ -416,8 +416,8 @@ Object.keys(systems).forEach((name) => {
     font-weight: 800;
     margin-bottom: 0.75rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
-    color: var(--text-main, #ffffff);
+    border-bottom: 1px solid var(--border-color, rgb(255 255 255 / 10%));
+    color: var(--text-main, #fff);
   }
 
   .skill-bento-card ul {
@@ -438,7 +438,7 @@ Object.keys(systems).forEach((name) => {
     color: var(--primary, #3b82f6);
   }
 
-  .skill-bento-card li:not(.skill-active):not(:has(.skill-active)) {
+  .skill-bento-card li:not(.skill-active, :has(.skill-active)) {
     opacity: 0.5;
   }
 
@@ -453,18 +453,20 @@ Object.keys(systems).forEach((name) => {
   .skill-card-jamstack-note {
     margin-top: auto;
     padding-top: 0.75rem;
-    border-top: 1px dashed var(--border-color, rgba(255, 255, 255, 0.15));
+    border-top: 1px dashed var(--border-color, rgb(255 255 255 / 15%));
     font-size: 0.8rem;
     line-height: 1.5;
     color: var(--text-muted, #94a3b8);
   }
+
   .skill-card-jamstack-note .tips-header {
-    color: var(--text-main, #ffffff);
+    color: var(--text-main, #fff);
     font-size: 1rem;
     display: inline-flex;
     align-items: center;
     padding-bottom: 0.5rem;
   }
+
   .skill-card-jamstack-note .tips-bullet {
     display: inline-block;
     width: 4px;
@@ -474,10 +476,12 @@ Object.keys(systems).forEach((name) => {
     margin-right: 0.4rem;
     flex-shrink: 0;
   }
+
   .skill-card-jamstack-note .tips-target {
     color: var(--primary, #3b82f6);
     margin: 0 0.15em;
   }
+
   .skill-card-jamstack-note .tips-suffix {
     color: var(--text-muted, #94a3b8);
   }

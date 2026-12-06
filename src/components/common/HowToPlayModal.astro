@@ -18,6 +18,9 @@
 </div>
 
 <script>
+  // ゲーム側のスクリプトが window に公開する効果音 API
+  const gameWindow = window as Window & { playSE?: (name: string) => void };
+
   (() => {
     const howtoModal = document.getElementById('howto-modal');
     if (!howtoModal) return;
@@ -51,8 +54,8 @@
     );
 
     function safePlaySE(seName: string) {
-      if (typeof (window as any).playSE === 'function') {
-        (window as any).playSE(seName);
+      if (typeof gameWindow.playSE === 'function') {
+        gameWindow.playSE(seName);
       }
     }
 
@@ -145,8 +148,20 @@
     margin-bottom: 1rem;
   }
 
+  /* 各ゲームの遊び方ページ（スロットで差し込まれる本文） */
+  .howto-page {
+    text-align: left;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .howto-heading {
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+  }
+
   .howto-page-item {
-    animation: fadeIn 0.25s ease-out;
+    animation: fade-in 0.25s ease-out;
   }
 
   .howto-pagination {
@@ -155,7 +170,7 @@
     align-items: center;
     margin-top: 1rem;
     padding-top: 0.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgb(255 255 255 / 10%);
   }
 
   .pagination-btn {
@@ -176,16 +191,17 @@
     display: block;
     margin: 0.75rem auto;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+    border: 1px solid rgb(255 255 255 / 10%);
     object-fit: contain;
   }
 
-  @keyframes fadeIn {
+  @keyframes fade-in {
     from {
       opacity: 0;
       transform: translateY(4px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);

@@ -3,22 +3,7 @@ export const pageTitle = '備忘録';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import { getArticles } from '@/lib/notes';
-import zennIcon from '@/assets/icons/brands/zenn.svg';
-import qiitaIcon from '@/assets/icons/brands/qiita.png';
-import noteIcon from '@/assets/icons/brands/note.svg';
-import hatenaIcon from '@/assets/icons/brands/hatena.svg';
-
 import TechArticles from '@/components/TechArticles.astro';
-
-const brandIconMap: Record<string, ImageMetadata> = {
-  Zenn: zennIcon,
-  Qiita: qiitaIcon,
-  note: noteIcon,
-  Hatena: hatenaIcon,
-};
-
-const articles = await getArticles();
 ---
 
 <BaseLayout title="Notes" pageId="notes">
@@ -53,14 +38,14 @@ const articles = await getArticles();
     gap: 1.5rem;
   }
 
-  @media (max-width: 1024px) {
+  @media (width <= 1024px) {
     .article-grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (width <= 640px) {
     .article-grid {
       grid-template-columns: 1fr;
       gap: 1rem;
@@ -71,8 +56,8 @@ const articles = await getArticles();
   .article-card {
     display: flex;
     flex-direction: column;
-    background: var(--card-bg, rgba(255, 255, 255, 0.03));
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    background: var(--card-bg, rgb(255 255 255 / 3%));
+    border: 1px solid var(--border-color, rgb(255 255 255 / 10%));
     border-radius: var(--radius-md, 12px);
     overflow: hidden;
     text-decoration: none;
@@ -86,7 +71,7 @@ const articles = await getArticles();
   .article-card:hover {
     transform: translateY(-3px);
     border-color: var(--primary, #6366f1);
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
+    box-shadow: 0 8px 24px rgb(99 102 241 / 15%);
   }
 
   /* Eyecatch Image & Placeholder */
@@ -95,7 +80,7 @@ const articles = await getArticles();
     height: 160px;
     overflow: hidden;
     position: relative;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgb(0 0 0 / 20%);
   }
 
   .eyecatch-img {
@@ -115,7 +100,7 @@ const articles = await getArticles();
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    background: linear-gradient(135deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
   }
 
   .placeholder-tag {
@@ -170,39 +155,39 @@ const articles = await getArticles();
   /* Platform tag & placeholder colors */
   .tag-zenn,
   .tag-bg-zenn .placeholder-tag {
-    background: rgba(60, 161, 255, 0.12);
+    background: rgb(60 161 255 / 12%);
     color: #3ca1ff;
-    border: 1px solid rgba(60, 161, 255, 0.3);
+    border: 1px solid rgb(60 161 255 / 30%);
   }
 
   .tag-qiita,
   .tag-bg-qiita .placeholder-tag {
-    background: rgba(85, 197, 0, 0.12);
+    background: rgb(85 197 0 / 12%);
     color: #55c500;
-    border: 1px solid rgba(85, 197, 0, 0.3);
+    border: 1px solid rgb(85 197 0 / 30%);
   }
 
   .tag-note,
   .tag-bg-note .placeholder-tag {
-    background: rgba(44, 182, 150, 0.12);
+    background: rgb(44 182 150 / 12%);
     color: #2cb696;
-    border: 1px solid rgba(44, 182, 150, 0.3);
+    border: 1px solid rgb(44 182 150 / 30%);
   }
 
   .tag-hatena,
   .tag-bg-hatena .placeholder-tag {
-    background: rgba(0, 164, 222, 0.12);
+    background: rgb(0 164 222 / 12%);
     color: #00a4de;
-    border: 1px solid rgba(0, 164, 222, 0.3);
+    border: 1px solid rgb(0 164 222 / 30%);
   }
 
   .tag-microcms,
   .tag-blog,
   .tag-bg-microcms .placeholder-tag,
   .tag-bg-blog .placeholder-tag {
-    background: rgba(99, 102, 241, 0.12);
+    background: rgb(99 102 241 / 12%);
     color: var(--primary, #818cf8);
-    border: 1px solid rgba(99, 102, 241, 0.3);
+    border: 1px solid rgb(99 102 241 / 30%);
   }
 
   .pub-date {
@@ -232,7 +217,7 @@ const articles = await getArticles();
   }
 
   /* SP Card Layout: Horizontal Thumbnail + Text */
-  @media (max-width: 640px) {
+  @media (width <= 640px) {
     .article-card {
       flex-direction: row;
       align-items: center;

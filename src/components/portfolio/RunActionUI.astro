@@ -41,7 +41,7 @@ const { gameTitle } = Astro.props;
   </div>
 
   <!-- Achievements Screen (Full Overlay Page) -->
-  <div id="achievements-screen" class="overlay achieve-page-overlay" style="display: none; z-index: 200;">
+  <div id="achievements-screen" class="overlay achieve-page-overlay">
     <div id="btn-back-achievements" class="global-back-btn" title="戻る">◀</div>
     <div class="achievements-page-container">
       <div class="achievements-page-header">
@@ -60,7 +60,7 @@ const { gameTitle } = Astro.props;
   </div>
 
   <!-- Achievement Detail Modal -->
-  <div id="achieve-detail-modal" class="overlay achieve-detail-overlay" style="display: none; z-index: 250;">
+  <div id="achieve-detail-modal" class="overlay achieve-detail-overlay">
     <div class="modal-inner achieve-detail-modal-inner">
       <div id="achieve-detail-badge" class="achieve-detail-badge"></div>
       <h3 id="achieve-detail-title" class="modal-title"></h3>
@@ -75,7 +75,7 @@ const { gameTitle } = Astro.props;
   </div>
 
   <!-- Data Reset Confirm Modal -->
-  <div id="data-reset-modal" class="overlay data-reset-modal-overlay" style="display: none; z-index: 200;">
+  <div id="data-reset-modal" class="overlay data-reset-modal-overlay">
     <div class="modal-inner data-reset-modal-card">
       <h2 class="modal-title reset-modal-title">データリセット</h2>
       <p class="reset-modal-desc">最高生存時間および所持コイン・ステージ解禁状況を初期化しますか？</p>
@@ -125,20 +125,42 @@ const { gameTitle } = Astro.props;
     <p id="result-coins-earned-wrap" class="result-coins-earned">獲得コイン: +<span id="result-coins-earned">0</span> G</p>
     <div class="result-actions">
       <button id="retry-btn" class="btn btn-secondary btn-full">リトライ</button>
-      <button id="stage-select-btn" class="btn btn-secondary btn-full" style="display: none;">ステージ選択へ</button>
+      <button id="stage-select-btn" class="btn btn-secondary btn-full">ステージ選択へ</button>
       <button id="title-btn" class="btn btn-secondary btn-full">タイトルへ</button>
       <button id="share-btn" class="btn btn-primary btn-full btn-share">Xでシェア</button>
     </div>
   </div>
 
   <style>
+    /* 実績・リセット画面：初期状態は非表示（JS が style.display で開閉する） */
+    .overlay.achieve-page-overlay {
+      display: none;
+      z-index: 200;
+    }
+
+    .overlay.achieve-detail-overlay {
+      display: none;
+      z-index: 250;
+    }
+
+    .overlay.data-reset-modal-overlay {
+      display: none;
+      z-index: 200;
+    }
+
+    /* ステージモード時のみ JS が表示する */
+
+    #stage-select-btn {
+      display: none;
+    }
+
     .game-hud {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       box-sizing: border-box;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgb(0 0 0 / 55%);
       padding: 0.5rem 1rem;
       z-index: 5;
       pointer-events: none;
@@ -176,7 +198,7 @@ const { gameTitle } = Astro.props;
       background-size: cover;
       background-position: center;
       border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      border: 1px solid rgb(255 255 255 / 50%);
       cursor: pointer;
       pointer-events: auto;
     }
@@ -211,6 +233,7 @@ const { gameTitle } = Astro.props;
     /* game-containerの高さと背景色: 天の空 */
     #game-container {
       --game-height: 450px;
+
       background: #87ceeb;
     }
 
@@ -230,11 +253,11 @@ const { gameTitle } = Astro.props;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-color: rgba(0, 0, 0, 0.6);
+      background-color: rgb(0 0 0 / 60%);
     }
 
     .result-title {
-      color: #ffffff;
+      color: #fff;
       font-size: 1.6rem;
       margin-bottom: 0.5rem;
     }
@@ -254,14 +277,14 @@ const { gameTitle } = Astro.props;
     }
 
     :global(.stage-buttons) {
-      display: flex !important;
-      flex-direction: row !important;
-      gap: 1rem !important;
-      justify-content: center !important;
-      align-items: center !important;
-      width: 90% !important;
-      max-width: 500px !important;
-      margin-top: 1.5rem !important;
+      display: flex;
+      flex-direction: row;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      width: 90%;
+      max-width: 500px;
+      margin-top: 1.5rem;
     }
 
     .start-btn-group {
@@ -337,11 +360,11 @@ const { gameTitle } = Astro.props;
       align-items: center;
       justify-content: center;
       background: #00d2ff;
-      color: #ffffff;
+      color: #fff;
       border: 2px solid white;
       border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 6px rgb(0 0 0 / 30%);
       transition: all 0.2s ease;
       flex: 1;
       max-width: 170px;
@@ -364,8 +387,8 @@ const { gameTitle } = Astro.props;
 
     :global(.btn-stage-td:disabled) {
       background: #3a3a4c;
-      color: #777777;
-      border-color: #333333;
+      color: #777;
+      border-color: #333;
       box-shadow: none;
       cursor: not-allowed;
       opacity: 1;
@@ -375,7 +398,7 @@ const { gameTitle } = Astro.props;
       font-size: 0.75rem;
       padding: 0.2rem 0.5rem;
       border-radius: 4px;
-      background: rgba(0, 0, 0, 0.3);
+      background: rgb(0 0 0 / 30%);
     }
 
     :global(.shop-item-row) {
@@ -392,7 +415,7 @@ const { gameTitle } = Astro.props;
       width: 44px;
       height: 44px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgb(255 255 255 / 20%);
       background: #000;
       overflow: hidden;
       flex-shrink: 0;
@@ -416,7 +439,7 @@ const { gameTitle } = Astro.props;
     :global(.shop-item-name) {
       font-weight: bold;
       font-size: 0.9rem;
-      color: #ffffff;
+      color: #fff;
     }
 
     :global(.shop-item-desc) {
@@ -434,16 +457,16 @@ const { gameTitle } = Astro.props;
     }
 
     :global(.shop-item-actions .btn-buy) {
-      min-width: 120px !important;
-      width: 120px !important;
-      text-align: center !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 0.4rem 0.5rem !important;
-      font-size: 0.8rem !important;
-      box-sizing: border-box !important;
-      white-space: nowrap !important;
+      min-width: 120px;
+      width: 120px;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.8rem;
+      box-sizing: border-box;
+      white-space: nowrap;
     }
 
     :global(.btn-buy) {
@@ -454,7 +477,7 @@ const { gameTitle } = Astro.props;
     }
 
     :global(.btn-buy:disabled) {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgb(255 255 255 / 10%);
       color: var(--text-muted, #64748b);
       border-color: transparent;
       cursor: not-allowed;
@@ -476,7 +499,7 @@ const { gameTitle } = Astro.props;
 
     :global(.btn-toggle-switch.on) {
       background: #10b981;
-      color: #ffffff;
+      color: #fff;
       border-color: #10b981;
     }
 
@@ -508,15 +531,8 @@ const { gameTitle } = Astro.props;
       max-height: 380px;
       overflow-y: auto;
       background: var(--surface, #1e293b);
-      border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+      border: 1px solid var(--border-color, rgb(255 255 255 / 15%));
       border-radius: 12px;
-    }
-
-    .stage-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin-top: 1.25rem;
     }
 
     /* === Overlay styles === */
@@ -526,7 +542,7 @@ const { gameTitle } = Astro.props;
       left: 1rem;
       width: 40px;
       height: 40px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgb(255 255 255 / 10%);
       color: #fff;
       border-radius: 50%;
       display: flex;
@@ -535,12 +551,12 @@ const { gameTitle } = Astro.props;
       cursor: pointer;
       font-size: 1.2rem;
       z-index: 20;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgb(255 255 255 / 20%);
       transition: all 0.2s;
     }
 
     .global-back-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgb(255 255 255 / 20%);
       transform: scale(1.05);
     }
 
@@ -615,7 +631,7 @@ const { gameTitle } = Astro.props;
       max-height: 400px;
       overflow-y: auto;
       background: var(--surface, #1e293b);
-      border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+      border: 1px solid var(--border-color, rgb(255 255 255 / 15%));
       border-radius: 12px;
       padding: 1.25rem;
     }
@@ -647,7 +663,7 @@ const { gameTitle } = Astro.props;
 
     .btn-toggle-switch.on {
       background: #10b981;
-      color: #ffffff;
+      color: #fff;
       border-color: #10b981;
     }
 
@@ -669,7 +685,7 @@ const { gameTitle } = Astro.props;
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgb(0 0 0 / 60%);
       display: none;
       flex-direction: column;
       align-items: center;

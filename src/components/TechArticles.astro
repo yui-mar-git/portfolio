@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { getTechArticles, type TechArticle } from '@/lib/notes';
 import zennIcon from '@/assets/icons/brands/zenn.svg';
 import qiitaIcon from '@/assets/icons/brands/qiita-icon.png';
@@ -12,7 +13,7 @@ interface Props {
 const { title = '最新技術記事・備忘録', limit = 6 } = Astro.props;
 
 function getBrandIconSrc(source: string): string {
-  const icons: Record<string, any> = {
+  const icons: Record<string, ImageMetadata | string> = {
     Qiita: qiitaIcon,
     Zenn: zennIcon,
     note: noteIcon,
@@ -22,7 +23,7 @@ function getBrandIconSrc(source: string): string {
   return typeof icon === 'string' ? icon : icon.src || '';
 }
 
-let articles: TechArticle[] = [];
+let articles: TechArticle[];
 
 try {
   articles = await getTechArticles(limit);
@@ -110,7 +111,7 @@ try {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: rgba(99, 102, 241, 0.1);
+    background: rgb(99 102 241 / 10%);
     border: 1px solid var(--primary);
     border-radius: 10px;
     text-decoration: none;
@@ -122,16 +123,16 @@ try {
   .tech-article-card:hover {
     transform: translateY(-3px);
     border-color: var(--primary);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 20px rgb(0 0 0 / 30%);
   }
 
   .tech-article-eyecatch {
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: rgba(15, 23, 42, 0.8);
+    background: rgb(15 23 42 / 80%);
     position: relative;
-    border: 1px solid rgba(99, 102, 241, 0.3);
+    border: 1px solid rgb(99 102 241 / 30%);
     border-top-left-radius: 9px;
     border-top-right-radius: 9px;
   }
@@ -153,7 +154,7 @@ try {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
+    background: #fff;
   }
 
   .default-brand-icon {
@@ -186,7 +187,7 @@ try {
     font-weight: 700;
     padding: 0.2rem 0.6rem;
     border-radius: 4px;
-    color: #ffffff;
+    color: #fff;
     letter-spacing: 0.02em;
   }
 
@@ -222,22 +223,22 @@ try {
   .tech-articles-fallback {
     padding: 2rem;
     text-align: center;
-    background: rgba(30, 41, 59, 0.4);
-    border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: rgb(30 41 59 / 40%);
+    border: 1px dashed rgb(255 255 255 / 20%);
     border-radius: 10px;
     color: var(--text-muted, #94a3b8);
     font-size: 0.95rem;
   }
 
   /* タブレット(900px以下): 2列 */
-  @media (max-width: 900px) {
+  @media (width <= 900px) {
     .tech-articles-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   /* SP(600px以下): 1列・横並びサムネイルカードに切り替え */
-  @media (max-width: 600px) {
+  @media (width <= 600px) {
     .tech-articles-grid {
       grid-template-columns: 1fr;
       gap: 0.75rem;

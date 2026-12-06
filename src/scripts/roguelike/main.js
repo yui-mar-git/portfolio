@@ -5,14 +5,13 @@
 import { CARD_DB, REWARD_POOL, INITIAL_DECKS, upgradeCard } from '../../data/roguelike/cards';
 import { RELIC_DB } from '../../data/roguelike/relics';
 import { ITEM_DB } from '../../data/roguelike/items';
-import { enemyTemplates, getEnemyTemplate, MONSTER_DB } from '../../data/roguelike/enemies';
+import { getEnemyTemplate } from '../../data/roguelike/enemies';
 import {
   initCompendium,
   unlockCard,
   unlockItem,
   unlockRelic,
   unlockMonster,
-  renderCompendium,
 } from './compendium';
 import { TOOLTIP_DB } from '../../data/roguelike/tooltips';
 import { RL_ACHIEVEMENTS } from '../../data/roguelike/achievements';
@@ -21,9 +20,6 @@ import { MAP_EVENTS } from '../../data/roguelike/events';
 // ===================================================
 // Audio マネージャー
 // ===================================================
-const BGM_PATH = new URL('../../assets/games/roguelike/audio/bgm/', import.meta.url).href;
-const SE_PATH = new URL('../../assets/games/roguelike/audio/se/', import.meta.url).href;
-
 const BGM_DB = {
   start: new URL('../../assets/games/roguelike/audio/bgm/maou_game_theme14.mp3', import.meta.url)
     .href,
@@ -241,10 +237,6 @@ const enemyPoisonEl = document.getElementById('enemy-poison-badge');
 const playerHpBar = document.getElementById('player-hp-bar');
 const playerHpText = document.getElementById('player-hp-text');
 const playerMpText = document.getElementById('player-mp-text');
-const playerMpOrbs = document.getElementById('player-mp-orbs');
-const playerActionsText = document.getElementById('player-actions');
-const playerRelicsEl = document.getElementById('player-relics');
-const playerItemsEl = document.getElementById('player-items');
 const playerPoisonEl = document.getElementById('player-poison-badge');
 const playerBattleImage = document.getElementById('player-battle-image');
 
@@ -278,8 +270,6 @@ const shopServiceScreen = document.getElementById('shop-service-screen');
 const townScreen = document.getElementById('town-screen');
 const eventScreen = document.getElementById('event-screen');
 const itemConfirmModal = document.getElementById('item-confirm-modal');
-const itemConfirmText = document.getElementById('item-confirm-text');
-const itemConfirmImage = document.getElementById('item-confirm-image');
 
 // すごろくマップ関連DOM
 const mapScrollWrapper = document.getElementById('map-scroll-wrapper');
@@ -562,13 +552,6 @@ function showScreen(target) {
   }
 }
 
-function hideGameAlert() {
-  if (gameAlertModal) gameAlertModal.style.display = 'none';
-  if (currentAlertCallback) {
-    currentAlertCallback();
-    currentAlertCallback = null;
-  }
-}
 
 let activeTooltipPopup = null;
 let activeTooltipTarget = null;
@@ -1112,7 +1095,7 @@ function renderBoardMap(container, isBattleModal = false) {
     const columnDiv = document.createElement('div');
     columnDiv.classList.add('rl-js-style-11');
 
-    floorNodes.forEach((node, nIndex) => {
+    floorNodes.forEach((node) => {
       const btn = document.createElement('div');
       btn.className = 'map-node';
       if (node.type === 'elite' || node.type === 'mimic') {
@@ -2591,18 +2574,6 @@ const CARD_IMAGES = {
     .href,
 };
 
-// 属性→ドットクラスのマッピング
-const COLOR_DOT_MAP = {
-  white: 'dot-white',
-  black: 'dot-black',
-  red: 'dot-red',
-  blue: 'dot-blue',
-  green: 'dot-green',
-  orange: 'dot-orange',
-  yellow: 'dot-yellow',
-  purple: 'dot-purple',
-};
-
 // カード要素を生成する関数（新デザイン）
 function makeCardEl(card, onClick) {
   const div = document.createElement('div');
@@ -2764,28 +2735,6 @@ function buildCardSubTexts(card) {
   if (card.oncePerBattle) lines.push('1戦闘1回のみ');
   return lines;
 }
-
-function getElemLabel(elem) {
-  const map = { fire: '炎', ice: '氷', thunder: '雷', wind: '風', earth: '土', stone: '土' };
-  return map[elem] || elem;
-}
-
-function getColorLabel(color) {
-  const map = {
-    white: '白(回復)',
-    black: '黒(状異)',
-    red: '赤(炎)',
-    blue: '青(水)',
-    green: '緑(風)',
-    orange: '橙(土)',
-    yellow: '黄(雷)',
-    purple: '紫(特殊)',
-  };
-  return map[color] || color;
-}
-
-// 旧COLOR_TO_DOT（後方互換で残す）
-const COLOR_TO_DOT = {};
 
 let turnInCurrentBattle = 0;
 

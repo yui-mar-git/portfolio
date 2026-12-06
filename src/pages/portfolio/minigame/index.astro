@@ -50,26 +50,70 @@ const materialCategories = [
 >
   <MinigameUI gameTitle={projectData?.title} />
   <div slot="howto-content">
-    <div class="howto-page" style="text-align: left; line-height: 1.8;">
-      <p style="color: var(--text-muted); margin: 0 0 0.5rem;">
-        時間内にターゲットをタップしてスコアを稼ごう！
-      </p>
-      <div
-        class="legend"
-        style="margin-top: 0.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; text-align: left; background: rgba(0, 0, 0, 0.2); padding: 0.8rem; border-radius: 8px; font-size: 0.85rem;"
-      >
-        <p style="margin: 0; font-weight: bold;"><span style="color:#007bff">■青</span>: +10点</p>
-        <p style="margin: 0; font-weight: bold;"><span style="color:#fd7e14">■橙</span>: +50点</p>
-        <p style="margin: 0; font-weight: bold;"><span style="color:#dc3545">■赤</span>: -30点</p>
-        <p style="margin: 0; font-weight: bold;"><span style="color:#6f42c1">■紫</span>: -50点</p>
-        <p style="margin: 0; font-weight: bold;">
-          <span style="color:#ffea00">■黄</span>: +50点 (すぐ消える)
-        </p>
-        <p style="margin: 0; font-weight: bold;">
-          <span style="color:#28a745">■緑</span>: ターゲット固定
-        </p>
+    <div class="howto-page howto-page-minigame">
+      <p class="howto-lead">時間内にターゲットをタップしてスコアを稼ごう！</p>
+      <div class="legend">
+        <p class="legend-item"><span class="target-blue">■青</span>: +10点</p>
+        <p class="legend-item"><span class="target-orange">■橙</span>: +50点</p>
+        <p class="legend-item"><span class="target-red">■赤</span>: -30点</p>
+        <p class="legend-item"><span class="target-purple">■紫</span>: -50点</p>
+        <p class="legend-item"><span class="target-yellow">■黄</span>: +50点 (すぐ消える)</p>
+        <p class="legend-item"><span class="target-green">■緑</span>: ターゲット固定</p>
       </div>
     </div>
   </div>
   <script src="../../../scripts/minigame/main.js"></script>
 </GameLayout>
+
+<style>
+  .howto-page-minigame {
+    color: inherit;
+    line-height: 1.8;
+  }
+
+  .howto-lead {
+    color: var(--text-muted);
+    margin: 0 0 0.5rem;
+  }
+
+  .legend {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    text-align: left;
+    background: rgb(0 0 0 / 20%);
+    padding: 0.8rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+
+  .legend-item {
+    margin: 0;
+    font-weight: bold;
+  }
+
+  .target-blue {
+    color: #007bff;
+  }
+
+  .target-orange {
+    color: #fd7e14;
+  }
+
+  .target-red {
+    color: #dc3545;
+  }
+
+  .target-purple {
+    color: #6f42c1;
+  }
+
+  .target-yellow {
+    color: #ffea00;
+  }
+
+  .target-green {
+    color: #28a745;
+  }
+</style>

@@ -8,9 +8,9 @@ export interface WaveConfig {
 }
 
 export function getWaveConfig(wave: number): WaveConfig {
-  let rows = 4;
-  let cols = 8;
-  let invaderSpeedX = 65;
+  let rows: number;
+  let cols: number;
+  let invaderSpeedX: number;
 
   if (wave === 1) {
     rows = 3;

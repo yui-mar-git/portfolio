@@ -272,7 +272,7 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
           layerBData = cached.data;
         }
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   }
@@ -309,7 +309,7 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
           'dashboard_layer_b_cache_v3',
           JSON.stringify({ dateKey: todayKey, data: layerBData })
         );
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

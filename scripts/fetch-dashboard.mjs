@@ -184,7 +184,7 @@ async function fetch5DomainLaws() {
   const usedLawIds = new Set();
 
   // 1〜4. 4つのプールから指定順（基本法系(六法) ➔ 知的財産・コンテンツ系 ➔ ITセキュリティ ➔ ビジネス・不動産系）で各1つずつ抽出
-  for (const [poolKey, pool] of Object.entries(LAW_POOLS)) {
+  for (const pool of Object.values(LAW_POOLS)) {
     let available = pool.laws.filter((l) => !usedLawIds.has(l.id));
     while (available.length > 0) {
       const idx = Math.floor(Math.random() * available.length);
@@ -268,4 +268,4 @@ async function main() {
   }
 }
 
-main();
+await main();
