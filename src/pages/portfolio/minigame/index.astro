@@ -1,5 +1,5 @@
 ---
-export const pageTitle = 'ミニゲーム';
+export const pageTitle = 'タップでスコアアタック！';
 import GameLayout from '@/layouts/GameLayout.astro';
 import MinigameUI from '@/components/portfolio/MinigameUI.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
@@ -9,10 +9,8 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
 const projectData = portfolioResponse.contents.find((c) => c.url.includes('/minigame/'));
 
 const techStack = [
-  { category: 'フロントエンド', items: 'HTML, CSS, JavaScript, Astro' },
-  { category: 'バックエンド', items: 'Node.js, microCMS' },
-  { category: 'インフラ・ホスティング', items: 'Cloudflare (Pages)' },
-  { category: '開発環境・ツール', items: 'GitHub, Google Antigravity' },
+  { category: '言語', items: 'HTML, CSS, JavaScript' },
+  { category: 'データ保存', items: 'Web Storage API（localStorage）' },
 ];
 
 const learningThemes = ['DOM操作とイベントリスナー', 'setIntervalによるタイマー処理'];
@@ -40,7 +38,7 @@ const materialCategories = [
 ---
 
 <GameLayout
-  title={projectData ? `${projectData.title} - My Portfolio` : 'モグラ叩き風スコアアタック！'}
+  title={projectData?.title ?? 'タップでスコアアタック！'}
   pageId="minigame"
   pageLabel="MINIGAME"
   projectData={projectData}

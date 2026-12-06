@@ -8,7 +8,12 @@ interface Props {
   ogImage?: string;
 }
 
-const { title, description = 'My Portfolio', pageId, ogImage = '/og-image.png' } = Astro.props;
+const {
+  title,
+  description = 'Yuiのポートフォリオサイトです。ブラウザで遊べる自作ゲームと、スキル・資格を紹介しています。',
+  pageId,
+  ogImage = '/og-image.png',
+} = Astro.props;
 const siteTitle = `${title} - My Portfolio`;
 ---
 
