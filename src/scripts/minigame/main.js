@@ -7,6 +7,14 @@ import seTapHeal from '../../assets/games/minigame/audio/se/statushenkapowerup.w
 import seTapMinusTime from '../../assets/games/minigame/audio/se/statushenkapowerdown.wav';
 import bgmAchieve from '../../assets/games/minigame/audio/bgm/maou_game_town16.mp3';
 import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
+import { setupAchievementsUI } from '../common/achievements-ui.js';
+import {
+  bindModalButton,
+  bindVolumeSlider,
+  closeModal,
+  isModalOpen,
+  openModal,
+} from '../common/game-modals.js';
 
 // is:inline により Astroのバンドル・最適化をスキップ
 // DOMContentLoaded は不要（is:inlineはDOMより後に実行される）
@@ -578,74 +586,20 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
     });
   }
 
-  const btnOpenAchievements = document.getElementById('btn-open-achievements');
-  const achievementsScreen = document.getElementById('achievements-screen');
-  const btnCloseAchievements = document.getElementById('btn-close-achievements');
-  const btnBackAchievements = document.getElementById('btn-back-achievements');
-  const btnAchieveDetailClose = document.getElementById('btn-achieve-detail-close');
-
-  const btnResetData = document.getElementById('btn-reset-data');
-  const dataResetModal = document.getElementById('data-reset-modal');
-  const btnCancelReset = document.getElementById('btn-cancel-reset');
-  const btnConfirmReset = document.getElementById('btn-confirm-reset');
-
-  if (btnOpenAchievements) {
-    btnOpenAchievements.addEventListener('click', () => {
-      playSE('confirm');
+  setupAchievementsUI({
+    tabBarId: 'mini-achieve-tab-bar',
+    playSE,
+    onOpen: () => {
       playBGM(bgmAchieve);
       renderMiniAchievements();
-      if (achievementsScreen) achievementsScreen.style.display = 'flex';
-    });
-  }
-
-  document.querySelectorAll('#mini-achieve-tab-bar .achieve-tab').forEach(tabBtn => {
-    tabBtn.addEventListener('click', (e) => {
-      playSE('confirm');
-      document.querySelectorAll('#mini-achieve-tab-bar .achieve-tab').forEach(b => b.classList.remove('active'));
-      e.currentTarget.classList.add('active');
-      currentMiniAchieveTab = e.currentTarget.dataset.tab;
+    },
+    onTabChange: (tab) => {
+      currentMiniAchieveTab = tab;
       renderMiniAchievements();
-    });
+    },
+    onClose: stopBGM,
+    clearSaveData: () => localStorage.removeItem('minigame_highscore'),
   });
-
-  if (btnAchieveDetailClose) {
-    btnAchieveDetailClose.addEventListener('click', () => {
-      playSE('cancel');
-      const modal = document.getElementById('achieve-detail-modal');
-      if (modal) modal.style.display = 'none';
-    });
-  }
-
-  function closeAchievementsScreen() {
-    playSE('cancel');
-    stopBGM();
-    if (achievementsScreen) achievementsScreen.style.display = 'none';
-  }
-
-  if (btnCloseAchievements) btnCloseAchievements.addEventListener('click', closeAchievementsScreen);
-  if (btnBackAchievements) btnBackAchievements.addEventListener('click', closeAchievementsScreen);
-
-  if (btnResetData) {
-    btnResetData.addEventListener('click', () => {
-      playSE('confirm');
-      if (dataResetModal) dataResetModal.style.display = 'flex';
-    });
-  }
-
-  if (btnCancelReset) {
-    btnCancelReset.addEventListener('click', () => {
-      playSE('cancel');
-      if (dataResetModal) dataResetModal.style.display = 'none';
-    });
-  }
-
-  if (btnConfirmReset) {
-    btnConfirmReset.addEventListener('click', () => {
-      playSE('confirm');
-      localStorage.removeItem('minigame_highscore');
-      location.reload();
-    });
-  }
 
   if (startBtn) startBtn.addEventListener('click', startGame);
   if (retryBtn)
@@ -718,100 +672,50 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
     _closeCfgBtn.addEventListener('touchstart', (e) => e.stopPropagation());
   }
 
-  const _credBtn = document.getElementById('credits-btn');
-  if (_credBtn) {
-    _credBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('config-modal')?.classList.remove('active');
-      document.getElementById('credits-modal')?.classList.add('active');
-      document.getElementById('modal-overlay')?.classList.add('active');
-    });
-    _credBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _credBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
-  const _closeCredBtn = document.getElementById('close-credits-btn-x'); // ✕ボタンのID
-  if (_closeCredBtn) {
-    _closeCredBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('credits-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
-      if (
-        isPlaying &&
-        isPaused &&
-        !document.getElementById('config-modal')?.classList.contains('active') &&
-        !document.getElementById('retire-modal')?.classList.contains('active')
-      ) {
-        resumeGame();
-      }
-    });
-    _closeCredBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _closeCredBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
+  bindModalButton('credits-btn', () => {
+    playSE('cursor');
+    document.getElementById('config-modal')?.classList.remove('active');
+    openModal('credits-modal');
+  });
+  bindModalButton('close-credits-btn-x', () => {
+    playSE('cursor');
+    closeModal('credits-modal');
+    if (isPlaying && isPaused && !isModalOpen('config-modal') && !isModalOpen('retire-modal')) {
+      resumeGame();
+    }
+  });
 
-  // コンフィグ内「遊び方を見る」ボタン
-  const _howtoInConfigBtn = document.getElementById('howto-btn-in-config');
-  if (_howtoInConfigBtn) {
-    _howtoInConfigBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      // コンフィグを閉じて遊び方モーダルを開く
-      document.getElementById('config-modal')?.classList.remove('active');
-      document.getElementById('howto-modal')?.classList.add('active');
-      document.getElementById('modal-overlay')?.classList.add('active');
-    });
-    _howtoInConfigBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _howtoInConfigBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
+  // コンフィグを閉じて遊び方モーダルを開く
+  bindModalButton('howto-btn-in-config', () => {
+    playSE('cursor');
+    document.getElementById('config-modal')?.classList.remove('active');
+    openModal('howto-modal');
+  });
 
-  // Retire logic
-  const _retireBtn = document.getElementById('retire-btn');
-  if (_retireBtn) {
-    _retireBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      if (isPlaying && !isPaused) pauseGame();
-      document.getElementById('retire-modal')?.classList.add('active');
-      document.getElementById('modal-overlay')?.classList.add('active');
-    });
-    _retireBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _retireBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
-
-  const _closeRetireBtn = document.getElementById('close-retire-btn');
-  if (_closeRetireBtn) {
-    _closeRetireBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('retire-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
-      if (isPlaying && isPaused) {
-        resumeGame();
-      }
-    });
-    _closeRetireBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _closeRetireBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
-
-  const _retireRetryBtn = document.getElementById('retire-retry-btn');
-  if (_retireRetryBtn) {
-    _retireRetryBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+  bindModalButton('retire-btn', () => {
+    playSE('cursor');
+    if (isPlaying && !isPaused) pauseGame();
+    openModal('retire-modal');
+  });
+  bindModalButton('close-retire-btn', () => {
+    playSE('cursor');
+    closeModal('retire-modal');
+    if (isPlaying && isPaused) resumeGame();
+  });
+  bindModalButton(
+    'retire-retry-btn',
+    () => {
       playSE('confirm');
-      document.getElementById('retire-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
+      closeModal('retire-modal');
       startGame();
-    });
-  }
-
-  const _retireTitleBtn = document.getElementById('retire-title-btn');
-  if (_retireTitleBtn) {
-    _retireTitleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    },
+    { stopPointer: false },
+  );
+  bindModalButton(
+    'retire-title-btn',
+    () => {
       playSE('cancel');
-      document.getElementById('retire-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
+      closeModal('retire-modal');
       isPlaying = false;
       isPaused = false;
       clearInterval(mainTimer);
@@ -823,8 +727,9 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
       if (hud) hud.style.display = 'none';
       const bottomHud = document.getElementById('bottom-hud');
       if (bottomHud) bottomHud.style.display = 'none';
-    });
-  }
+    },
+    { stopPointer: false },
+  );
 
   // グローバルなボタンクリック音
   document.addEventListener('click', (e) => {
@@ -837,16 +742,10 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
     }
   });
 
-  const seVolumeInput = document.getElementById('se-volume');
-  if (seVolumeInput) {
-    seVolumeInput.addEventListener('input', (e) => {
-      configSeVolume = Number.parseFloat(e.target.value) / 100;
-    });
-  }
-  const bgmVolumeInput = document.getElementById('bgm-volume');
-  if (bgmVolumeInput) {
-    bgmVolumeInput.addEventListener('input', (e) => {
-      configBgmVolume = Number.parseFloat(e.target.value) / 100;
-    });
-  }
+  bindVolumeSlider('se-volume', (volume) => {
+    configSeVolume = volume;
+  });
+  bindVolumeSlider('bgm-volume', (volume) => {
+    configBgmVolume = volume;
+  });
 })();

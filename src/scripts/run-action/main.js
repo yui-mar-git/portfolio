@@ -12,6 +12,14 @@ import bgmAchieve from '../../assets/games/run-action/audio/bgm/maou_game_town16
 import { RUN_ACHIEVEMENTS } from '../../data/run-action/achievements';
 import { ITEM_DB } from '../../data/run-action/items';
 import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
+import { setupAchievementsUI } from '../common/achievements-ui.js';
+import {
+  bindModalButton,
+  bindVolumeSlider,
+  closeModal,
+  isModalOpen,
+  openModal,
+} from '../common/game-modals.js';
 
 (function () {
   let configBgmVolume = 0.5;
@@ -1385,75 +1393,23 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
     });
   }
 
-  const btnOpenAchievements = document.getElementById('btn-open-achievements');
-  const achievementsScreen = document.getElementById('achievements-screen');
-  const btnCloseAchievements = document.getElementById('btn-close-achievements');
-  const btnBackAchievements = document.getElementById('btn-back-achievements');
-  const btnAchieveDetailClose = document.getElementById('btn-achieve-detail-close');
-
-  const btnResetData = document.getElementById('btn-reset-data');
-  const dataResetModal = document.getElementById('data-reset-modal');
-  const btnCancelReset = document.getElementById('btn-cancel-reset');
-  const btnConfirmReset = document.getElementById('btn-confirm-reset');
-
-  if (btnOpenAchievements) {
-    btnOpenAchievements.addEventListener('click', () => {
-      playSE('confirm');
+  setupAchievementsUI({
+    tabBarId: 'run-achieve-tab-bar',
+    playSE,
+    onOpen: () => {
       playBGM('achieve');
       renderRunAchievements();
-      if (achievementsScreen) achievementsScreen.style.display = 'flex';
-    });
-  }
-
-  document.querySelectorAll('#run-achieve-tab-bar .achieve-tab').forEach(tabBtn => {
-    tabBtn.addEventListener('click', (e) => {
-      playSE('confirm');
-      document.querySelectorAll('#run-achieve-tab-bar .achieve-tab').forEach(b => b.classList.remove('active'));
-      e.currentTarget.classList.add('active');
-      currentRunAchieveTab = e.currentTarget.dataset.tab;
+    },
+    onTabChange: (tab) => {
+      currentRunAchieveTab = tab;
       renderRunAchievements();
-    });
-  });
-
-  if (btnAchieveDetailClose) {
-    btnAchieveDetailClose.addEventListener('click', () => {
-      playSE('cancel');
-      const modal = document.getElementById('achieve-detail-modal');
-      if (modal) modal.style.display = 'none';
-    });
-  }
-
-  function closeAchievementsScreen() {
-    playSE('cancel');
-    stopBGM();
-    if (achievementsScreen) achievementsScreen.style.display = 'none';
-  }
-
-  if (btnCloseAchievements) btnCloseAchievements.addEventListener('click', closeAchievementsScreen);
-  if (btnBackAchievements) btnBackAchievements.addEventListener('click', closeAchievementsScreen);
-
-  if (btnResetData) {
-    btnResetData.addEventListener('click', () => {
-      playSE('confirm');
-      if (dataResetModal) dataResetModal.style.display = 'flex';
-    });
-  }
-
-  if (btnCancelReset) {
-    btnCancelReset.addEventListener('click', () => {
-      playSE('cancel');
-      if (dataResetModal) dataResetModal.style.display = 'none';
-    });
-  }
-
-  if (btnConfirmReset) {
-    btnConfirmReset.addEventListener('click', () => {
-      playSE('confirm');
+    },
+    onClose: stopBGM,
+    clearSaveData: () => {
       localStorage.removeItem('runaction_save_v2');
       localStorage.removeItem('runaction_highscore');
-      location.reload();
-    });
-  }
+    },
+  });
 
   const STAGE_NAMES = {
     1: 'ステージ1 (初級)',
@@ -1725,54 +1681,31 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
     closeConfigBtn.addEventListener('touchstart', (e) => e.stopPropagation());
   }
 
-  // Retire logic
-  const _retireBtn = document.getElementById('retire-btn');
-  if (_retireBtn) {
-    _retireBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      if (gameState === 'playing' && !isPaused) pauseGame();
-      document.getElementById('retire-modal')?.classList.add('active');
-      document.getElementById('modal-overlay')?.classList.add('active');
-    });
-    _retireBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _retireBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
-
-  const _closeRetireBtn = document.getElementById('close-retire-btn');
-  if (_closeRetireBtn) {
-    _closeRetireBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('retire-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
-      if (gameState === 'playing' && isPaused) {
-        resumeGame();
-      }
-    });
-    _closeRetireBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _closeRetireBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
-
-  const _retireRetryBtn = document.getElementById('retire-retry-btn');
-  if (_retireRetryBtn) {
-    _retireRetryBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+  bindModalButton('retire-btn', () => {
+    playSE('cursor');
+    if (gameState === 'playing' && !isPaused) pauseGame();
+    openModal('retire-modal');
+  });
+  bindModalButton('close-retire-btn', () => {
+    playSE('cursor');
+    closeModal('retire-modal');
+    if (gameState === 'playing' && isPaused) resumeGame();
+  });
+  bindModalButton(
+    'retire-retry-btn',
+    () => {
       playSE('confirm');
-      document.getElementById('retire-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
+      closeModal('retire-modal');
       startGame(currentMode, currentStageId);
-    });
-  }
-
-  const _retireTitleBtn = document.getElementById('retire-title-btn');
-  if (_retireTitleBtn) {
-    _retireTitleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    },
+    { stopPointer: false },
+  );
+  bindModalButton(
+    'retire-title-btn',
+    () => {
       playSE('cancel');
       stopBGM();
-      document.getElementById('retire-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
+      closeModal('retire-modal');
       gameState = 'start';
       isPaused = false;
       hideScreen(resultScreen);
@@ -1783,54 +1716,33 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
       const bottomHud = document.getElementById('bottom-hud');
       if (bottomHud) bottomHud.style.display = 'none';
       updateCoinsDisplay();
-    });
-  }
+    },
+    { stopPointer: false },
+  );
 
-  const _credBtn = document.getElementById('credits-btn');
-  if (_credBtn) {
-    _credBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('config-modal')?.classList.remove('active');
-      document.getElementById('credits-modal')?.classList.add('active');
-      document.getElementById('modal-overlay')?.classList.add('active');
-    });
-    _credBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _credBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
+  bindModalButton('credits-btn', () => {
+    playSE('cursor');
+    document.getElementById('config-modal')?.classList.remove('active');
+    openModal('credits-modal');
+  });
+  bindModalButton('close-credits-btn-x', () => {
+    playSE('cursor');
+    closeModal('credits-modal');
+    if (
+      gameState === 'playing' &&
+      isPaused &&
+      !isModalOpen('config-modal') &&
+      !isModalOpen('retire-modal')
+    ) {
+      resumeGame();
+    }
+  });
 
-  const _closeCredBtn = document.getElementById('close-credits-btn-x');
-  if (_closeCredBtn) {
-    _closeCredBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('credits-modal')?.classList.remove('active');
-      document.getElementById('modal-overlay')?.classList.remove('active');
-      if (
-        gameState === 'playing' &&
-        isPaused &&
-        !document.getElementById('config-modal')?.classList.contains('active') &&
-        !document.getElementById('retire-modal')?.classList.contains('active')
-      ) {
-        resumeGame();
-      }
-    });
-    _closeCredBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _closeCredBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
-
-  const _howtoInConfigBtn = document.getElementById('howto-btn-in-config');
-  if (_howtoInConfigBtn) {
-    _howtoInConfigBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playSE('cursor');
-      document.getElementById('config-modal')?.classList.remove('active');
-      document.getElementById('howto-modal')?.classList.add('active');
-      document.getElementById('modal-overlay')?.classList.add('active');
-    });
-    _howtoInConfigBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-    _howtoInConfigBtn.addEventListener('touchstart', (e) => e.stopPropagation());
-  }
+  bindModalButton('howto-btn-in-config', () => {
+    playSE('cursor');
+    document.getElementById('config-modal')?.classList.remove('active');
+    openModal('howto-modal');
+  });
 
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.btn, .icon-config');
@@ -1842,21 +1754,13 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
     }
   });
 
-  const seVolumeInput = document.getElementById('se-volume');
-  if (seVolumeInput) {
-    seVolumeInput.addEventListener('input', (e) => {
-      configSeVolume = Number.parseFloat(e.target.value) / 100;
-    });
-  }
-  const bgmVolumeInput = document.getElementById('bgm-volume');
-  if (bgmVolumeInput) {
-    bgmVolumeInput.addEventListener('input', (e) => {
-      configBgmVolume = Number.parseFloat(e.target.value) / 100;
-      if (currentBgmAudio) {
-        currentBgmAudio.volume = configBgmVolume;
-      }
-    });
-  }
+  bindVolumeSlider('se-volume', (volume) => {
+    configSeVolume = volume;
+  });
+  bindVolumeSlider('bgm-volume', (volume) => {
+    configBgmVolume = volume;
+    if (currentBgmAudio) currentBgmAudio.volume = configBgmVolume;
+  });
 
   function initWorld() {
     resizeCanvas();
