@@ -78,7 +78,7 @@ const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
           <li>
             <strong>{mat.category}:</strong>{' '}
             {mat.items.map((item, index) => (
-              <span key={item.name}>
+              <span>
                 <a href={item.url} target="_blank" rel="noopener noreferrer">
                   {item.name}
                 </a>
