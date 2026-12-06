@@ -9,16 +9,15 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
 const projectData = portfolioResponse.contents.find((c) => c.url.includes('/tower-defense/'));
 
 const techStack = [
-  { category: 'フロントエンド', items: 'HTML, CSS, JavaScript, TypeScript, Astro, Phaser 3' },
-  { category: 'バックエンド', items: 'Node.js, microCMS' },
-  { category: 'インフラ・ホスティング', items: 'Cloudflare (Pages)' },
-  { category: '開発環境・ツール', items: 'GitHub, Google Antigravity' },
+  { category: '言語', items: 'JavaScript, TypeScript' },
+  { category: 'ゲームエンジン', items: 'Phaser 3（Arcade Physics）' },
+  { category: 'データ保存', items: 'Web Storage API（localStorage）' },
 ];
 
 const learningThemes = [
   'Phaser 3 を用いたゲームループの構築',
-  '物理エンジン（Arcade Physics）による衝突判定と状態管理',
-  'タワーディフェンスのWave管理とリソースシステム設計',
+  'Arcade Physics による衝突判定と状態管理',
+  'WAVE進行とコスト・ゴールドの資源設計',
 ];
 
 const materialCategories = [
@@ -48,9 +47,7 @@ const materialCategories = [
 ---
 
 <GameLayout
-  title={projectData
-    ? `${projectData.title} - My Portfolio`
-    : '横スクロールタワーディフェンス - My Portfolio'}
+  title={projectData?.title ?? 'タワーディフェンス'}
   pageId="tower-defense"
   pageLabel="DEFENSE GAME"
   projectData={projectData}
@@ -71,7 +68,7 @@ const materialCategories = [
     </div>
     <div class="howto-page" style="text-align: left; color: var(--text-muted); line-height: 1.6;">
       <p>「ベースキャンプ」でゴールドを使ってユニットを強化できます。</p>
-      <p>ウェーブごとに現れる強力なボス敵に備えましょう！</p>
+      <p>WAVEごとに現れる強力なボスに備えましょう！</p>
     </div>
   </div>
 </GameLayout>

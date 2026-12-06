@@ -1,5 +1,5 @@
 ---
-export const pageTitle = 'ローグライク';
+export const pageTitle = 'ローグライクカードゲーム';
 
 import GameLayout from '../../../layouts/GameLayout.astro';
 import RoguelikeUI from '../../../components/portfolio/RoguelikeUI.astro';
@@ -10,18 +10,14 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
 const projectData = portfolioResponse.contents.find((c) => c.url.includes('/roguelike/'));
 
 const techStack = [
-  { category: 'フロントエンド', items: 'HTML, CSS, JavaScript, TypeScript, Astro' },
-  { category: 'バックエンド', items: 'Node.js, microCMS' },
-  { category: 'インフラ・ホスティング', items: 'Cloudflare (Pages)' },
-  { category: '開発環境・ツール', items: 'GitHub, Google Antigravity' },
+  { category: '言語', items: 'HTML, CSS, JavaScript, TypeScript' },
+  { category: 'データ保存', items: 'Web Storage API（localStorage）' },
 ];
 
 const learningThemes = [
-  '状態管理',
-  'ダメージ計算',
-  'ターン制ロジック',
-  'デッキ構築',
-  'ローグライク設計',
+  'ターン制バトルの状態管理',
+  '属性・耐性・状態異常を含むダメージ計算',
+  'デッキ構築とランダム生成によるローグライク設計',
 ];
 
 const materialCategories = [
@@ -40,7 +36,7 @@ const materialCategories = [
 ---
 
 <GameLayout
-  title="ローグライクカードゲーム - My Portfolio"
+  title={projectData?.title ?? 'ローグライクカードゲーム'}
   pageId="roguelike"
   pageLabel="ROGUELIKE"
   projectData={projectData}
@@ -53,17 +49,23 @@ const materialCategories = [
 >
   <div slot="howto-content">
     <div class="howto-page" style="text-align: left; color: var(--text-muted); line-height: 1.6;">
-      <p>コマンドを選んで敵を倒していくローグライク風RPGです。</p>
-      <p>敵の攻撃パターンを読んで、適切な魔法や攻撃を選択しましょう。</p>
-      <p>HPが尽きないように注意しながら、連戦を勝ち抜いてください！</p>
+      <p>カードを選んで敵を倒しながら、ダンジョンを進むローグライクRPGです。</p>
+      <p>敵の攻撃予告を見て、その場に合った行動を選びましょう。</p>
+      <p>HPを切らさないように進み、最奥で待つ魔王の討伐を目指してください。</p>
     </div>
     <div class="howto-page" style="text-align: left; color: var(--text-muted); line-height: 1.6;">
-      <p>毒や火傷などの状態異常はターン終了時にダメージを受けます。</p>
-      <p>回復カードを使って素早く対処しましょう。</p>
+      <p>火・水・風・土・雷の5属性には、弱点・軽減・無効・吸収があります。</p>
+      <p>相手の弱点を突くと大ダメージを与えられます。</p>
+      <p>毒・麻痺・幻惑・沈黙などの状態異常も活用して、戦闘を有利に進めましょう。</p>
     </div>
     <div class="howto-page" style="text-align: left; color: var(--text-muted); line-height: 1.6;">
-      <p>「町」や「妖精」でカードを強化できます。</p>
-      <p>自分だけの最強のデッキを作り上げましょう！</p>
+      <p>ショップでのカード購入・強化・削除や、道中のイベントでデッキを整えましょう。</p>
+      <p>属性による無効・吸収を除き、攻撃は最低でも1ダメージ与えられます。</p>
+      <p>ダメージを減らす敵には、連撃などの多段攻撃が効果的です。</p>
+    </div>
+    <div class="howto-page" style="text-align: left; color: var(--text-muted); line-height: 1.6;">
+      <p>敵が使った技や入手したアイテムは図鑑に記録されます。</p>
+      <p>図鑑のコンプリートも目指してみてください。</p>
     </div>
   </div>
   <RoguelikeUI projectData={projectData} />

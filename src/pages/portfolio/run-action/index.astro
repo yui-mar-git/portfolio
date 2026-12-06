@@ -1,5 +1,5 @@
 ---
-export const pageTitle = 'エンドレスラン';
+export const pageTitle = '横スクロールアクション';
 import GameLayout from '../../../layouts/GameLayout.astro';
 import RunActionUI from '../../../components/portfolio/RunActionUI.astro';
 import { fetchMicroCMS } from '../../../lib/microcms';
@@ -9,10 +9,8 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
 const projectData = portfolioResponse.contents.find((c) => c.url.includes('/run-action/'));
 
 const techStack = [
-  { category: 'フロントエンド', items: 'HTML, CSS, JavaScript, Astro' },
-  { category: 'バックエンド', items: 'Node.js, microCMS' },
-  { category: 'インフラ・ホスティング', items: 'Cloudflare (Pages)' },
-  { category: '開発環境・ツール', items: 'GitHub, Google Antigravity' },
+  { category: '言語', items: 'HTML, CSS, JavaScript' },
+  { category: 'データ保存', items: 'Web Storage API（localStorage）' },
 ];
 
 const learningThemes = [
@@ -47,7 +45,7 @@ const materialCategories = [
 ---
 
 <GameLayout
-  title={projectData ? `${projectData.title} - My Portfolio` : 'エンドレス・ラン - My Portfolio'}
+  title={projectData?.title ?? '横スクロールアクション'}
   pageId="run-action"
   pageLabel="ACTION GAME"
   projectData={projectData}
@@ -65,11 +63,12 @@ const materialCategories = [
       <p><strong>画面タップ / スペースキー</strong>でジャンプして、障害物や落とし穴を避けて進みます。</p>
     </div>
     <div class="howto-page" style="text-align: left; color: var(--text-muted); line-height: 1.6;">
-      <p style="margin-bottom: 0.5rem; color: var(--text-main);"><strong>【エネミー & 障害物】</strong></p>
-      <p>・<strong>エネミー</strong>は、 マップを歩きまわるものや、空中を飛びまわるものがいます。<br>
-      触れるとゲームオーバーになってしまいますが、上から踏むと撃退できます。</p>
-      <p>・<strong>障害物</strong>は、踏んで破壊することはできません。</p>      
+      <p style="margin-bottom: 0.5rem; color: var(--text-main);"><strong>【敵と障害物】</strong></p>
+      <p>・<strong>敵</strong>には、地上を歩くものと空中を飛ぶものがいます。<br>
+      触れるとゲームオーバーですが、上から踏めば倒せます。</p>
+      <p>・<strong>障害物</strong>は踏んでも壊せません。</p>
     </div>
+  </div>
 </GameLayout>
 
 <script src="../../../scripts/run-action/main.js"></script>

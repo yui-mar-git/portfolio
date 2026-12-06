@@ -233,7 +233,7 @@ const {
           </ul>
         </div>
 
-        <h2>スキルセット</h2>
+        <h2>使用技術</h2>
         <div class="table-responsive">
           <table class="tech-table">
             <tbody>
@@ -248,6 +248,9 @@ const {
             </tbody>
           </table>
         </div>
+        <p class="tech-note">
+          ※ サイト全体の構成（Astro・microCMS・Cloudflare Pages など）は<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/`}>自己紹介</a>のスキルセットに記載しています。
+        </p>
 
         {
           materialCategories.length > 0 && (
@@ -284,6 +287,12 @@ const {
   <Footer />
 
   <style>
+    .tech-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
     #global-game-scaler {
       width: 100%;
       overflow: clip;

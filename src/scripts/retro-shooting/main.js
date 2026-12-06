@@ -96,7 +96,7 @@ function showWaveStartModal(wave, onConfirmCallback) {
 
   if (title) title.textContent = `WAVE ${wave}`;
   if (desc) {
-    desc.textContent = 'エネミー接近中！殲滅せよ！';
+    desc.textContent = '敵編隊接近中！殲滅せよ！';
   }
 
   if (modal) modal.style.display = 'flex';

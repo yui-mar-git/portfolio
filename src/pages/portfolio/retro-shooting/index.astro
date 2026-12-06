@@ -9,16 +9,15 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
 const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/retro-shooting/'));
 
 const techStack = [
-  { category: 'フロントエンド', items: 'HTML, CSS, JavaScript, TypeScript, Astro, Phaser 3' },
-  { category: 'バックエンド', items: 'Node.js, microCMS' },
-  { category: 'インフラ・ホスティング', items: 'Cloudflare (Pages)' },
-  { category: '開発環境・ツール', items: 'GitHub, Google Antigravity' },
+  { category: '言語', items: 'JavaScript, TypeScript' },
+  { category: 'ゲームエンジン', items: 'Phaser 3（Arcade Physics）' },
+  { category: 'データ保存', items: 'Web Storage API（localStorage）' },
 ];
 
 const learningThemes = [
-  'Phaser 3（Arcade Physics）による高速STGゲームループの構築',
-  'パーティクルエフェクトとスターフィールド背景描画の実装',
-  '敵隊列のウェイブ生成とハイスコア記録管理',
+  'Phaser 3（Arcade Physics）によるシューティングのゲームループ構築',
+  'パーティクルエフェクトと星空背景の描画',
+  '敵隊列のWAVE生成とハイスコアの記録',
 ];
 
 const materialCategories = [
@@ -44,9 +43,7 @@ const materialCategories = [
 ---
 
 <GameLayout
-  title={projectData
-    ? `${projectData.title} - My Portfolio`
-    : 'レトロシューティング - My Portfolio'}
+  title={projectData?.title ?? 'レトロシューティング'}
   pageId="retro-shooting"
   pageLabel="RETRO SHOOTER"
   projectData={projectData}
