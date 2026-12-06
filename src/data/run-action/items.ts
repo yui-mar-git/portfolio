@@ -59,4 +59,3 @@ export const ITEM_DB: ShopItem[] = [
   },
 ];
 
-export const SHOP_ITEMS = ITEM_DB;

@@ -31,6 +31,9 @@ jobs:
       - name: Lint (ESLint / Stylelint)
         run: npm run lint
 
+      - name: Unused code check (knip)
+        run: npm run knip
+
       # 外部 API へのアクセスを避けるため、ダッシュボードの取得は行わず、コミット済みのデータでビルドする
       - name: Build
         if: env.MICROCMS_API_KEY != '' && env.MICROCMS_SERVICE_ID != ''

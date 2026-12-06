@@ -3,7 +3,7 @@ const madScientistImg = new URL(
   import.meta.url,
 ).href;
 
-export interface EventOption {
+interface EventOption {
   text: string;
   type: 'drink_potion' | 'leave';
   isCustomNav?: boolean;

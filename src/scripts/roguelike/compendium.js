@@ -24,7 +24,7 @@ let showItemDetailModalFn = null;
 let activeCompMainTab = 'cards';
 let activeCompSubFilter = 'all';
 
-export function loadUnlockedData() {
+function loadUnlockedData() {
   try {
     unlockedCards = JSON.parse(localStorage.getItem(STORAGE_KEY_CARDS)) || [];
   } catch {
@@ -108,7 +108,7 @@ export function unlockMonster(monsterName) {
   }
 }
 
-export function renderCompendium() {
+function renderCompendium() {
   const grid = document.getElementById('compendium-card-grid');
   const countEl = document.getElementById('compendium-count');
   const percentEl = document.getElementById('compendium-percent');
@@ -295,7 +295,7 @@ const STATUS_NAMES = {
   buff_down: '📉能降',
 };
 
-export function showMonsterDetailModal(monster) {
+function showMonsterDetailModal(monster) {
   const monsterDetailModal = document.getElementById('monster-detail-modal');
   if (!monsterDetailModal) return;
 

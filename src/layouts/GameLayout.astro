@@ -8,22 +8,22 @@ import GameContainer from '../components/common/GameContainer.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
 import { nl2br } from '../lib/html';
 
-export interface TechItem {
+interface TechItem {
   category: string;
   items: string;
 }
 
-export interface MaterialItem {
+interface MaterialItem {
   name: string;
   url: string;
 }
 
-export interface MaterialCategory {
+interface MaterialCategory {
   category: string;
   items: MaterialItem[];
 }
 
-export interface Props {
+interface Props {
   title: string;
   pageId: string;
   pageLabel: string;

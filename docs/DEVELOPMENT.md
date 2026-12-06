@@ -5,7 +5,7 @@
 ## 開発の流れ
 
 1. `main` から作業ブランチを作る（例: `feat/...`, `fix/...`, `chore/...`）
-2. 変更後、ローカルで `npm run lint` を実行し、エラーをゼロにする
+2. 変更後、ローカルで `npm run lint` と `npm run knip` を実行し、指摘をゼロにする
 3. プルリクエストを作成する
 4. CI（GitHub Actions）と SonarQube Cloud の結果を確認する
 5. 問題がなければ `main` にマージする（Squash merge）
@@ -15,7 +15,7 @@
 
 | チェック                  | タイミング             | 内容                                                                   |
 | ------------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| CI（GitHub Actions）      | プルリクエスト・`main` | ESLint / Stylelint とビルドが通ることを確認                            |
+| CI（GitHub Actions）      | プルリクエスト・`main` | ESLint / Stylelint・knip とビルドが通ることを確認                      |
 | SonarQube Cloud           | プルリクエスト・`main` | バグ、コードスメル、重複、脆弱性を解析し、品質ゲートで判定             |
 | CodeQL                    | プルリクエスト・`main` | JavaScript / TypeScript と GitHub Actions のワークフローの脆弱性を解析 |
 | Dependabot                | 随時                   | 依存パッケージの脆弱性を通知し、修正のプルリクエストを作成             |
@@ -23,11 +23,12 @@
 
 ## Lint・フォーマットの設定
 
-| ツール    | 設定ファイル           | 対象                            |
-| --------- | ---------------------- | ------------------------------- |
-| ESLint    | `eslint.config.js`     | TypeScript / JavaScript / Astro |
-| Stylelint | `stylelint.config.cjs` | CSS / Astro の `<style>`        |
-| Prettier  | `.prettierrc`          | 全ファイルの書式                |
+| ツール    | 設定ファイル           | 対象                                     |
+| --------- | ---------------------- | ---------------------------------------- |
+| ESLint    | `eslint.config.js`     | TypeScript / JavaScript / Astro          |
+| Stylelint | `stylelint.config.cjs` | CSS / Astro の `<style>`                 |
+| Prettier  | `.prettierrc`          | 全ファイルの書式                         |
+| knip      | `knip.jsonc`           | 未使用のファイル・export・依存パッケージ |
 
 ルールの無効化コメントや設定の緩和は、理由をコメントで残したうえで、必要最小限にとどめています。
 
@@ -42,4 +43,5 @@ AI の出力は、上記の自動チェックを通過し、内容を確認し�
 | CLAUDE.md            | [`CLAUDE.md`](../CLAUDE.md)                                                 | Claude Code に AGENTS.md を読み込ませる                                              |
 | add-game-page スキル | [`.claude/skills/add-game-page/`](../.claude/skills/add-game-page/SKILL.md) | ゲームページの追加・修正と、クレジット表記の規則。該当する作業のときだけ読み込まれる |
 | ESLint / Stylelint   | `npm run lint`                                                              | AI が作業したあとに実行し、エラーをゼロにする。CI でも同じチェックを実行する         |
+| knip                 | `npm run knip`                                                              | AI が残しがちな未使用のファイル・export・依存パッケージを検出する。CI でも実行する   |
 | SonarQube Cloud      | 自動解析                                                                    | バグ、脆弱性、コードの重複を継続的に監視する                                         |
