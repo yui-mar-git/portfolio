@@ -16,6 +16,7 @@ import {
 import { TOOLTIP_DB } from '../../data/roguelike/tooltips';
 import { RL_ACHIEVEMENTS } from '../../data/roguelike/achievements';
 import { MAP_EVENTS } from '../../data/roguelike/events';
+import { setupAchievementsUI } from '../common/achievements-ui.js';
 
 // ===================================================
 // Audio マネージャー
@@ -4137,83 +4138,26 @@ function renderRlAchievements() {
   });
 }
 
-const btnOpenAchievements = document.getElementById('btn-open-achievements');
-const achievementsScreen = document.getElementById('achievements-screen');
-const btnCloseAchievements = document.getElementById('btn-close-achievements');
-const btnBackAchievements = document.getElementById('btn-back-achievements');
-const btnAchieveDetailClose = document.getElementById('btn-achieve-detail-close');
-
-const btnResetData = document.getElementById('btn-reset-data');
-const dataResetModal = document.getElementById('data-reset-modal');
-const btnCancelReset = document.getElementById('btn-cancel-reset');
-const btnConfirmReset = document.getElementById('btn-confirm-reset');
-
-if (btnOpenAchievements) {
-  btnOpenAchievements.addEventListener('click', () => {
-    if (window.playSE) window.playSE('cursor');
+setupAchievementsUI({
+  tabBarId: 'rl-achieve-tab-bar',
+  playSE: (name) => window.playSE?.(name),
+  confirmSE: 'cursor',
+  onOpen: () => {
     playBGM('achieve');
     renderRlAchievements();
-    if (achievementsScreen) achievementsScreen.style.display = 'flex';
-  });
-}
-
-document.querySelectorAll('#rl-achieve-tab-bar .achieve-tab').forEach(tabBtn => {
-  tabBtn.addEventListener('click', (e) => {
-    if (window.playSE) window.playSE('cursor');
-    document.querySelectorAll('#rl-achieve-tab-bar .achieve-tab').forEach(b => b.classList.remove('active'));
-    e.currentTarget.classList.add('active');
-    currentRlAchieveTab = e.currentTarget.dataset.tab;
+  },
+  onTabChange: (tab) => {
+    currentRlAchieveTab = tab;
     renderRlAchievements();
-  });
-});
-
-if (btnAchieveDetailClose) {
-  btnAchieveDetailClose.addEventListener('click', () => {
-    if (window.playSE) window.playSE('cancel');
-    const modal = document.getElementById('achieve-detail-modal');
-    if (modal) modal.style.display = 'none';
-  });
-}
-
-function closeAchievementsScreen() {
-  if (window.playSE) window.playSE('cancel');
-  stopBGM();
-  if (achievementsScreen) achievementsScreen.style.display = 'none';
-}
-
-if (btnCloseAchievements) btnCloseAchievements.addEventListener('click', closeAchievementsScreen);
-if (btnBackAchievements) btnBackAchievements.addEventListener('click', closeAchievementsScreen);
-
-if (btnResetData) {
-  btnResetData.addEventListener('click', () => {
-    if (window.playSE) window.playSE('cursor');
-    if (dataResetModal) dataResetModal.style.display = 'flex';
-  });
-}
-
-if (btnCancelReset) {
-  btnCancelReset.addEventListener('click', () => {
-    if (window.playSE) window.playSE('cancel');
-    if (dataResetModal) dataResetModal.style.display = 'none';
-  });
-}
-
-if (btnConfirmReset) {
-  btnConfirmReset.addEventListener('click', () => {
-    if (window.playSE) window.playSE('cursor');
-    Object.keys(localStorage).forEach(key => {
-      if (key.startsWith('roguelike_') || key.startsWith('rl_')) {
-        localStorage.removeItem(key);
-      }
+  },
+  onClose: stopBGM,
+  clearSaveData: () => {
+    // 図鑑・統計を含む roguelike_ / rl_ で始まるキーをすべて消す
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith('roguelike_') || key.startsWith('rl_')) localStorage.removeItem(key);
     });
-    localStorage.removeItem('roguelike_unlocked_cards');
-    localStorage.removeItem('roguelike_unlocked_items');
-    localStorage.removeItem('roguelike_unlocked_relics');
-    localStorage.removeItem('roguelike_unlocked_monsters');
-    localStorage.removeItem('roguelike_stats');
-    location.reload();
-  });
-}
+  },
+});
 
 if (btnSkipReward) {
   btnSkipReward.addEventListener('click', () => {
