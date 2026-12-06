@@ -494,7 +494,7 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
     clearInterval(spawnTimer);
     clearAllTargets();
 
-    if (score > parseInt(highScore)) {
+    if (score > Number.parseInt(highScore)) {
       highScore = score.toString();
       localStorage.setItem('minigame_highscore', highScore);
       if (highscoreElement) highscoreElement.textContent = highScore;
@@ -529,7 +529,7 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
     const desc = document.getElementById('achieve-detail-desc');
     if (!modal) return;
 
-    const hs = parseInt(highScore, 10) || 0;
+    const hs = Number.parseInt(highScore, 10) || 0;
     const unlocked = item.isUnlocked(hs);
 
     if (badge) {
@@ -549,7 +549,7 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
     const summaryBox = document.getElementById('achievements-summary-box');
     if (!cardGrid) return;
 
-    const hs = parseInt(highScore, 10) || 0;
+    const hs = Number.parseInt(highScore, 10) || 0;
     const totalCount = MINI_ACHIEVEMENTS.length;
     const unlockedCount = MINI_ACHIEVEMENTS.filter(a => a.isUnlocked(hs)).length;
 
@@ -840,13 +840,13 @@ import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
   const seVolumeInput = document.getElementById('se-volume');
   if (seVolumeInput) {
     seVolumeInput.addEventListener('input', (e) => {
-      configSeVolume = parseFloat(e.target.value) / 100;
+      configSeVolume = Number.parseFloat(e.target.value) / 100;
     });
   }
   const bgmVolumeInput = document.getElementById('bgm-volume');
   if (bgmVolumeInput) {
     bgmVolumeInput.addEventListener('input', (e) => {
-      configBgmVolume = parseFloat(e.target.value) / 100;
+      configBgmVolume = Number.parseFloat(e.target.value) / 100;
     });
   }
 })();

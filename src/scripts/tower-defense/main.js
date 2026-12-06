@@ -1501,13 +1501,13 @@ document.addEventListener('click', (e) => {
 const seVolumeInput = document.getElementById('se-volume');
 if (seVolumeInput) {
   seVolumeInput.addEventListener('input', (e) => {
-    configSeVolume = parseFloat(e.target.value) / 100;
+    configSeVolume = Number.parseFloat(e.target.value) / 100;
   });
 }
 const bgmVolumeInput = document.getElementById('bgm-volume');
 if (bgmVolumeInput) {
   bgmVolumeInput.addEventListener('input', (e) => {
-    configBgmVolume = parseFloat(e.target.value) / 100;
+    configBgmVolume = Number.parseFloat(e.target.value) / 100;
     if (currentBgmAudio) currentBgmAudio.volume = configBgmVolume;
   });
 }

@@ -26,7 +26,7 @@ let highScore = 0;
 function loadHighScore() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
-    highScore = parseInt(saved, 10) || 0;
+    highScore = Number.parseInt(saved, 10) || 0;
   }
 }
 

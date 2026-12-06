@@ -187,7 +187,7 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
   let consecutiveHoles = 0;
   let minGroundBlocks = 0;
 
-  let highScore = parseFloat(localStorage.getItem('runaction_highscore')) || 0;
+  let highScore = Number.parseFloat(localStorage.getItem('runaction_highscore')) || 0;
   if (highscoreElement) highscoreElement.textContent = highScore.toFixed(1);
   const startHighscoreElement = document.getElementById('start-highscore-val');
   if (startHighscoreElement) startHighscoreElement.textContent = highScore.toFixed(1);
@@ -1845,13 +1845,13 @@ import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
   const seVolumeInput = document.getElementById('se-volume');
   if (seVolumeInput) {
     seVolumeInput.addEventListener('input', (e) => {
-      configSeVolume = parseFloat(e.target.value) / 100;
+      configSeVolume = Number.parseFloat(e.target.value) / 100;
     });
   }
   const bgmVolumeInput = document.getElementById('bgm-volume');
   if (bgmVolumeInput) {
     bgmVolumeInput.addEventListener('input', (e) => {
-      configBgmVolume = parseFloat(e.target.value) / 100;
+      configBgmVolume = Number.parseFloat(e.target.value) / 100;
       if (currentBgmAudio) {
         currentBgmAudio.volume = configBgmVolume;
       }

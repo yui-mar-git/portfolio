@@ -2631,7 +2631,7 @@ function makeCardEl(card, onClick) {
   const name = document.createElement('div');
   name.className = 'card-name';
   if (card.upgraded) {
-    const baseName = card.name.replace(/\++$/, '');
+    const baseName = card.name.replaceAll('+', '');
     const plusCount = (card.name.match(/\+/g) || []).length || 1;
     name.innerHTML = `${baseName}<span class="card-plus-mark">${'+'.repeat(plusCount)}</span>`;
   } else {
@@ -3377,6 +3377,19 @@ function playCard(index) {
 }
 
 // --- 16. 勝敗・報酬 ---
+// 未所持の非固定レリックを1つ渡す。候補がなければカットシーンだけ流す
+function giveRandomRelic(cutsceneScenes, onDone) {
+  const candidates = Object.keys(RELIC_DB).filter(
+    (r) => !player.relics.includes(r) && !RELIC_DB[r].isFixed,
+  );
+  if (candidates.length === 0) {
+    showCutscene(cutsceneScenes, onDone);
+    return;
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  giveFixedRelic(pick, cutsceneScenes, onDone);
+}
+
 /** 固定レリックをカットシーン後に付与するユーティリティ */
 function giveFixedRelic(relicId, cutsceneScenes, onDone) {
   const relic = RELIC_DB[relicId];
@@ -3506,18 +3519,7 @@ function handleVictory() {
             ],
           },
         ];
-        const unownedNonFixed = Object.keys(RELIC_DB).filter(
-          (r) => !player.relics.includes(r) && !RELIC_DB[r].isFixed,
-        );
-        const pick =
-          unownedNonFixed.length > 0
-            ? unownedNonFixed[Math.floor(Math.random() * unownedNonFixed.length)]
-            : null;
-        if (pick) {
-          giveFixedRelic(pick, postScenes, () => proceedNextFloor());
-        } else {
-          showCutscene(postScenes, () => proceedNextFloor());
-        }
+        giveRandomRelic(postScenes, () => proceedNextFloor());
       }
       // エリア3中ボス（リヴァイアサン）
       else if (currentArea === 3) {
@@ -3570,18 +3572,7 @@ function handleVictory() {
             ],
           },
         ];
-        const unownedNonFixed = Object.keys(RELIC_DB).filter(
-          (r) => !player.relics.includes(r) && !RELIC_DB[r].isFixed,
-        );
-        const pick =
-          unownedNonFixed.length > 0
-            ? unownedNonFixed[Math.floor(Math.random() * unownedNonFixed.length)]
-            : null;
-        if (pick) {
-          giveFixedRelic(pick, postScenes, () => proceedNextFloor());
-        } else {
-          showCutscene(postScenes, () => proceedNextFloor());
-        }
+        giveRandomRelic(postScenes, () => proceedNextFloor());
       }
     }, 800);
     return;
