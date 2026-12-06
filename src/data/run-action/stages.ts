@@ -5,7 +5,7 @@ export interface StageInfo {
   desc: string;
 }
 
-export interface EnemyPlacement {
+interface EnemyPlacement {
   type: 'ground' | 'flying';
   x: number;
   y?: number;

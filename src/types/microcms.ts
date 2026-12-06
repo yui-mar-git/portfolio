@@ -1,4 +1,4 @@
-export interface MicroCMSImage {
+interface MicroCMSImage {
   url: string;
   width: number;
   height: number;
