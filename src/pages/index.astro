@@ -53,12 +53,21 @@ try {
   console.warn('microCMSからの制作物一覧取得に失敗しました。フォールバックを使用します:', err);
 }
 
-// 各ページが `export const pageTitle` で公開しているタイトル
-type PageModule = { url?: string; pageTitle?: string };
+// 各ページが `export const pageTitle` で公開しているタイトルと、ファイルの場所から求めた URL
+type PageModule = { url: string; pageTitle?: string };
 
-// フォールバック: microCMSが空の場合のみ Astro.glob から自動生成
+function toPageModules(modules: Record<string, { pageTitle?: string }>): PageModule[] {
+  return Object.entries(modules).map(([path, mod]) => ({
+    url: path.replace(/^(\.|\/src\/pages)/, '').replace(/\/index\.astro$/, '') || '/',
+    pageTitle: mod.pageTitle,
+  }));
+}
+
+// フォールバック: microCMSが空の場合のみ、ページファイルから自動生成
 if (portfolioChildren.length === 0) {
-  const rawPortfolioFiles = await Astro.glob<PageModule>('./portfolio/**/index.astro');
+  const rawPortfolioFiles = toPageModules(
+    import.meta.glob<{ pageTitle?: string }>('./portfolio/**/index.astro', { eager: true }),
+  );
   portfolioChildren = rawPortfolioFiles
     .filter((file) => {
       const url = file.url || '';
@@ -75,8 +84,10 @@ if (portfolioChildren.length === 0) {
     });
 }
 
-// Astro.glob で全ページの存在と第一階層ナビを動的フェッチ
-const allPageImports = await Astro.glob<PageModule>('/src/pages/**/index.astro');
+// 全ページの存在と第一階層ナビをページファイルから取得
+const allPageImports = toPageModules(
+  import.meta.glob<{ pageTitle?: string }>('/src/pages/**/index.astro', { eager: true }),
+);
 
 // 第一階層のメインページ群を動的に抽出し、ナビ順に自動ソート
 const mainChildren = allPageImports
@@ -212,8 +223,7 @@ const sitemapTree = [
                   <ul class="tree-list root-tree dashboard-tree">
                     <li class="tree-item">
                       <h3 id="dashboard-date-title" class="tree-node dashboard-date-title">
-                        {cal.dateStr}
-                        {cal.zodiac}
+                        {cal.dateStr} {cal.zodiac}
                       </h3>
                       <ul class="tree-list tree-children">
                         <li class="tree-item">
