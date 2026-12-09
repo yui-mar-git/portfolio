@@ -3,7 +3,7 @@
   // 各ゲームの本体は Astro ページの <script src="..."> から読み込まれており、knip が辿れないためエントリとして指定する
   "entry": [
     "src/scripts/*/main.js",
-    // .claude/settings.json のフック（PostToolUse・Stop）から実行される
+    // .claude/settings.json のフック（PreToolUse・PostToolUse・Stop）から実行される
     ".claude/hooks/*.mjs",
     // スキルの手順書（SKILL.md）に従って手動で実行する
     ".claude/skills/*/scripts/*.mjs",
