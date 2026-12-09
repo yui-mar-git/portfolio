@@ -77,7 +77,8 @@
 
 - ゲームページの追加・修正やクレジット表記の規則は `.claude/skills/add-game-page/SKILL.md` にあります。該当する作業では必ず参照してください。
 - SonarQube Cloud の指摘への対応は `.claude/skills/fix-sonar-issues/SKILL.md`、ゲームページの回帰確認は `.claude/skills/regression-check/SKILL.md` の手順に従ってください。
-- スキルや本ファイルを追加・削除したときは、`docs/DEVELOPMENT.md` の「AI を使った開発のしかた」の一覧も更新してください。
+- Claude Code では、作業を終える前に Stop フック（`.claude/hooks/check-on-stop.mjs`）が lint と型チェックを実行します。エラーを返されたら、2.3 に従って修正してください。
+- スキルや本ファイル、フックを追加・削除したときは、`docs/DEVELOPMENT.md` の「AI を使った開発のしかた」の一覧も更新してください。
 
 ## 3. AIスロップ回避の原則（品質ガードレール / Hallmark）
 
