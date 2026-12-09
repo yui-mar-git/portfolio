@@ -2,13 +2,13 @@
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=yui-mar-git_portfolio&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=yui-mar-git_portfolio)
 
-Astro と Cloudflare Pages で構築したポートフォリオサイトです。
+Astro と Cloudflare Workers で構築したポートフォリオサイトです。
 自己紹介・スキルセットの紹介に加え、自作のブラウザゲーム5本（ローグライク、タワーディフェンスなど）を遊べます。
 ゲームは JavaScript で実装しており、一部は Phaser 3 を使用しています。
 
 ## 🌐 公開URL
 
-- **本番環境:** https://portfolio-5ey.pages.dev/
+- **本番環境:** https://portfolio.yui-mar.workers.dev/
 
 ## 🛠 技術スタック
 
@@ -21,7 +21,7 @@ Astro と Cloudflare Pages で構築したポートフォリオサイトです�
 
 ### バックエンド / インフラ
 
-- **ホスティング・サーバーレス:** Cloudflare Pages (SSR対応・アダプター利用)
+- **ホスティング・サーバーレス:** Cloudflare Workers (SSR対応・アダプター利用)
 - **CMS:** microCMS (ヘッドレスCMSとして、プロフィール・制作物・資格・素材情報の管理に利用)
 - **データ保存:** Cloudflare KV（お問い合わせフォームの送信回数制限）
 
@@ -53,7 +53,7 @@ AI を使って開発していますが、共通のコーディング規約（[`
 
 | ブランチ        | 内容                                         |
 | --------------- | -------------------------------------------- |
-| `main`          | 最新の開発版（Astro + Cloudflare Pages SSR） |
+| `main`          | 最新の開発版（Astro + Cloudflare Workers SSR） |
 | `v1.5-microcms` | 旧版: 静的HTML + microCMS連携                |
 | `v1-static`     | 旧版: 静的HTMLのみの初期版                   |
 

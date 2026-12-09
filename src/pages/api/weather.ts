@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 export const prerender = false;
 
 /**
- * Cloudflare Workers (Pages Functions) 上で動作する Weather API プロキシ
+ * Cloudflare Workers 上で動作する Weather API プロキシ
  * 外部の Open-Meteo API を安全に中継し、キャッシュ・レスポンスヘッダーを付与して返却する
  */
 export const GET: APIRoute = async ({ request }) => {

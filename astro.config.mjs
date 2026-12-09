@@ -7,5 +7,5 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   // セッション機能は使わないため無効にする（有効だとセッション用の KV が自動で作られる）
   session: false,
-  site: 'https://portfolio-5ey.pages.dev',
+  site: 'https://portfolio.yui-mar.workers.dev',
 });
