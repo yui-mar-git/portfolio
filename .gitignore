@@ -2,6 +2,9 @@
 .env
 .env.*
 !.env.example
+# Wrangler のローカル用シークレット
+.dev.vars
+.dev.vars.*
 env.local.js
 
 # Dependencies

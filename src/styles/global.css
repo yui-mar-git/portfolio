@@ -1291,10 +1291,6 @@ footer {
   background-color: var(--bg-color);
 }
 
-:global([data-theme='dark']) .game-container {
-  background-color: var(--surface);
-}
-
 /* ゲーム内のボタンにテーマカラーを付与（悪目立ちしない程度に） */
 .game-container .btn-secondary,
 .config-modal .btn-secondary {
