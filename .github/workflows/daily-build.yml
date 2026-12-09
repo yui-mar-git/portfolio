@@ -6,36 +6,20 @@ on:
     - cron: '0 15 * * *'
   workflow_dispatch: # GitHub UIからの手動即時実行ボタンを有効化
 
-# データ取得とデプロイフックの呼び出しのみで、リポジトリへの書き込みは不要
-permissions:
-  contents: read
+# デプロイフックの呼び出しのみで、リポジトリへの読み書きは不要
+permissions: {}
 
 jobs:
-  update-and-deploy:
+  rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      - name: Fetch Latest Dashboard & 5-Domain Laws Data
-        run: node scripts/fetch-dashboard.mjs
-
-      - name: Trigger Cloudflare Pages Deploy Hook
+      # トップページのダッシュボード（天気・法令）はビルド時に取得するため、毎日再ビルドして更新する
+      - name: Trigger Cloudflare Workers Builds Deploy Hook
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: |
-          if [ -n "$DEPLOY_HOOK" ]; then
-            echo "Triggering Cloudflare Pages build via Deploy Hook..."
-            curl -X POST "$DEPLOY_HOOK"
-          else
-            echo "CLOUDFLARE_DEPLOY_HOOK is not set. Skipping deploy hook call."
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::CLOUDFLARE_DEPLOY_HOOK が未登録のため、再ビルドできません"
+            exit 1
           fi
+          curl --fail-with-body -sS -X POST "$DEPLOY_HOOK"

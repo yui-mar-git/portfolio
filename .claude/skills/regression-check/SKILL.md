@@ -20,9 +20,9 @@ description: ゲームページの動作が変更前後で変わっていない�
 3. 比べる
 
    ```bash
-   node compare-ui.mjs https://portfolio-5ey.pages.dev http://localhost:4399            # 全ゲーム
-   node compare-ui.mjs https://portfolio-5ey.pages.dev http://localhost:4399 roguelike  # 指定したゲームだけ
-   node compare-ui.mjs https://portfolio-5ey.pages.dev http://localhost:4399 --reset    # データ削除も比べる
+   node compare-ui.mjs https://portfolio.yui-mar.workers.dev http://localhost:4399            # 全ゲーム
+   node compare-ui.mjs https://portfolio.yui-mar.workers.dev http://localhost:4399 roguelike  # 指定したゲームだけ
+   node compare-ui.mjs https://portfolio.yui-mar.workers.dev http://localhost:4399 --reset    # データ削除も比べる
    ```
 
    終了コード 0 = 全ゲーム一致、1 = 差分あり。Chrome の場所が違う場合は `CHROME_PATH` を設定する。

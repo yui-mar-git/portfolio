@@ -9,7 +9,7 @@
 3. プルリクエストを作成する
 4. CI（GitHub Actions）と SonarQube Cloud の結果を確認する
 5. 問題がなければ `main` にマージする（Squash merge）
-6. `main` へのマージで Cloudflare Pages が自動でデプロイする
+6. `main` へのマージで Cloudflare Workers が自動でビルド・デプロイする（毎日 0 時にも再ビルドし、トップページのダッシュボードを更新する）
 
 ## 自動チェック
 
