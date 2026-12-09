@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 
 const CODE_EXTS = new Set(['.js', '.mjs', '.cjs', '.ts', '.astro', '.css']);
 // CSS だけの変更では型は変わらないため、型チェックは省く
@@ -68,7 +69,9 @@ if (changed.some((file) => TYPE_EXTS.has(path.extname(file).toLowerCase()))) {
 const failures = [];
 for (const [name, bin, args] of checks) {
   const result = run(bin, args);
-  if (result.status !== 0) failures.push(`${name}:\n${(result.stdout + result.stderr).trim()}`);
+  // astro check は NO_COLOR を指定しても色付きで出力するため、制御文字を取り除く
+  const output = stripVTControlCharacters(result.stdout + result.stderr).trim();
+  if (result.status !== 0) failures.push(`${name}:\n${output}`);
 }
 
 // 結果にかかわらず記録する。失敗はこの時点で Claude に伝わるため、同じ内容で繰り返し止めない
