@@ -20,6 +20,14 @@ if (Astro.request.method === 'POST') {
   try {
     const data = await Astro.request.formData();
     const token = data.get('cf-turnstile-response');
+    // 人間には見えない入力欄。値が入っていればボットとみなす。
+    // ボットに判定されたと気づかせないため、エラーは出さずに完了ページへ送る。
+    const honeypotValue = data.get('contact_reference')?.toString().trim();
+
+    if (honeypotValue) {
+      const baseUrl = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
+      return Astro.redirect(`${baseUrl}/contact/thanks/`);
+    }
 
     if (!token) {
       errorMsg = 'Turnstileトークンが見つかりません。チェックボックスをオンにしてください。';
@@ -134,13 +142,24 @@ if (Astro.request.method === 'POST') {
               placeholder="ご用件をご記入ください"></textarea>
           </div>
 
+          <div class="honeypot-field" aria-hidden="true">
+            <label for="contact-reference">この欄は空のままにしてください</label>
+            <input
+              type="text"
+              id="contact-reference"
+              name="contact_reference"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+
           <button type="submit" class="btn btn-full submit-btn">送信する</button>
 
           <div class="cf-turnstile turnstile-container" data-sitekey={siteKey} data-theme="dark"></div>
 
           <p class="dummy-notice">
             ※ 送信ボタンを押すと、送信完了ページのデザインサンプルに移動します。<br />
-            （ボット対策の Turnstile と、1時間あたり3回までの送信回数制限を実装しています）
+            （ボット対策の Turnstile と隠し入力欄、1時間あたり3回までの送信回数制限を実装しています）
           </p>
         </form>
       </section>
@@ -167,6 +186,16 @@ if (Astro.request.method === 'POST') {
   .submit-btn {
     margin: 0 auto;
     margin-bottom: 1.5rem;
+  }
+
+  /* display: none だと見抜くボットがいるため、画面外へ出す定番の方法で隠す */
+  .honeypot-field {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .turnstile-container {
