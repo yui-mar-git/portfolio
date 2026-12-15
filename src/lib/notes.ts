@@ -107,7 +107,8 @@ async function parseRssFeed(url: string, source: 'Zenn' | 'note'): Promise<TechA
           try {
             const parsed = new Date(dateRaw);
             if (!Number.isNaN(parsed.getTime())) {
-              dateStr = parsed.toISOString().split('T')[0];
+              // Zenn は GMT、note は日本時間で配信されるため、日本時間に揃えて元の投稿日（YYYY-MM-DD）にする
+              dateStr = parsed.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
             } else {
               dateStr = dateRaw.split('T')[0] || dateRaw;
             }
