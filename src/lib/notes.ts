@@ -152,7 +152,14 @@ export async function getTechArticles(limit: number = 6): Promise<TechArticle[]>
     const [qiitaArticles, zennArticles, noteArticles] = await Promise.all([
       fetchQiitaArticles(),
       parseRssFeedWithFallback(ZENN_USER_ID, 'yui-mar', 'https://zenn.dev', 'feed', 'Zenn'),
-      parseRssFeedWithFallback(NOTE_USER_ID, 'yui-mar', 'https://note.com', 'rss', 'note'),
+      // note の RSS は CDN に古い内容が残ることがあるため、毎回異なるクエリを付けて最新を取得する
+      parseRssFeedWithFallback(
+        NOTE_USER_ID,
+        'yui-mar',
+        'https://note.com',
+        `rss?t=${Date.now()}`,
+        'note',
+      ),
     ]);
 
     const combined = [...qiitaArticles, ...zennArticles, ...noteArticles];
