@@ -13,6 +13,31 @@ declare global {
 const devKvMap = globalThis.__DEV_RATE_LIMIT_KV__ || (globalThis.__DEV_RATE_LIMIT_KV__ = new Map());
 
 let errorMsg = '';
+// 極端に長い送信を防ぐための上限。メールアドレスは RFC 5321 の最大長に合わせる
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_MESSAGE_LENGTH = 2000;
+
+function validateContactForm(data: FormData): string {
+  const name = data.get('name')?.toString().trim() ?? '';
+  const email = data.get('email')?.toString().trim() ?? '';
+  const message = data.get('message')?.toString() ?? '';
+
+  if (!name || !email) {
+    return 'お名前とメールアドレスは必須です。';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return 'メールアドレスの形式が正しくありません。';
+  }
+  if (
+    name.length > MAX_NAME_LENGTH ||
+    email.length > MAX_EMAIL_LENGTH ||
+    message.length > MAX_MESSAGE_LENGTH
+  ) {
+    return '入力できる文字数を超えています。';
+  }
+  return '';
+}
 const siteKey =
   env.PUBLIC_TURNSTILE_SITE_KEY || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -29,7 +54,12 @@ if (Astro.request.method === 'POST') {
       return Astro.redirect(`${baseUrl}/contact/thanks/`);
     }
 
-    if (!token) {
+    // HTML の required はリクエストを直接送れば回避できるため、サーバー側でも確認する
+    const validationError = validateContactForm(data);
+
+    if (validationError) {
+      errorMsg = validationError;
+    } else if (!token) {
       errorMsg = 'Turnstileトークンが見つかりません。チェックボックスをオンにしてください。';
     } else {
       const secretKey =
@@ -126,20 +156,40 @@ if (Astro.request.method === 'POST') {
 
         <form method="POST" class="contact-form-container">
           <div class="form-group">
-            <label class="form-label">お名前</label>
-            <input type="text" class="form-control" name="name" placeholder="山田 太郎" />
+            <label class="form-label" for="contact-name">お名前<span class="required-badge">必須</span></label>
+            <input
+              type="text"
+              id="contact-name"
+              class="form-control"
+              name="name"
+              placeholder="山田 太郎"
+              autocomplete="name"
+              maxlength={MAX_NAME_LENGTH}
+              required
+            />
           </div>
           <div class="form-group">
-            <label class="form-label">メールアドレス</label>
-            <input type="email" class="form-control" name="email" placeholder="example@email.com" />
+            <label class="form-label" for="contact-email">メールアドレス<span class="required-badge">必須</span></label>
+            <input
+              type="email"
+              id="contact-email"
+              class="form-control"
+              name="email"
+              placeholder="example@email.com"
+              autocomplete="email"
+              maxlength={MAX_EMAIL_LENGTH}
+              required
+            />
           </div>
           <div class="form-group-last">
-            <label class="form-label">メッセージ</label>
+            <label class="form-label" for="contact-message">メッセージ</label>
             <textarea
               rows="5"
+              id="contact-message"
               class="form-control"
               name="message"
-              placeholder="ご用件をご記入ください"></textarea>
+              placeholder="ご用件をご記入ください"
+              maxlength={MAX_MESSAGE_LENGTH}></textarea>
           </div>
 
           <div class="honeypot-field" aria-hidden="true">
@@ -181,6 +231,15 @@ if (Astro.request.method === 'POST') {
     font-size: 0.85rem;
     line-height: 1.5;
     font-weight: 500;
+  }
+
+  .required-badge {
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.75rem;
   }
 
   .submit-btn {
