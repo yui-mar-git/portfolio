@@ -15,11 +15,31 @@ const {
   ogImage = '/og-image.png',
 } = Astro.props;
 const siteTitle = `${title} - My Portfolio`;
+// GTM のコンテナ ID はページのソースに必ず出る公開情報なので、秘密情報として扱わずコードに置く
+const GTM_CONTAINER_ID = 'GTM-PSDTM9VX';
+// 開発中のアクセスで計測データを汚さないよう、本番ビルドのときだけ読み込む
+const isAnalyticsEnabled = import.meta.env.PROD;
 ---
 
 <!doctype html>
 <html lang="ja">
   <head>
+    {
+      isAnalyticsEnabled && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`}
+          />
+          {/* GTM 公式スニペットと同じ初期化。gtag() は arguments を使うため、同等の push を直接書く */}
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          </script>
+        </>
+      )
+    }
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{siteTitle}</title>
