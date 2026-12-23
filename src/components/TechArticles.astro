@@ -124,7 +124,7 @@ const availableSources = sourceOrder.filter((source) =>
   .tech-articles-heading {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--text-color, #f8fafc);
+    color: var(--text-main);
     margin-bottom: 1.25rem;
   }
 
@@ -192,7 +192,7 @@ const availableSources = sourceOrder.filter((source) =>
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: rgb(15 23 42 / 80%);
+    background: var(--bg-color);
     position: relative;
     border: 1px solid rgb(99 102 241 / 30%);
     border-top-left-radius: 9px;
@@ -274,7 +274,7 @@ const availableSources = sourceOrder.filter((source) =>
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.5;
-    color: var(--text-color, #f8fafc);
+    color: var(--text-main);
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -332,7 +332,9 @@ const availableSources = sourceOrder.filter((source) =>
       max-width: 40%;
     }
 
+    /* 横並びでは枠がタイトルの幅までしか広がらず、日付が右端にそろわないため、残りの幅を埋める */
     .tech-article-body {
+      flex: 1;
       padding: 0.75rem;
       gap: 0.4rem;
       justify-content: center;
