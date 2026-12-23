@@ -332,7 +332,9 @@ const availableSources = sourceOrder.filter((source) =>
       max-width: 40%;
     }
 
+    /* 横並びでは枠がタイトルの幅までしか広がらず、日付が右端にそろわないため、残りの幅を埋める */
     .tech-article-body {
+      flex: 1;
       padding: 0.75rem;
       gap: 0.4rem;
       justify-content: center;
