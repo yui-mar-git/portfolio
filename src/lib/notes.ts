@@ -42,7 +42,7 @@ interface QiitaItem {
 
 async function fetchQiitaArticles(): Promise<TechArticle[]> {
   try {
-    const res = await fetch(`https://qiita.com/api/v2/users/${QIITA_USER_ID}/items?per_page=5`, {
+    const res = await fetch(`https://qiita.com/api/v2/users/${QIITA_USER_ID}/items?per_page=20`, {
       headers: {
         'User-Agent': 'AstroPortfolioApp/1.0',
       },

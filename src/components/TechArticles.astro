@@ -31,10 +31,36 @@ try {
   console.error('Error in TechArticles component:', e);
   articles = [];
 }
+
+// 選んでも何も出ないボタンを作らないよう、記事がある掲載先だけを絞り込みの対象にする
+const sourceOrder: TechArticle['source'][] = ['Zenn', 'Qiita', 'note'];
+const availableSources = sourceOrder.filter((source) =>
+  articles.some((article) => article.source === source),
+);
 ---
 
 <section class="tech-articles-section">
   {title && <h2 class="tech-articles-heading">{title}</h2>}
+
+  {
+    availableSources.length > 1 && (
+      <div class="source-filter" role="group" aria-label="掲載先で絞り込む">
+        <button type="button" class="source-filter-button" data-article-filter="all" aria-pressed="true">
+          すべて
+        </button>
+        {availableSources.map((source) => (
+          <button
+            type="button"
+            class="source-filter-button"
+            data-article-filter={source}
+            aria-pressed="false"
+          >
+            {source}
+          </button>
+        ))}
+      </div>
+    )
+  }
 
   {
     articles.length > 0 ? (
@@ -45,6 +71,7 @@ try {
             target="_blank"
             rel="noopener noreferrer"
             class="tech-article-card"
+            data-article-source={item.source}
           >
             <div class="tech-article-eyecatch">
               {item.thumbnail ? (
@@ -101,6 +128,37 @@ try {
     margin-bottom: 1.25rem;
   }
 
+  .source-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .source-filter-button {
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .source-filter-button:hover {
+    background: rgb(99 102 241 / 20%);
+  }
+
+  .source-filter-button[aria-pressed='true'] {
+    color: #fff;
+    background: var(--primary);
+  }
+
   .tech-articles-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -118,6 +176,10 @@ try {
     color: inherit;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     backdrop-filter: blur(8px);
+  }
+
+  .tech-article-card[hidden] {
+    display: none;
   }
 
   .tech-article-card:hover {
@@ -291,3 +353,21 @@ try {
     }
   }
 </style>
+
+<script>
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-article-filter]');
+  const articleCards = document.querySelectorAll<HTMLElement>('[data-article-source]');
+
+  filterButtons.forEach((selectedButton) => {
+    selectedButton.addEventListener('click', () => {
+      const selectedSource = selectedButton.dataset.articleFilter;
+
+      filterButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button === selectedButton));
+      });
+      articleCards.forEach((card) => {
+        card.hidden = selectedSource !== 'all' && card.dataset.articleSource !== selectedSource;
+      });
+    });
+  });
+</script>
