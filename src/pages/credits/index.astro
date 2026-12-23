@@ -156,7 +156,12 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
           return (
             <section>
               <h2>{cat.fullLabel}</h2>
-              <div class="credits-table-container">
+              <div
+                class="credits-table-container"
+                role="region"
+                aria-label={`${cat.fullLabel}の一覧`}
+                tabindex="0"
+              >
                 <table class="credits-table">
                   <thead>
                     <tr>
@@ -212,6 +217,18 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
   .empty-td {
     text-align: center;
     padding: 20px;
-    color: var(--text-color-light);
+    color: var(--text-muted);
+  }
+
+  /* 共通の罫線は白の半透明で、明るい配色では見えないため、配色に合わせて切り替わる色にする */
+  .credits-table thead th {
+    border-bottom-color: var(--border-color);
+  }
+
+  /* 狭い画面では4列を押し込まず、表の幅を保って横にスライドさせる */
+  @media (width <= 768px) {
+    .credits-table {
+      min-width: 680px;
+    }
   }
 </style>
