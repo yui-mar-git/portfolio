@@ -231,4 +231,26 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
       min-width: 680px;
     }
   }
+
+  /* スマートフォンでは3列目の頭が画面の右端に見える幅にし、横に続きがあることを伝える */
+  @media (width <= 600px) {
+    .credits-table {
+      min-width: 630px;
+    }
+
+    .credits-table th,
+    .credits-table td {
+      padding-inline: 0.75rem;
+    }
+
+    .credits-table th:nth-child(1),
+    .credits-table th:nth-child(2) {
+      width: 140px;
+      min-width: 0;
+    }
+
+    .credits-table th:nth-child(3) {
+      width: 190px;
+    }
+  }
 </style>
