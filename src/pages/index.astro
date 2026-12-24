@@ -13,7 +13,10 @@ import TechArticles from '@/components/TechArticles.astro';
       <span class="page-label">HOME</span>
       <h1>こんにちは。</h1>
       <section class="hero">
-        <p>ここは私のポートフォリオのページです。<br />コンテンツは随時追加していきます。</p>
+        <p>
+          Webメディアの<wbr />制作・運用に<wbr />携わっている、<wbr />Yuiの<wbr />ポートフォリオサイトです。<br />
+          業務外で<wbr />作った<wbr />ブラウザゲームや、<wbr />勉強の<wbr />備忘録を<wbr />載せています。
+        </p>
       </section>
 
       <TechArticles title="新着記事" variant="latest" limit={6} />
@@ -21,6 +24,14 @@ import TechArticles from '@/components/TechArticles.astro';
       <style>
         .hero {
           margin-bottom: 0;
+        }
+
+        .hero p {
+          max-width: none;
+
+          /* 「備忘｜録」のような単語の途中ではなく、<wbr /> を入れた文節の切れ目で折り返す */
+          word-break: keep-all;
+          overflow-wrap: anywhere;
         }
       </style>
     </article>
