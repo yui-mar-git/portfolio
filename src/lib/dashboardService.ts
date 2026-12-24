@@ -30,11 +30,6 @@ export interface FullDashboardData {
   };
   sunset: string;
   moonStr: string;
-  law: {
-    name: string;
-    title: string;
-    sentence: string;
-  };
 }
 
 // WMOコード変換 (アイコン絵文字付き)
@@ -254,6 +249,5 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
     },
     sunset: layerBData.sunset ?? fallbackData.sunset,
     moonStr: fallbackData.moonStr,
-    law: fallbackData.law,
   };
 }
