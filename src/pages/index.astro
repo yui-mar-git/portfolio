@@ -11,7 +11,15 @@ import TechArticles from '@/components/TechArticles.astro';
   <main class="container">
     <article>
       <span class="page-label">HOME</span>
-      <h1>こんにちは。</h1>
+      <h1 id="greeting">こんにちは。</h1>
+      <script is:inline>
+        // 見ている人の端末の時刻で決める。描画前に差し替えるため、見出しの直後で実行する
+        (function () {
+          const greetings = ['おやすみなさい。', 'おはようございます。', 'こんにちは。', 'こんばんは。'];
+          const quarterOfDay = Math.floor(new Date().getHours() / 6);
+          document.getElementById('greeting').textContent = greetings[quarterOfDay];
+        })();
+      </script>
       <section class="hero">
         <p>
           Webメディアの<wbr />制作・運用に<wbr />携わっている、<wbr />Yuiの<wbr />ポートフォリオサイトです。<br />
