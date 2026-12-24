@@ -8,6 +8,15 @@ import { fetchMicroCMS } from '@/lib/microcms';
 import { nl2br } from '@/lib/html';
 import type { MicroCMSSettings, MicroCMSProfile, MicroCMSListResponse } from '@/types/microcms';
 
+const skillCategories = [
+  { id: 'frontend', label: 'フロントエンド' },
+  { id: 'backend', label: 'バックエンド' },
+  { id: 'hosting', label: 'ホスティング・ネットワーク' },
+  { id: 'infrastructure', label: 'インフラ・セキュリティ' },
+  { id: 'design', label: 'UI/UX・デザイン' },
+  { id: 'workflow', label: '開発環境・ワークフロー' },
+];
+
 // microCMS からプロフィール設定を取得（取得失敗時はプレースホルダーでフォールバック）
 let settings: MicroCMSSettings = {
   name: '鋭意制作中です',
@@ -124,206 +133,257 @@ Object.keys(systems).forEach((name) => {
       <section id="skill-section" class="skill-section">
         <h2>スキルセット</h2>
 
-        <div class="skill-bento-grid">
-          <!-- 1. フロントエンド -->
-          <div class="profile-card skill-bento-card">
-            <h3>フロントエンド</h3>
-            <ul>
-              <li>
-                クライアントサイド言語
-                <ul>
-                  <li>
-                    <span class="skill-active">HTML</span>
-                    <ul>
-                      <li>Pug [業務で一部対応]</li>
-                    </ul>
-                  </li>
-                  <li>
-                    <span class="skill-active">CSS</span>
-                    <ul>
-                      <li>Stylus [業務で一部対応]</li>
-                    </ul>
-                  </li>
-                  <li>
-                    <span class="skill-active">JavaScript</span>
-                    <ul>
-                      <li class="skill-active">TypeScript [業務で一部対応]</li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-              <li>
-                ブラウザAPI
-                <ul>
-                  <li class="skill-active">Web Storage API (localStorage)</li>
-                </ul>
-              </li>
-              <li>
-                フレームワーク・ライブラリ
-                <ul>
-                  <li class="skill-inactive">jQuery [業務で一部対応]</li>
-                  <li class="skill-inactive">Vue.js [業務で一部対応]</li>
-                  <li class="skill-active skill-reason">Astro [独学]</li>
-                  <li class="skill-active">Phaser 3 [独学]</li>
-                </ul>
-              </li>
-            </ul>
-            <div class="skill-card-jamstack-note">
-              <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">Astro</span> <span class="tips-suffix">選定理由</span></strong><br />
-              静的HTML出力による爆速表示と、サーバー維持費ゼロの効率的な構成を実現するため。
-            </div>
+        <div class="skill-folder">
+          <div class="skill-folder-tabs" role="tablist" aria-label="スキルの分類">
+            {
+              skillCategories.map(({ id, label }, index) => (
+                <button
+                  type="button"
+                  class="skill-folder-tab"
+                  role="tab"
+                  id={`skill-tab-${id}`}
+                  aria-controls={`skill-page-${id}`}
+                  aria-selected={index === 0 ? 'true' : 'false'}
+                  tabindex={index === 0 ? 0 : -1}
+                >
+                  {label}
+                </button>
+              ))
+            }
           </div>
 
-          <!-- 2. バックエンド -->
-          <div class="profile-card skill-bento-card">
-            <h3>バックエンド</h3>
-            <ul>
-              <li>
-                サーバーサイド言語
-                <ul>
-                  <li class="skill-active">Node.js [業務で一部対応]</li>
-                  <li>PHP</li>
-                  <li>Google Apps Script</li>
-                </ul>
-              </li>
-              <li>
-                CMS
-                <ul>
-                  <li class="skill-active skill-reason">microCMS [独学]</li>
-                  <li>WordPress</li>
-                  <li>RCMS</li>
-                </ul>
-              </li>
-              <li>
-                データベース
-                <ul>
-                  <li>MySQL [独学]</li>
-                  <li class="skill-active">SQLite（Cloudflare D1） [独学]</li>
-                  <li>PostgreSQL [業務で一部対応]</li>
-                </ul>
-              </li>
-            </ul>
-            <div class="skill-card-jamstack-note">
-              <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">microCMS</span> <span class="tips-suffix">選定理由</span></strong><br />
-              完全無料枠内で直感的な記事・コンテンツ管理ができ、運用コスト・手間がかからないため。
-            </div>
+          <div class="skill-folder-picker">
+            <label class="skill-folder-tab skill-folder-picker-tab">
+              <span class="skill-folder-picker-label">{skillCategories[0].label}</span>
+              <span class="skill-folder-picker-mark" aria-hidden="true">▼</span>
+              <select class="skill-folder-select" aria-label="スキルの分類を選ぶ">
+                {skillCategories.map(({ label }, index) => <option value={index}>{label}</option>)}
+              </select>
+            </label>
+            <span class="skill-folder-tab skill-folder-behind"></span>
+            <span class="skill-folder-tab skill-folder-behind"></span>
+            <span class="skill-folder-count">1 / {skillCategories.length}</span>
           </div>
 
-          <!-- 3. ホスティング・ネットワーク -->
-          <div class="profile-card skill-bento-card">
-            <h3>ホスティング・ネットワーク</h3>
-            <ul>
-              <li>
-                CDN・ホスティング
-                <ul>
-                  <li class="skill-active skill-reason">Cloudflare (Pages / Workers / KV)</li>
-                  <li>Kinsta</li>
-                </ul>
-              </li>
-              <li>
-                ドメイン・DNS管理
-                <ul>
-                  <li>お名前.com</li>
-                </ul>
-              </li>
-            </ul>
-            <div class="skill-card-jamstack-note">
-              <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">Cloudflare</span> <span class="tips-suffix">選定理由</span></strong><br />
-              帯域制限なし・完全無料で超高速なエッジCDNとWorkers/KVが利用できるため。
+          <div class="skill-folder-front">
+            <div
+              class="skill-folder-page is-open"
+              role="tabpanel"
+              id="skill-page-frontend"
+              aria-labelledby="skill-tab-frontend"
+            >
+              <ul>
+                <li>
+                  クライアントサイド言語
+                  <ul>
+                    <li>
+                      <span class="skill-active">HTML</span>
+                      <ul>
+                        <li>Pug [業務で一部対応]</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <span class="skill-active">CSS</span>
+                      <ul>
+                        <li>Stylus [業務で一部対応]</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <span class="skill-active">JavaScript</span>
+                      <ul>
+                        <li class="skill-active">TypeScript [業務で一部対応]</li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  ブラウザAPI
+                  <ul>
+                    <li class="skill-active">Web Storage API (localStorage)</li>
+                  </ul>
+                </li>
+                <li>
+                  フレームワーク・ライブラリ
+                  <ul>
+                    <li class="skill-inactive">jQuery [業務で一部対応]</li>
+                    <li class="skill-inactive">Vue.js [業務で一部対応]</li>
+                    <li class="skill-active skill-reason">Astro [独学]</li>
+                    <li class="skill-active">Phaser 3 [独学]</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="skill-card-jamstack-note">
+                <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">Astro</span> <span class="tips-suffix">選定理由</span></strong><br />
+                静的HTML出力による高速表示と、サーバー維持費ゼロの効率的な構成を実現するため。
+              </div>
             </div>
-          </div>
 
-          <!-- 4. インフラ運用・セキュリティ -->
-          <div class="profile-card skill-bento-card">
-            <h3>インフラ・セキュリティ</h3>
-            <ul>
-              <li>
-                コンテナ・運用環境
-                <ul>
-                  <li>Docker [独学]</li>
-                  <li>Kubernetes (GKE等) [業務で一部対応]</li>
-                </ul>
-              </li>
-              <li>
-                セキュリティ対策
-                <ul>
-                  <li class="skill-active skill-reason">Cloudflare Turnstile</li>
-                </ul>
-              </li>
-            </ul>
-            <div class="skill-card-jamstack-note">
-              <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">Turnstile</span> <span class="tips-suffix">選定理由</span></strong><br />
-              無料で手軽に導入でき、ユーザーにパズルを解かせずスパム・BOTを強力防止できるため。
+            <div
+              class="skill-folder-page"
+              role="tabpanel"
+              id="skill-page-backend"
+              aria-labelledby="skill-tab-backend"
+            >
+              <ul>
+                <li>
+                  サーバーサイド言語
+                  <ul>
+                    <li class="skill-active">Node.js [業務で一部対応]</li>
+                    <li>PHP</li>
+                    <li>Google Apps Script</li>
+                  </ul>
+                </li>
+                <li>
+                  CMS
+                  <ul>
+                    <li class="skill-active skill-reason">microCMS [独学]</li>
+                    <li>WordPress</li>
+                    <li>RCMS</li>
+                  </ul>
+                </li>
+                <li>
+                  データベース
+                  <ul>
+                    <li>MySQL [独学]</li>
+                    <li class="skill-active">SQLite（Cloudflare D1） [独学]</li>
+                    <li>PostgreSQL [業務で一部対応]</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="skill-card-jamstack-note">
+                <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">microCMS</span> <span class="tips-suffix">選定理由</span></strong><br />
+                無料枠内で直感的な記事・コンテンツ管理ができ、運用コスト・手間がかからないため。
+              </div>
             </div>
-          </div>
 
-          <!-- 5. UI/UX・デザイン -->
-          <div class="profile-card skill-bento-card">
-            <h3>UI/UX・デザイン</h3>
-            <ul>
-              <li>
-                プロトタイピング・UI設計
-                <ul>
-                  <li>Figma</li>
-                </ul>
-              </li>
-              <li>
-                画像編集・グラフィック
-                <ul>
-                  <li>Adobe Photoshop</li>
-                </ul>
-              </li>
-            </ul>
-            <div class="skill-card-jamstack-note">
-              <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">UI/UX</span> <span class="tips-suffix">設計方針</span></strong><br />
-              外部ライブラリやツールに頼らず、Vanilla CSSによる軽量かつ維持費ゼロのレスポンシブ設計。
+            <div
+              class="skill-folder-page"
+              role="tabpanel"
+              id="skill-page-hosting"
+              aria-labelledby="skill-tab-hosting"
+            >
+              <ul>
+                <li>
+                  CDN・ホスティング
+                  <ul>
+                    <li class="skill-active skill-reason">Cloudflare (Pages / Workers / KV)</li>
+                    <li>Kinsta</li>
+                  </ul>
+                </li>
+                <li>
+                  ドメイン・DNS管理
+                  <ul>
+                    <li>お名前.com</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="skill-card-jamstack-note">
+                <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">Cloudflare</span> <span class="tips-suffix">選定理由</span></strong><br />
+                帯域制限なし・無料で高速なエッジCDNとWorkers/KVが利用できるため。
+              </div>
             </div>
-          </div>
 
-          <!-- 6. 開発環境・ワークフロー -->
-          <div class="profile-card skill-bento-card">
-            <h3>開発環境・ワークフロー</h3>
-            <ul>
-              <li>
-                バージョン管理
-                <ul>
-                  <li class="skill-active skill-reason">Git (GitHub)</li>
-                </ul>
-              </li>
-              <li>
-                CI・CD
-                <ul>
-                  <li class="skill-active">GitHub Actions [業務で一部対応]</li>
-                </ul>
-              </li>
-              <li>
-                品質管理
-                <ul>
-                  <li class="skill-active">ESLint / Stylelint / Prettier [業務で一部対応]</li>
-                  <li class="skill-active">SonarQube Cloud [業務で一部対応]</li>
-                </ul>
-              </li>
-              <li>
-                エディタ
-                <ul>
-                  <li class="skill-active">Google Antigravity</li>
-                  <li>Cursor [独学]</li>
-                  <li>Visual Studio Code</li>
-                  <li>Adobe Brackets [独学]</li>
-                </ul>
-              </li>
-              <li>
-                AIアシスタント
-                <ul>
-                  <li class="skill-active">Google Gemini</li>
-                  <li class="skill-active">Anthropic Claude</li>
-                  <li class="skill-active">OpenAI ChatGPT</li>
-                </ul>
-              </li>
-            </ul>
-            <div class="skill-card-jamstack-note">
-              <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">GitHub</span> <span class="tips-suffix">選定理由</span></strong><br />
-              Cloudflare Workersとの自動連携CI/CDで、Git pushのみの快適な即時デプロイ環境を無料構築できるため。
+            <div
+              class="skill-folder-page"
+              role="tabpanel"
+              id="skill-page-infrastructure"
+              aria-labelledby="skill-tab-infrastructure"
+            >
+              <ul>
+                <li>
+                  コンテナ・運用環境
+                  <ul>
+                    <li>Docker [独学]</li>
+                    <li>Kubernetes (GKE等) [業務で一部対応]</li>
+                  </ul>
+                </li>
+                <li>
+                  セキュリティ対策
+                  <ul>
+                    <li class="skill-active skill-reason">Cloudflare Turnstile</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="skill-card-jamstack-note">
+                <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">Turnstile</span> <span class="tips-suffix">選定理由</span></strong><br />
+                無料で手軽に導入でき、ユーザーにパズルを解かせずスパム・BOTを強力防止できるため。
+              </div>
+            </div>
+
+            <div
+              class="skill-folder-page"
+              role="tabpanel"
+              id="skill-page-design"
+              aria-labelledby="skill-tab-design"
+            >
+              <ul>
+                <li>
+                  プロトタイピング・UI設計
+                  <ul>
+                    <li>Figma</li>
+                  </ul>
+                </li>
+                <li>
+                  画像編集・グラフィック
+                  <ul>
+                    <li>Adobe Photoshop</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="skill-card-jamstack-note">
+                <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">UI/UX</span> <span class="tips-suffix">設計方針</span></strong><br />
+                外部ライブラリやツールに頼らず、Vanilla CSSによる軽量かつ維持費ゼロのレスポンシブ設計。
+              </div>
+            </div>
+
+            <div
+              class="skill-folder-page"
+              role="tabpanel"
+              id="skill-page-workflow"
+              aria-labelledby="skill-tab-workflow"
+            >
+              <ul>
+                <li>
+                  バージョン管理
+                  <ul>
+                    <li class="skill-active skill-reason">Git (GitHub)</li>
+                  </ul>
+                </li>
+                <li>
+                  CI・CD
+                  <ul>
+                    <li class="skill-active">GitHub Actions [業務で一部対応]</li>
+                  </ul>
+                </li>
+                <li>
+                  品質管理
+                  <ul>
+                    <li class="skill-active">ESLint / Stylelint / Prettier [業務で一部対応]</li>
+                    <li class="skill-active">SonarQube Cloud [業務で一部対応]</li>
+                  </ul>
+                </li>
+                <li>
+                  エディタ
+                  <ul>
+                    <li class="skill-active">Google Antigravity</li>
+                    <li>Cursor [独学]</li>
+                    <li>Visual Studio Code</li>
+                    <li>Adobe Brackets [独学]</li>
+                  </ul>
+                </li>
+                <li>
+                  AIアシスタント
+                  <ul>
+                    <li class="skill-active">Google Gemini</li>
+                    <li class="skill-active">Anthropic Claude</li>
+                    <li class="skill-active">OpenAI ChatGPT</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="skill-card-jamstack-note">
+                <strong class="tips-header"><span class="tips-bullet"></span>Tips: <span class="tips-target">GitHub</span> <span class="tips-suffix">選定理由</span></strong><br />
+                Cloudflare Workersとの自動連携CI/CDで、Git pushのみの快適な即時デプロイ環境を無料構築できるため。
+              </div>
             </div>
           </div>
         </div>
@@ -371,64 +431,232 @@ Object.keys(systems).forEach((name) => {
     margin-top: 2.5rem;
   }
 
-  .skill-bento-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
-    margin-top: 1rem;
+  .skill-folder {
+    --folder-front: color-mix(in srgb, var(--primary) 13%, var(--bg-color));
+    --folder-behind: color-mix(in srgb, var(--primary) 6%, var(--bg-color));
+    --folder-edge: color-mix(in srgb, var(--primary) 45%, var(--bg-color));
+
+    /* 後ろのカードをのぞかせる分だけ、右側を空ける */
+    margin: 1.5rem 10px 0 0;
   }
 
-  @media (width >= 1024px) {
-    .skill-bento-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .skill-folder-tabs {
+    display: none;
   }
 
-  @media (width >= 640px) and (width <= 1023px) {
-    .skill-bento-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (width <= 639px) {
-    .skill-bento-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .skill-bento-card {
-    box-sizing: border-box;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    background: rgb(99 102 241 / 10%);
-    border: 1px solid var(--primary);
-    box-shadow: 0 4px 20px rgb(0 0 0 / 6%);
-    transition: box-shadow 0.25s ease;
+  .skill-folder-picker {
     display: flex;
+    align-items: flex-end;
+    padding-left: 12px;
+  }
+
+  .skill-folder-tab {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    height: 42px;
+    margin: 0 0 -1px;
+    padding: 5px 0.8rem 0;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* 台形のつまみ。奥に傾けた分だけ上端が下がるため、つまみ側は上に余白を足して文字を中央にそろえている */
+  .skill-folder-tab::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--folder-behind);
+    border: 1px solid var(--folder-edge);
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+    transform: perspective(60px) rotateX(9deg);
+    transform-origin: bottom;
+    content: '';
+  }
+
+  .skill-folder-tab:hover {
+    color: var(--text-main);
+  }
+
+  .skill-folder-tab[aria-selected='true'],
+  .skill-folder-picker-tab {
+    z-index: 20;
+    height: 50px;
+    padding-top: 8px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+  }
+
+  .skill-folder-tab[aria-selected='true']::before,
+  .skill-folder-picker-tab::before {
+    background: var(--folder-front);
+    border-color: var(--primary);
+  }
+
+  .skill-folder-picker-tab {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+    align-items: center;
+    padding-inline: 1rem;
+  }
+
+  .skill-folder-picker-tab:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .skill-folder-picker-mark {
+    color: var(--primary);
+    font-size: 0.7rem;
+  }
+
+  /* 見た目はつまみに任せ、押すと端末標準の選択リストが開くように透明の select を重ねる */
+  .skill-folder-select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-size: 1rem;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .skill-folder-behind {
+    z-index: 9;
+    flex: 0 1 44px;
+    min-width: 26px;
+    height: 40px;
+    margin-left: -14px;
+    padding: 0;
+    cursor: default;
+  }
+
+  .skill-folder-behind + .skill-folder-behind {
+    z-index: 8;
+    height: 34px;
+  }
+
+  .skill-folder-count {
+    margin: 0 0.25rem 10px auto;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .skill-folder-front {
+    position: relative;
+    z-index: 15;
+    padding: 1.25rem 1.1rem 1.1rem;
+    background: var(--folder-front);
+    border: 1px solid var(--primary);
+    border-radius: 4px 8px 8px;
+    box-shadow:
+      4px 4px 0 -1px var(--folder-behind),
+      4px 4px 0 0 var(--folder-edge),
+      8px 8px 0 -1px var(--folder-behind),
+      8px 8px 0 0 var(--folder-edge);
+  }
+
+  .skill-folder-page {
+    display: none;
     flex-direction: column;
   }
 
-  .skill-bento-card:hover {
-    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  .skill-folder-page.is-open {
+    display: flex;
   }
 
-  .skill-bento-card h3 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border-color, rgb(255 255 255 / 10%));
-    color: var(--text-main, #fff);
-  }
-
-  .skill-bento-card ul {
+  .skill-folder-page ul {
     margin: 0;
     padding-left: 1.25rem;
   }
 
-  .skill-bento-card li {
-    line-height: 1.6;
+  .skill-folder-page > ul {
+    margin-bottom: 1rem;
+    padding-left: 1.1rem;
+  }
+
+  .skill-folder-page li {
     margin-bottom: 0.25rem;
+    line-height: 1.6;
+  }
+
+  @media (width <= 374px) {
+    .skill-folder-picker-tab {
+      padding-inline: 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .skill-folder-count {
+      display: none;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .skill-folder {
+      margin: 2rem 12px 0 0;
+    }
+
+    .skill-folder-picker {
+      display: none;
+    }
+
+    .skill-folder-tabs {
+      display: flex;
+      align-items: flex-end;
+      padding-left: 14px;
+    }
+
+    .skill-folder-tabs .skill-folder-tab {
+      margin-left: -8px;
+    }
+
+    .skill-folder-front {
+      display: grid;
+      padding: 1.75rem 2rem 1.5rem;
+      box-shadow:
+        5px 5px 0 -1px var(--folder-behind),
+        5px 5px 0 0 var(--folder-edge),
+        10px 10px 0 -1px var(--folder-behind),
+        10px 10px 0 0 var(--folder-edge);
+    }
+
+    /* 全ページを同じマスに重ね、いちばん長い分類の高さにそろえて、切り替えで下の内容が動かないようにする */
+    .skill-folder-page {
+      display: flex;
+      grid-area: 1 / 1;
+      visibility: hidden;
+    }
+
+    .skill-folder-page.is-open {
+      visibility: visible;
+    }
+
+    .skill-folder-page > ul {
+      margin-bottom: 1.25rem;
+      padding-left: 1.25rem;
+      columns: 3;
+      column-gap: 2.5rem;
+    }
+
+    .skill-folder-page > ul > li {
+      margin-bottom: 0.9rem;
+      break-inside: avoid;
+    }
+  }
+
+  @media (width >= 1100px) {
+    .skill-folder-tabs .skill-folder-tab {
+      padding-inline: 1.15rem;
+    }
   }
 
   .skill-active {
@@ -439,7 +667,7 @@ Object.keys(systems).forEach((name) => {
     color: var(--primary, #3b82f6);
   }
 
-  .skill-bento-card li:not(.skill-active, :has(.skill-active)) {
+  .skill-folder-page li:not(.skill-active, :has(.skill-active)) {
     opacity: 0.5;
   }
 
@@ -487,3 +715,43 @@ Object.keys(systems).forEach((name) => {
     color: var(--text-muted, #94a3b8);
   }
 </style>
+
+<script>
+  const skillTabs = [
+    ...document.querySelectorAll<HTMLButtonElement>('.skill-folder-tabs [role="tab"]'),
+  ];
+  const skillPages = document.querySelectorAll<HTMLElement>('.skill-folder-page');
+  const skillSelect = document.querySelector<HTMLSelectElement>('.skill-folder-select');
+  const pickerLabel = document.querySelector<HTMLElement>('.skill-folder-picker-label');
+  const pickerCount = document.querySelector<HTMLElement>('.skill-folder-count');
+
+  // 画面の幅が途中で変わっても選択がずれないよう、タブとプルダウンの両方に反映する
+  function openSkillPage(selectedIndex: number) {
+    skillTabs.forEach((tab, index) => {
+      tab.setAttribute('aria-selected', String(index === selectedIndex));
+      tab.tabIndex = index === selectedIndex ? 0 : -1;
+    });
+    skillPages.forEach((page, index) => {
+      page.classList.toggle('is-open', index === selectedIndex);
+    });
+    if (skillSelect) skillSelect.value = String(selectedIndex);
+    if (pickerLabel) pickerLabel.textContent = skillTabs[selectedIndex].textContent.trim();
+    if (pickerCount) pickerCount.textContent = `${selectedIndex + 1} / ${skillTabs.length}`;
+  }
+
+  skillTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => openSkillPage(index));
+
+    // WAI-ARIA のタブの操作方法に合わせ、左右キーでも切り替えられるようにする
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = (index + step + skillTabs.length) % skillTabs.length;
+      openSkillPage(nextIndex);
+      skillTabs[nextIndex].focus();
+    });
+  });
+
+  skillSelect?.addEventListener('change', () => openSkillPage(Number(skillSelect.value)));
+</script>
