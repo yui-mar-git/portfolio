@@ -8,9 +8,12 @@ import noteIcon from '@/assets/icons/brands/note.svg';
 interface Props {
   title?: string;
   limit?: number;
+  variant?: 'list' | 'latest';
 }
 
-const { title = '最新技術記事・備忘録', limit = 6 } = Astro.props;
+const { title = '最新技術記事・備忘録', limit = 6, variant = 'list' } = Astro.props;
+const isLatest = variant === 'latest';
+const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
 
 function getBrandIconSrc(source: string): string {
   const icons: Record<string, ImageMetadata | string> = {
@@ -39,11 +42,14 @@ const availableSources = sourceOrder.filter((source) =>
 );
 ---
 
-<section class="tech-articles-section">
+<section
+  class:list={['tech-articles-section', { 'is-latest': isLatest }]}
+  hidden={isLatest && articles.length === 0}
+>
   {title && <h2 class="tech-articles-heading">{title}</h2>}
 
   {
-    availableSources.length > 1 && (
+    !isLatest && availableSources.length > 1 && (
       <div class="source-filter" role="group" aria-label="掲載先で絞り込む">
         <button type="button" class="source-filter-button" data-article-filter="all" aria-pressed="true">
           すべて
@@ -111,6 +117,14 @@ const availableSources = sourceOrder.filter((source) =>
       <div class="tech-articles-fallback">
         <p>現在記事を取得できません。</p>
       </div>
+    )
+  }
+
+  {
+    isLatest && (
+      <a href={`${base}/notes/`} class="btn btn-secondary all-articles-link">
+        備忘録をすべて見る
+      </a>
     )
   }
 </section>
@@ -292,6 +306,28 @@ const availableSources = sourceOrder.filter((source) =>
     font-size: 0.95rem;
   }
 
+  .is-latest:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .is-latest .tech-articles-grid {
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+
+  .all-articles-link {
+    margin-top: 1.75rem;
+  }
+
+  /* 2列でも、3列で並ぶ備忘録ページとカードの大きさをそろえる（3列分の幅から1列と間隔1つを除く） */
+  @media (width > 900px) {
+    .is-latest .tech-articles-grid {
+      width: calc((100% - 2 * 1.25rem) / 3 * 2 + 1.25rem);
+    }
+  }
+
   /* タブレット(900px以下): 2列 */
   @media (width <= 900px) {
     .tech-articles-grid {
@@ -352,6 +388,23 @@ const availableSources = sourceOrder.filter((source) =>
 
     .tech-article-date {
       font-size: 0.7rem;
+    }
+
+    /* 次のカードの端を見せて、横に送れることを伝える */
+    .is-latest .tech-articles-grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .is-latest .tech-article-card {
+      flex: 0 0 86%;
+      box-sizing: border-box;
+      scroll-snap-align: start;
+    }
+
+    .is-latest .tech-article-card:only-child {
+      flex-basis: 100%;
     }
   }
 </style>
