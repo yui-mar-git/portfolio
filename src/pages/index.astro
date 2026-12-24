@@ -4,13 +4,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import TechArticles from '@/components/TechArticles.astro';
-import { getCalendarInfo } from '@/lib/dashboard';
 import dashboardData from '@/data/dashboard.json';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
 
-const { weather, air, sunset, moonStr, law, laws } = dashboardData;
-const cal = getCalendarInfo();
+const { law, laws } = dashboardData;
 
 // 5つの法令データ配列（互換フォールバック付き）
 const lawsList = Array.isArray(laws) && laws.length > 0 ? laws : [law];
@@ -148,9 +146,6 @@ const sitemapTree = [
           <button class="tab-btn active" data-tab="sitemap" role="tab" aria-selected="true">
             サイトマップ
           </button>
-          <button class="tab-btn" data-tab="dashboard" role="tab" aria-selected="false">
-            今日の天気・暦
-          </button>
           <button class="tab-btn" data-tab="law" role="tab" aria-selected="false">
             今日の条文
           </button>
@@ -216,99 +211,7 @@ const sitemapTree = [
             </section>
           </div>
 
-          <!-- タブ2: 今日の天気・暦 -->
-          <div id="tab-pane-dashboard" class="tab-pane" role="tabpanel">
-            <section id="dashboard-today" class="dashboard-section">
-              <div class="profile-card dashboard-card">
-                <div class="dashboard-block">
-                  <ul class="tree-list root-tree dashboard-tree">
-                    <li class="tree-item">
-                      <h3 id="dashboard-date-title" class="tree-node dashboard-date-title">
-                        {cal.dateStr} {cal.zodiac}
-                      </h3>
-                      <ul class="tree-list tree-children">
-                        <li class="tree-item">
-                          <div id="dashboard-date-details" class="tree-node text-muted">
-                            {cal.kanshi} / {cal.rokuyo} / {cal.nijushisekki} / {cal.shichijuniko}
-                          </div>
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
-                </div>
-
-                <div class="dashboard-block">
-                  <ul class="tree-list root-tree dashboard-tree">
-                    <li class="tree-item">
-                      <h3 class="tree-node tree-title">予報:</h3>
-                      <ul class="tree-list tree-children">
-                        <li class="tree-item">
-                          <div class="tree-node fw-normal">
-                            <div class="forecast-row">
-                              <span class="forecast-label">気温:</span>
-                              <div class="forecast-values">
-                                <span class="forecast-item" id="weather-max">最高: {weather.max}°C</span>
-                                <span class="sp-slash-text">&nbsp;/&nbsp;</span>
-                                <span class="forecast-item" id="weather-min">最低: {weather.min}°C</span>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li class="tree-item">
-                          <div class="tree-node fw-normal">
-                            <div class="forecast-row">
-                              <span class="forecast-label">天気:</span>
-                              <div class="forecast-values">
-                                <span class="forecast-item" id="weather-morn">06時台: {weather.mornCond}</span>
-                                <span class="sp-slash-text">&nbsp;/&nbsp;</span>
-                                <span class="forecast-item" id="weather-noon">12時台: {weather.noonCond}</span>
-                                <span class="sp-slash-text">&nbsp;/&nbsp;</span>
-                                <span class="forecast-item" id="weather-eve">18時台: {weather.eveCond}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li class="tree-item">
-                          <div class="tree-node fw-normal" id="sunset-text">日没: {sunset} / {moonStr}</div>
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
-                </div>
-
-                <div class="dashboard-block">
-                  <ul class="tree-list root-tree dashboard-tree">
-                    <li class="tree-item">
-                      <h3 class="tree-node tree-title">警報・注意報:</h3>
-                      <ul class="tree-list tree-children">
-                        <li class="tree-item">
-                          <div class="tree-node fw-normal" id="uv-index-text">
-                            紫外線: {weather.uvIndex} / {weather.uvLabel}
-                          </div>
-                        </li>
-                        <li class="tree-item">
-                          <div class="tree-node fw-normal" id="air-pm25-text">
-                            大気: PM2.5 {air.pm25}μg/m³ {air.pm25Label}
-                          </div>
-                        </li>
-                        <li class="tree-item">
-                          <div class="tree-node fw-normal" id="pollen-text">
-                            花粉: {air.pollenLabel}
-                          </div>
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
-                </div>
-
-                <p class="api-note">
-                  ※ このセクションは、気象庁(JMA)防災情報API および Open-Meteo API 等のデータを Cloudflare Workers（エッジプロキシ ＋ 1時間レスポンスキャッシュ ＋ JST日付保護）を経由して自動更新・表示するデモシステムです。
-                </p>
-              </div>
-            </section>
-          </div>
-
-          <!-- タブ3: 今日の条文 (5つの条文をアイコン・バッジなしでシンプル表示) -->
+          <!-- タブ2: 今日の条文 (5つの条文をアイコン・バッジなしでシンプル表示) -->
           <div id="tab-pane-law" class="tab-pane" role="tabpanel">
             <section id="dashboard-law" class="dashboard-section">
               <div class="profile-card law-card">
@@ -445,7 +348,6 @@ const sitemapTree = [
           line-height: 1.5;
         }
 
-        .dashboard-card,
         .law-card,
         .toc-card {
           margin: 0 auto;
@@ -471,53 +373,8 @@ const sitemapTree = [
           color: var(--heading-color, var(--text-main));
         }
 
-        .dashboard-date-title {
-          padding: 0.5rem 0;
-          font-size: 1.2rem;
-          color: var(--heading-color, var(--text-main));
-        }
-
-        .dashboard-block {
-          margin-bottom: 1rem;
-        }
-
-        .dashboard-tree .fw-normal {
-          font-weight: normal;
-        }
-
         .dashboard-tree .text-muted {
           color: var(--text-muted);
-        }
-
-        .forecast-row {
-          display: flex;
-          align-items: flex-start;
-        }
-
-        .forecast-label {
-          white-space: nowrap;
-          margin-right: 0.5rem;
-        }
-
-        .forecast-values {
-          display: flex;
-          flex-wrap: wrap;
-        }
-
-        .sp-slash-text {
-          color: var(--text-muted, #94a3b8);
-          user-select: none;
-        }
-
-        @media (width <= 768px) {
-          .forecast-values {
-            flex-flow: row wrap;
-            align-items: center;
-          }
-
-          .sp-break {
-            display: none;
-          }
         }
 
         .tree-list {
@@ -663,49 +520,6 @@ const sitemapTree = [
             }
           });
         });
-      </script>
-
-      <script>
-        import { getFullDashboardData } from '@/lib/dashboardService';
-
-        // --- 2. 2層構造ダッシュボード自動更新 ---
-        getFullDashboardData()
-          .then((data) => {
-            if (!data) return;
-            // Layer A (日付・暦)
-            const titleEl = document.getElementById('dashboard-date-title');
-            const detailsEl = document.getElementById('dashboard-date-details');
-            if (titleEl) titleEl.textContent = `${data.dateStr} ${data.zodiac}`;
-            if (detailsEl)
-              detailsEl.textContent = `${data.kanshi} / ${data.rokuyo} / ${data.nijushisekki} / ${data.shichijuniko}`;
-
-            // Layer B (天気・気温)
-            const maxEl = document.getElementById('weather-max');
-            const minEl = document.getElementById('weather-min');
-            const mornEl = document.getElementById('weather-morn');
-            const noonEl = document.getElementById('weather-noon');
-            const eveEl = document.getElementById('weather-eve');
-
-            if (maxEl) maxEl.textContent = `最高: ${data.weather.max}°C`;
-            if (minEl) minEl.textContent = `最低: ${data.weather.min}°C`;
-            if (mornEl) mornEl.textContent = `06時台: ${data.weather.mornCond}`;
-            if (noonEl) noonEl.textContent = `12時台: ${data.weather.noonCond}`;
-            if (eveEl) eveEl.textContent = `18時台: ${data.weather.eveCond}`;
-
-            // Layer B (紫外線・大気・花粉・日没)
-            const sunsetEl = document.getElementById('sunset-text');
-            const uvEl = document.getElementById('uv-index-text');
-            const airEl = document.getElementById('air-pm25-text');
-            const pollenEl = document.getElementById('pollen-text');
-
-            if (sunsetEl) sunsetEl.textContent = `日没: ${data.sunset} / ${data.moonStr}`;
-            if (uvEl) uvEl.textContent = `紫外線: ${data.weather.uvIndex} / ${data.weather.uvLabel}`;
-            if (airEl) airEl.textContent = `大気: PM2.5 ${data.air.pm25}μg/m³ ${data.air.pm25Label}`;
-            if (pollenEl) pollenEl.textContent = `花粉: ${data.air.pollenLabel}`;
-          })
-          .catch((err) => {
-            console.warn('Dashboard fetch notice:', err);
-          });
       </script>
     </article>
   </main>
