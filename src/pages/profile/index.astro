@@ -554,6 +554,9 @@ Object.keys(systems).forEach((name) => {
   .skill-folder-front {
     position: relative;
     z-index: 15;
+
+    /* 横に払ったときに、ブラウザの「前のページに戻る」が先に動くのを防ぐ */
+    touch-action: pan-y pinch-zoom;
     padding: 1.25rem 1.1rem 1.1rem;
     background: var(--folder-front);
     border: 1px solid var(--primary);
@@ -587,6 +590,32 @@ Object.keys(systems).forEach((name) => {
   .skill-folder-page li {
     margin-bottom: 0.25rem;
     line-height: 1.6;
+  }
+
+  /* スワイプした向きに合わせて中身を動かし、前後どちらの分類へ進んだかを伝える。
+     動かす幅は、カードの内側の余白に収まる 1rem にしている */
+  @keyframes skill-page-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(1rem);
+    }
+  }
+
+  @keyframes skill-page-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-1rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skill-folder-front[data-swipe='next'] .skill-folder-page.is-open {
+      animation: skill-page-from-right 0.25s ease-out;
+    }
+
+    .skill-folder-front[data-swipe='previous'] .skill-folder-page.is-open {
+      animation: skill-page-from-left 0.25s ease-out;
+    }
   }
 
   @media (width <= 374px) {
@@ -720,13 +749,15 @@ Object.keys(systems).forEach((name) => {
   const skillTabs = [
     ...document.querySelectorAll<HTMLButtonElement>('.skill-folder-tabs [role="tab"]'),
   ];
+  const skillFront = document.querySelector<HTMLElement>('.skill-folder-front');
   const skillPages = document.querySelectorAll<HTMLElement>('.skill-folder-page');
   const skillSelect = document.querySelector<HTMLSelectElement>('.skill-folder-select');
   const pickerLabel = document.querySelector<HTMLElement>('.skill-folder-picker-label');
   const pickerCount = document.querySelector<HTMLElement>('.skill-folder-count');
 
   // 画面の幅が途中で変わっても選択がずれないよう、タブとプルダウンの両方に反映する
-  function openSkillPage(selectedIndex: number) {
+  function openSkillPage(selectedIndex: number, swipeDirection: 'next' | 'previous' | '' = '') {
+    if (skillFront) skillFront.dataset.swipe = swipeDirection;
     skillTabs.forEach((tab, index) => {
       tab.setAttribute('aria-selected', String(index === selectedIndex));
       tab.tabIndex = index === selectedIndex ? 0 : -1;
@@ -754,4 +785,39 @@ Object.keys(systems).forEach((name) => {
   });
 
   skillSelect?.addEventListener('change', () => openSkillPage(Number(skillSelect.value)));
+
+  const minSwipeDistance = 50;
+  let swipeStart: Touch | null = null;
+
+  skillFront?.addEventListener(
+    'touchstart',
+    (event) => {
+      // 2本指の拡大縮小はスワイプとして扱わない
+      swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+    },
+    { passive: true },
+  );
+
+  skillFront?.addEventListener('touchcancel', () => {
+    swipeStart = null;
+  });
+
+  skillFront?.addEventListener('touchend', (event) => {
+    if (!swipeStart) return;
+
+    const swipeEnd = event.changedTouches[0];
+    const distanceX = swipeEnd.clientX - swipeStart.clientX;
+    const distanceY = swipeEnd.clientY - swipeStart.clientY;
+    swipeStart = null;
+
+    // 縦スクロールの途中で切り替わらないよう、はっきり横に動かしたときだけ反応させる
+    if (Math.abs(distanceX) < minSwipeDistance) return;
+    if (Math.abs(distanceX) < Math.abs(distanceY) * 2) return;
+
+    const currentIndex = skillTabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    const nextIndex = currentIndex + (distanceX < 0 ? 1 : -1);
+    if (nextIndex < 0 || nextIndex >= skillTabs.length) return;
+
+    openSkillPage(nextIndex, distanceX < 0 ? 'next' : 'previous');
+  });
 </script>
