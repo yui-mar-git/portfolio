@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSCredits, MicroCMSListResponse } from '@/types/microcms';
 
@@ -139,6 +140,7 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
 
   <main class="container">
     <article>
+      <Breadcrumb current="使用素材" />
       <span class="page-label">CREDITS</span>
       <h1>使用素材</h1>
       <section class="hero">

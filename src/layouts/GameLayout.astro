@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import HowToPlayModal from '../components/common/HowToPlayModal.astro';
 import ConfigPanel from '../components/common/ConfigPanel.astro';
 import GameContainer from '../components/common/GameContainer.astro';
@@ -56,6 +57,8 @@ const {
 
   <main class="container">
     <article>
+      <Breadcrumb parentId="portfolio" current={title} />
+
       <GameContainer>
         <!-- ゲーム本体用スロット -->
         <slot />
