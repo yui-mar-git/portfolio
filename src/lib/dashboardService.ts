@@ -1,10 +1,13 @@
 // src/lib/dashboardService.ts
-import { getCalendarInfo, getJstDate } from '@/lib/dashboard';
+import { getCalendarInfo } from '@/lib/dashboard';
 import fallbackData from '@/data/dashboard.json';
 
 export interface FullDashboardData {
   // Layer A: 100%保証データ
   dateStr: string;
+  month: number;
+  day: number;
+  weekday: string;
   zodiac: string;
   kanshi: string;
   rokuyo: string;
@@ -21,15 +24,9 @@ export interface FullDashboardData {
     uvIndex: number;
     uvLabel: string;
   };
-  warning: {
-    title: string;
-    status: string;
-    isAlert: boolean;
-  };
   air: {
     pm25: number;
     pm25Label: string;
-    pollenLabel: string;
   };
   sunset: string;
   moonStr: string;
@@ -71,81 +68,12 @@ function getPm25Label(pm25: number): string {
 }
 
 /**
- * Cloudflare Workers Weather Proxy 経由で気象庁 (JMA) 防災情報 API から東京都の最新警報・注意報を取得
+ * Cloudflare Workers Weather Proxy 経由で大気質 (PM2.5) を取得
  */
-async function fetchJmaWarnings(): Promise<{ title: string; status: string; isAlert: boolean }> {
-  try {
-    const directUrl = 'https://www.jma.go.jp/bosai/warning/data/warning/130000.json';
-    let res: Response;
-    try {
-      res = await fetch('/api/weather?type=jma');
-      if (!res.ok) res = await fetch(directUrl);
-    } catch {
-      res = await fetch(directUrl);
-    }
-
-    if (!res.ok) throw new Error(`JMA API status: ${res.status}`);
-    const data = await res.json();
-
-    const warnings: string[] = [];
-    let isAlert = false;
-
-    if (Array.isArray(data)) {
-      for (const area of data) {
-        if (area.areaTypes) {
-          for (const type of area.areaTypes) {
-            if (type.areas) {
-              for (const a of type.areas) {
-                if (a.warnings) {
-                  for (const w of a.warnings) {
-                    if (w.status === '発表' || w.status === '継続') {
-                      if (w.name) {
-                        warnings.push(w.name);
-                        if (w.name.includes('警報') || w.name.includes('特別警報')) {
-                          isAlert = true;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    const uniqueWarnings = Array.from(new Set(warnings));
-    if (uniqueWarnings.length > 0) {
-      return {
-        title: '気象警報・注意報',
-        status: uniqueWarnings.slice(0, 3).join('・'),
-        isAlert,
-      };
-    }
-
-    return {
-      title: '気象警報・注意報',
-      status: 'なし',
-      isAlert: false,
-    };
-  } catch (err) {
-    console.warn('気象庁APIの取得に失敗しました:', err);
-    return {
-      title: '気象警報・注意報',
-      status: 'なし',
-      isAlert: false,
-    };
-  }
-}
-
-/**
- * Cloudflare Workers Weather Proxy 経由で大気質 (PM2.5)・花粉情報を取得
- */
-async function fetchAirQuality(): Promise<{ pm25: number; pm25Label: string; pollenLabel: string }> {
+async function fetchAirQuality(): Promise<FullDashboardData['air']> {
   try {
     const directUrl =
-      'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.6895&longitude=139.6917&current=pm2_5,alder_pollen,birch_pollen,grass_pollen';
+      'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.6895&longitude=139.6917&current=pm2_5';
     // プロキシ優先、失敗時はダイレクト通信
     let res: Response;
     try {
@@ -159,23 +87,15 @@ async function fetchAirQuality(): Promise<{ pm25: number; pm25Label: string; pol
     const data = await res.json();
 
     const pm25 = Math.round((data.current?.pm2_5 ?? fallbackData.air.pm25) * 10) / 10;
-    const alder = data.current?.alder_pollen ?? 0;
-    const birch = data.current?.birch_pollen ?? 0;
-    const grass = data.current?.grass_pollen ?? 0;
-    const totalPollen = alder + birch + grass;
-    const pollenLabel = totalPollen > 10 ? 'やや多い' : 'なし';
-
     return {
       pm25,
       pm25Label: getPm25Label(pm25),
-      pollenLabel,
     };
   } catch (err) {
     console.warn('Air Quality APIの取得に失敗しました:', err);
     return {
       pm25: fallbackData.air.pm25,
       pm25Label: fallbackData.air.pm25Label,
-      pollenLabel: fallbackData.air.pollenLabel,
     };
   }
 }
@@ -246,28 +166,25 @@ async function fetchWeatherDetails() {
  * 2層構造ダッシュボード統合データ取得関数
  */
 export async function getFullDashboardData(): Promise<FullDashboardData> {
-  const jstNow = getJstDate();
-  const cal = getCalendarInfo(jstNow);
-  const todayKey = jstNow.toISOString().split('T')[0];
+  const cal = getCalendarInfo();
+  const todayKey = cal.dateStr;
 
   let layerBData: {
     weather: FullDashboardData['weather'];
-    warning: FullDashboardData['warning'];
     air: FullDashboardData['air'];
     sunset: string;
   } | null = null;
 
-  // キャッシュキーを v3 に更新し、undefined 防御を追加
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
-      const cachedStr = localStorage.getItem('dashboard_layer_b_cache_v3');
+      const cachedStr = localStorage.getItem('dashboard_layer_b_cache_v4');
       if (cachedStr) {
         const cached = JSON.parse(cachedStr);
         if (
           cached &&
           cached.dateKey === todayKey &&
           cached.data?.weather?.uvIndex !== undefined &&
-          cached.data?.air?.pollenLabel !== undefined
+          cached.data?.air?.pm25 !== undefined
         ) {
           layerBData = cached.data;
         }
@@ -278,9 +195,8 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
   }
 
   if (!layerBData) {
-    const [weatherRes, warningRes, airRes] = await Promise.all([
+    const [weatherRes, airRes] = await Promise.all([
       fetchWeatherDetails(),
-      fetchJmaWarnings(),
       fetchAirQuality(),
     ]);
 
@@ -294,11 +210,9 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
         uvIndex: weatherRes.uvIndex ?? fallbackData.weather.uvIndex,
         uvLabel: weatherRes.uvLabel ?? fallbackData.weather.uvLabel,
       },
-      warning: warningRes,
       air: {
         pm25: airRes.pm25 ?? fallbackData.air.pm25,
         pm25Label: airRes.pm25Label ?? fallbackData.air.pm25Label,
-        pollenLabel: airRes.pollenLabel ?? fallbackData.air.pollenLabel,
       },
       sunset: weatherRes.sunset,
     };
@@ -306,7 +220,7 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
         localStorage.setItem(
-          'dashboard_layer_b_cache_v3',
+          'dashboard_layer_b_cache_v4',
           JSON.stringify({ dateKey: todayKey, data: layerBData })
         );
       } catch {
@@ -317,6 +231,9 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
 
   return {
     dateStr: cal.dateStr,
+    month: cal.month,
+    day: cal.day,
+    weekday: cal.weekday,
     zodiac: cal.zodiac,
     kanshi: cal.kanshi,
     rokuyo: cal.rokuyo,
@@ -331,11 +248,9 @@ export async function getFullDashboardData(): Promise<FullDashboardData> {
       uvIndex: layerBData.weather?.uvIndex ?? fallbackData.weather.uvIndex,
       uvLabel: layerBData.weather?.uvLabel ?? fallbackData.weather.uvLabel,
     },
-    warning: layerBData.warning,
     air: {
       pm25: layerBData.air?.pm25 ?? fallbackData.air.pm25,
       pm25Label: layerBData.air?.pm25Label ?? fallbackData.air.pm25Label,
-      pollenLabel: layerBData.air?.pollenLabel ?? fallbackData.air.pollenLabel,
     },
     sunset: layerBData.sunset ?? fallbackData.sunset,
     moonStr: fallbackData.moonStr,

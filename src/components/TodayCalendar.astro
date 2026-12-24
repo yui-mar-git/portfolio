@@ -1,0 +1,333 @@
+<aside class="today-calendar" aria-label="今日の暦と天気" hidden>
+  <button type="button" class="calendar-close" aria-label="今日の暦と天気を閉じる">×</button>
+
+  <button
+    type="button"
+    class="calendar-page"
+    aria-expanded="false"
+    aria-controls="today-calendar-detail"
+  >
+    <span class="calendar-month" data-calendar="month"></span>
+    <span class="calendar-day" data-calendar="day"></span>
+    <span class="calendar-weekday" data-calendar="weekday"></span>
+    <span class="calendar-weather">
+      <span data-calendar="condition">天気を取得中</span>
+      <span data-calendar="temperature"></span>
+    </span>
+    <span class="calendar-toggle-label">詳細 ▲</span>
+  </button>
+
+  <div id="today-calendar-detail" class="calendar-detail" hidden>
+    <p class="calendar-month" data-calendar="date"></p>
+    <dl class="calendar-detail-list">
+      <dt>暦</dt>
+      <dd data-calendar="almanac"></dd>
+      <dt>季節</dt>
+      <dd data-calendar="season"></dd>
+      <dt>天気</dt>
+      <dd data-calendar="forecast"></dd>
+      <dt>日没・月</dt>
+      <dd data-calendar="sky"></dd>
+      <dt>紫外線</dt>
+      <dd data-calendar="uv"></dd>
+      <dt>PM2.5</dt>
+      <dd data-calendar="air"></dd>
+    </dl>
+    <p class="calendar-note">
+      天気と大気の値は、Open-Meteo の API から取得した東京の予報です。カードの×で消すと、ブラウザを終了するまで表示しません。
+    </p>
+    <button type="button" class="calendar-detail-close">閉じる ▼</button>
+  </div>
+</aside>
+
+<style>
+  .today-calendar {
+    --calendar-front: color-mix(in srgb, var(--primary) 13%, var(--bg-color));
+    --calendar-behind: color-mix(in srgb, var(--primary) 6%, var(--bg-color));
+    --calendar-edge: color-mix(in srgb, var(--primary) 45%, var(--bg-color));
+
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+
+    /* ヘッダーとスマートフォンのメニュー（1000）より下に置く */
+    z-index: 900;
+    width: 132px;
+    color: var(--text-main);
+  }
+
+  .calendar-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 0 0 0.7rem;
+    color: inherit;
+    font: inherit;
+    background: var(--calendar-front);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    box-shadow:
+      4px 4px 0 -1px var(--calendar-behind),
+      4px 4px 0 0 var(--calendar-edge),
+      0 10px 24px rgb(0 0 0 / 35%);
+    cursor: pointer;
+  }
+
+  .calendar-month {
+    width: 100%;
+    padding: 0.4rem 0;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--primary);
+    border-radius: 5px 5px 0 0;
+  }
+
+  .calendar-day {
+    margin-top: 0.35rem;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .calendar-weekday {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .calendar-weather {
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    border-top: 1px dashed var(--text-muted);
+  }
+
+  .calendar-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 1.1rem;
+    line-height: 1;
+    background: var(--bg-color);
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  /* 見た目は小さいまま、指で押せる範囲を44pxまで広げる */
+  .calendar-close::after {
+    position: absolute;
+    inset: -6px;
+    content: '';
+  }
+
+  /* カードがその場で広がったように見せるため、右下をそろえてカードの上に重ねる */
+  .calendar-detail {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: min(300px, 100vw - 2.5rem);
+    text-align: center;
+    background: var(--calendar-front);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    box-shadow:
+      4px 4px 0 -1px var(--calendar-behind),
+      4px 4px 0 0 var(--calendar-edge),
+      0 10px 24px rgb(0 0 0 / 35%);
+    cursor: pointer;
+  }
+
+  .calendar-detail .calendar-month {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .calendar-toggle-label,
+  .calendar-detail-close {
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .calendar-toggle-label {
+    margin-top: 0.3rem;
+  }
+
+  .calendar-detail-close {
+    width: 100%;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .calendar-page:focus-visible,
+  .calendar-close:focus-visible,
+  .calendar-detail-close:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+
+  .calendar-detail-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 0.9rem;
+    margin: 0;
+    padding: 0.9rem 1.1rem 0;
+    text-align: left;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .calendar-detail-list dt {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .calendar-detail-list dd {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .calendar-note {
+    margin: 0.75rem 1.1rem 0;
+    padding-top: 0.6rem;
+    text-align: left;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    border-top: 1px dashed var(--text-muted);
+  }
+
+  @media (width <= 600px) {
+    .today-calendar {
+      right: 1.25rem;
+      bottom: 1.25rem;
+      width: 100px;
+    }
+
+    .calendar-page {
+      padding-bottom: 0.45rem;
+    }
+
+    .calendar-month {
+      padding: 0.2rem 0;
+      font-size: 0.75rem;
+    }
+
+    .calendar-day {
+      margin-top: 0.2rem;
+      font-size: 2rem;
+    }
+
+    .calendar-weekday {
+      font-size: 0.7rem;
+    }
+
+    .calendar-weather {
+      width: 88%;
+      margin-top: 0.3rem;
+      padding-top: 0.3rem;
+      font-size: 0.75rem;
+    }
+
+    .calendar-toggle-label {
+      margin-top: 0.15rem;
+      font-size: 0.7rem;
+    }
+  }
+</style>
+
+<script>
+  import { getCalendarInfo } from '@/lib/dashboard';
+  import { getFullDashboardData } from '@/lib/dashboardService';
+
+  const closedCookie = 'today_calendar_closed=1';
+  const calendar = document.querySelector<HTMLElement>('.today-calendar');
+  const isClosed = document.cookie.split('; ').includes(closedCookie);
+
+  if (calendar && !isClosed) {
+    showCalendar(calendar);
+  }
+
+  function showCalendar(root: HTMLElement) {
+    const pageButton = root.querySelector<HTMLButtonElement>('.calendar-page');
+    const detail = root.querySelector<HTMLElement>('.calendar-detail');
+    const closeButton = root.querySelector<HTMLButtonElement>('.calendar-close');
+    const detailCloseButton = root.querySelector<HTMLButtonElement>('.calendar-detail-close');
+
+    function setText(name: string, text: string) {
+      const element = root.querySelector(`[data-calendar="${name}"]`);
+      if (element) element.textContent = text;
+    }
+
+    // 詳細はカードに重なるため、キーボードの操作位置も、開いたら詳細側へ、閉じたらカードへ移す
+    function setDetailOpen(isOpen: boolean) {
+      if (!detail || detail.hidden === !isOpen) return;
+      detail.hidden = !isOpen;
+      // カードの×が、重ねた詳細の端からはみ出して見えるのを防ぐ
+      if (closeButton) closeButton.hidden = isOpen;
+      pageButton?.setAttribute('aria-expanded', String(isOpen));
+      (isOpen ? detailCloseButton : pageButton)?.focus({ preventScroll: true });
+    }
+
+    const today = getCalendarInfo();
+    setText('month', `${today.month}月`);
+    setText('day', String(today.day));
+    setText('weekday', [`${today.weekday}曜日`, today.rokuyo].filter(Boolean).join('・'));
+    setText('date', `${today.month}月${today.day}日 ${today.weekday}曜日 ${today.zodiac}`);
+    setText('almanac', [today.kanshi, today.rokuyo].filter(Boolean).join('・'));
+    setText('season', `${today.nijushisekki}・${today.shichijuniko}`);
+
+    // 日付はビルド時ではなく見た時点のものを出すため、値を入れ終えてから表示する
+    root.hidden = false;
+
+    getFullDashboardData()
+      .then(({ weather, air, sunset, moonStr }) => {
+        setText('condition', weather.noonCond);
+        setText('temperature', `${weather.max}℃ / ${weather.min}℃`);
+        setText(
+          'forecast',
+          `6時 ${weather.mornCond}\n12時 ${weather.noonCond}\n18時 ${weather.eveCond}`,
+        );
+        setText('sky', `${sunset}・${moonStr}`);
+        setText('uv', `${weather.uvIndex}（${weather.uvLabel}）`);
+        setText('air', `${air.pm25}μg/m³（${air.pm25Label}）`);
+      })
+      .catch((error) => {
+        setText('condition', '天気は取得不可');
+        console.warn('Weather fetch notice:', error);
+      });
+
+    pageButton?.addEventListener('click', () => setDetailOpen(true));
+    // 「閉じる」だけでなく、詳細のどこを押しても閉じられるようにする
+    detail?.addEventListener('click', () => setDetailOpen(false));
+
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setDetailOpen(false);
+    });
+
+    // 期限を付けない Cookie は同じブラウザの全タブで共有され、ブラウザの終了時に消える。
+    // sessionStorage はタブごとに分かれ、別のタブではまた表示されてしまうため使わない
+    closeButton?.addEventListener('click', () => {
+      document.cookie = `${closedCookie}; path=/; SameSite=Lax; Secure`;
+      root.hidden = true;
+    });
+  }
+</script>
