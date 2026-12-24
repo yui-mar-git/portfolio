@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
 import CertTree from '@/components/CertTree.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import { nl2br } from '@/lib/html';
@@ -102,6 +103,7 @@ Object.keys(systems).forEach((name) => {
 
   <main class="container">
     <article>
+      <Breadcrumb current="自己紹介" />
       <span class="page-label">PROFILE</span>
       <h1>自己紹介</h1>
 

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
 ---
 
 <BaseLayout title="送信完了" pageId="thanks">
@@ -9,6 +10,7 @@ import Footer from '@/components/Footer.astro';
 
   <main class="container">
     <article>
+      <Breadcrumb parentId="contact" current="送信完了" />
       <span class="page-label">THANKS</span>
       <h1>送信完了</h1>
       <section class="hero hero-thanks">

@@ -1,0 +1,58 @@
+---
+import { homeUrl, navLinks } from '@/lib/navigation';
+
+interface Props {
+  parentId?: string;
+  current: string;
+}
+
+const { parentId, current } = Astro.props;
+const parent = navLinks.find((link) => link.id === parentId);
+---
+
+<nav class="breadcrumb" aria-label="パンくずリスト">
+  <ol class="breadcrumb-list">
+    <li class="breadcrumb-item"><a href={homeUrl}>トップ</a></li>
+    {
+      parent && (
+        <li class="breadcrumb-item">
+          <a href={parent.href}>{parent.label}</a>
+        </li>
+      )
+    }
+    <li class="breadcrumb-item" aria-current="page">{current}</li>
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    margin: 1rem 0;
+  }
+
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    list-style: none;
+  }
+
+  .breadcrumb-item + .breadcrumb-item::before {
+    margin: 0 0.6rem;
+    content: '>' / '';
+  }
+
+  .breadcrumb-item a {
+    color: var(--text-main);
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .breadcrumb-item a:hover {
+    text-decoration: underline;
+  }
+</style>

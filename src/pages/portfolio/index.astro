@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
 
@@ -17,6 +18,7 @@ const projects = portfolioResponse.contents;
 
   <main class="container">
     <article>
+      <Breadcrumb current="制作物" />
       <span class="page-label">PORTFOLIO</span>
       <h1>制作物</h1>
       <section>

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
 import TechArticles from '@/components/TechArticles.astro';
 ---
 
@@ -10,6 +11,7 @@ import TechArticles from '@/components/TechArticles.astro';
 
   <main class="container">
     <article>
+      <Breadcrumb current="備忘録" />
       <span class="page-label">NOTES</span>
       <h1>備忘録</h1>
       <section class="hero">
