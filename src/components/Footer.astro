@@ -1,4 +1,8 @@
 ---
+import { homeUrl, navLinks } from '@/lib/navigation';
+
+const footerLinks = [{ href: homeUrl, label: 'トップ' }, ...navLinks];
+
 const snsLinks = [
   {
     name: 'X (Twitter)',
@@ -29,6 +33,15 @@ const snsLinks = [
 ---
 
 <footer class="container">
+  <nav class="footer-nav" aria-label="フッター">
+    {
+      footerLinks.map((link) => (
+        <a href={link.href} class="footer-nav-link">
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
   <div class="footer-sns">
     {
       snsLinks.map((link) => {
@@ -61,6 +74,27 @@ const snsLinks = [
 
   footer p {
     font-size: 0.85rem;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .footer-nav-link {
+    padding: 0.5rem 0;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-nav-link:hover {
+    color: var(--primary);
   }
 
   .footer-sns {
@@ -108,5 +142,25 @@ const snsLinks = [
     transform: translateY(-3px);
     box-shadow: 0 5px 15px rgb(99 102 241 / 30%);
     opacity: 1;
+  }
+
+  @media (width <= 600px) {
+    footer {
+      padding-top: 1.5rem;
+    }
+
+    /* 下の余白は、ページの一番下で「お問い合わせ」が右下の日めくりに隠れないための分 */
+    .footer-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 1.25rem;
+      margin: 0 1.25rem 3rem;
+    }
+
+    .footer-nav-link {
+      padding: 0.8rem 0.25rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
   }
 </style>

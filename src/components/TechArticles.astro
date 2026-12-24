@@ -122,8 +122,8 @@ const availableSources = sourceOrder.filter((source) =>
 
   {
     isLatest && (
-      <a href={`${base}/notes/`} class="btn btn-secondary all-articles-link">
-        備忘録をすべて見る
+      <a href={`${base}/notes/`} class="all-articles-link">
+        備忘録をすべて見る →
       </a>
     )
   }
@@ -318,13 +318,24 @@ const availableSources = sourceOrder.filter((source) =>
   }
 
   .all-articles-link {
-    margin-top: 1.75rem;
+    align-self: flex-end;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .all-articles-link:hover {
+    text-decoration: underline;
   }
 
   /* 2列でも、3列で並ぶ備忘録ページとカードの大きさをそろえる（3列分の幅から1列と間隔1つを除く） */
   @media (width > 900px) {
-    .is-latest .tech-articles-grid {
+    .is-latest {
       width: calc((100% - 2 * 1.25rem) / 3 * 2 + 1.25rem);
+      margin-inline: auto;
     }
   }
 

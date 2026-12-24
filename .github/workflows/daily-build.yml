@@ -1,4 +1,4 @@
-name: Daily Dashboard & Law Update
+name: Daily Rebuild
 
 on:
   schedule:
@@ -13,7 +13,7 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      # トップページのダッシュボード（天気・法令）はビルド時に取得するため、毎日再ビルドして更新する
+      # 備忘録の記事一覧と日めくりの月の満ち欠けはビルド時に取得するため、毎日再ビルドして更新する
       - name: Trigger Cloudflare Workers Builds Deploy Hook
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
