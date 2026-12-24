@@ -147,7 +147,7 @@ Object.keys(systems).forEach((name) => {
                   aria-selected={index === 0 ? 'true' : 'false'}
                   tabindex={index === 0 ? 0 : -1}
                 >
-                  {label}
+                  {label.split(/(?<=・)/).map((part) => <span class="skill-folder-tab-part">{part}</span>)}
                 </button>
               ))
             }
@@ -633,7 +633,8 @@ Object.keys(systems).forEach((name) => {
     }
   }
 
-  @media (width >= 1024px) {
+  /* タブレットの縦向き（最小で 744px ほど）から、6つのつまみを並べる */
+  @media (width >= 700px) {
     .skill-folder {
       margin: 2rem 12px 0 0;
     }
@@ -683,6 +684,33 @@ Object.keys(systems).forEach((name) => {
     .skill-folder-page > ul > li {
       margin-bottom: 0.9rem;
       break-inside: avoid;
+    }
+  }
+
+  /* 6つのつまみが1段に収まるよう、長い分類名は「・」の後で2行に分ける */
+  @media (700px <= width < 1024px) {
+    .skill-folder-tabs .skill-folder-tab {
+      height: 50px;
+      padding-inline: 0.9rem;
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .skill-folder-tabs .skill-folder-tab[aria-selected='true'] {
+      height: 58px;
+    }
+
+    .skill-folder-tab-part {
+      display: block;
+    }
+
+    .skill-folder-front {
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+
+    .skill-folder-page > ul {
+      font-size: 0.9rem;
+      column-gap: 1.25rem;
     }
   }
 
