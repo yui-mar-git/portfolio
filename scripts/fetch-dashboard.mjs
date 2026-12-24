@@ -165,13 +165,18 @@ async function fetchSingleArticle(lawObj, categoryName) {
     const res = await fetch(`https://elaws.e-gov.go.jp/api/1/lawdata/${lawObj.id}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
-    const mainText = text.split('<SupplProvision>')[0] || text;
+    // 改正時の附則は属性付きのタグになる。本則と同じ条番号の別の文を拾わないよう、最初の附則より前だけを使う
+    const mainText = text.split(/<SupplProvision[\s>]/)[0];
     const articleRegex =
       /<ArticleTitle>(.*?)<\/ArticleTitle>[\s\S]*?<Sentence[^>]*>(.*?)<\/Sentence>/g;
     const articles = [];
     let match;
     while ((match = articleRegex.exec(mainText)) !== null) {
-      articles.push({ title: match[1], sentence: match[2] });
+      const sentence = stripTags(match[2]).trim();
+      // 廃止された条文は「削除」の2文字だけが残っているため、候補から外す
+      if (sentence !== '削除') {
+        articles.push({ title: match[1], sentence });
+      }
     }
     if (articles.length > 0) {
       const selected = articles[Math.floor(Math.random() * articles.length)];
@@ -180,7 +185,7 @@ async function fetchSingleArticle(lawObj, categoryName) {
         lawId: lawObj.id,
         name: lawObj.name,
         title: selected.title,
-        sentence: stripTags(selected.sentence).trim(),
+        sentence: selected.sentence,
       };
     }
   } catch (e) {
