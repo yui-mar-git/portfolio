@@ -4,9 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import CertTree from '@/components/CertTree.astro';
-import { fetchMicroCMS } from '@/lib/microcms';
-import { nl2br } from '@/lib/html';
-import type { MicroCMSSettings, MicroCMSProfile, MicroCMSListResponse } from '@/types/microcms';
+import { certificationSystems } from '@/data/certifications';
 
 const skillCategories = [
   { id: 'frontend', label: 'フロントエンド' },
@@ -16,86 +14,6 @@ const skillCategories = [
   { id: 'design', label: 'UI/UX・デザイン' },
   { id: 'workflow', label: '開発環境・ワークフロー' },
 ];
-
-// microCMS からプロフィール設定を取得（取得失敗時はプレースホルダーでフォールバック）
-let settings: MicroCMSSettings = {
-  name: '鋭意制作中です',
-  title: '',
-  bio: '鋭意制作中です。',
-};
-try {
-  const settingsResponse = await fetchMicroCMS<MicroCMSSettings>('settings');
-  if (settingsResponse) {
-    settings = settingsResponse;
-  }
-} catch (err) {
-  console.warn(
-    'microCMSからのプロフィール設定取得に失敗しました。フォールバックを使用します:',
-    err,
-  );
-}
-
-// microCMS から資格データを取得（取得失敗時は空配列でフォールバック）
-let allProfileItems: MicroCMSProfile[] = [];
-try {
-  const profileResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSProfile>>('profile', {
-    limit: '100',
-  });
-  if (profileResponse && Array.isArray(profileResponse.contents)) {
-    allProfileItems = profileResponse.contents;
-  }
-} catch (err) {
-  console.warn('microCMSからの資格一覧取得に失敗しました。フォールバックを使用します:', err);
-}
-
-// 資格以外のアイテムは静的にハードコードするため、ここではフェッチしたデータからフィルタリングしません。
-
-// 資格のグルーピング
-const certs = allProfileItems.filter((item) => {
-  const cat = Array.isArray(item.category) ? item.category[0] : item.category;
-  return cat && (cat.includes('資格') || cat.includes('検定'));
-});
-
-const rankDefinitions = [
-  { keywords: ['ITパスポート'], rank: 3, system: '情報処理技術者' },
-  { keywords: ['基本情報技術者'], rank: 2, system: '情報処理技術者' },
-  { keywords: ['応用情報技術者'], rank: 1, system: '情報処理技術者' },
-  { keywords: ['FP技能士'], gradeBased: true, system: 'FP技能士' },
-  { keywords: ['ウェブデザイン技能士'], gradeBased: true, system: 'ウェブデザイン技能士' },
-];
-
-const systems: Record<string, (MicroCMSProfile & { rank: number })[]> = {};
-
-certs.forEach((cert) => {
-  let systemName: string;
-  let rank: number;
-
-  const def = rankDefinitions.find((d) => d.keywords.some((k) => cert.name.includes(k)));
-
-  if (def) {
-    systemName = def.system;
-    if (def.gradeBased) {
-      const gradeMatch = cert.name.match(/([123])級/);
-      rank = gradeMatch ? parseInt(gradeMatch[1]) : 99;
-    } else {
-      rank = def.rank as number;
-    }
-  } else {
-    const gradeMatch = cert.name.match(/([123])級/);
-    rank = gradeMatch ? parseInt(gradeMatch[1]) : 99;
-    systemName = cert.name.replace(/[123]級/, '').trim();
-  }
-
-  if (!systems[systemName]) {
-    systems[systemName] = [];
-  }
-  systems[systemName].push({ ...cert, rank });
-});
-
-// 各系統をランク順にソート
-Object.keys(systems).forEach((name) => {
-  systems[name].sort((a, b) => b.rank - a.rank);
-});
 ---
 
 <BaseLayout title="Profile" pageId="profile">
@@ -108,9 +26,9 @@ Object.keys(systems).forEach((name) => {
       <h1>自己紹介</h1>
 
       <section id="intro-section" class="profile-intro">
-        <p>{settings.title}</p>
-        <h2>{settings.name}</h2>
-        <p set:html={nl2br(settings.bio)} />
+        <p>Web制作・運用（アシスタントディレクター・コーダー）</p>
+        <h2>Yui Uehara</h2>
+        <p>約4年間、オウンドメディアやLPのコーディングと保守運用を担当してきました。</p>
       </section>
 
       <!-- 保有資格 -->
@@ -122,7 +40,7 @@ Object.keys(systems).forEach((name) => {
               <li>
                 <div class="cert-node root">資格</div>
                 <ul>
-                  {Object.keys(systems).map((sysName) => <CertTree items={systems[sysName]} />)}
+                  {certificationSystems.map((items) => <CertTree items={items} />)}
                 </ul>
               </li>
             </ul>

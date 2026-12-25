@@ -3,8 +3,6 @@ import WorkCard from '@/components/WorkCard.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 
-// トップに出す制作物。この順に並ぶ
-const pickupSlugs = ['roguelike', 'tower-defense', 'run-action'];
 const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
 
 let pickupWorks: MicroCMSPortfolio[] = [];
@@ -13,10 +11,11 @@ try {
   const { contents } = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio', {
     limit: '100',
   });
-  // 文字だけのカードがトップに並ばないよう、microCMS に画像を登録した制作物だけを出す
-  pickupWorks = pickupSlugs.flatMap((slug) =>
-    contents.filter((work) => work.url?.includes(`/portfolio/${slug}`) && work.thumbnail),
-  );
+  // microCMS の「ピックアップ順」に数字を入れた制作物を、小さい順に出す。
+  // 文字だけのカードがトップに並ばないよう、画像がないものは除く
+  pickupWorks = contents
+    .filter((work) => work.pickup_order && work.thumbnail)
+    .sort((a, b) => (a.pickup_order ?? 0) - (b.pickup_order ?? 0));
 } catch (e) {
   console.error('Error in PickupWorks component:', e);
 }
