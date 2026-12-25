@@ -13,6 +13,8 @@ interface Props {
 
 const { title = '最新技術記事・備忘録', limit = 6, variant = 'list' } = Astro.props;
 const isLatest = variant === 'latest';
+// 一覧に見出しがないページでは、カードの題名を h1 の次の段階にする
+const CardHeading = title ? 'h3' : 'h2';
 const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
 
 function getBrandIconSrc(source: string): string {
@@ -106,9 +108,9 @@ const availableSources = sourceOrder.filter((source) =>
                   </time>
                 )}
               </div>
-              <h3 class="tech-article-title" title={item.title}>
+              <CardHeading class="tech-article-title" title={item.title}>
                 {item.title}
-              </h3>
+              </CardHeading>
             </div>
           </a>
         ))}
@@ -288,6 +290,7 @@ const availableSources = sourceOrder.filter((source) =>
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.5;
+    letter-spacing: -0.02em;
     color: var(--text-main);
     margin: 0;
     display: -webkit-box;

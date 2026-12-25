@@ -1,0 +1,9 @@
+{
+  "root": true,
+  "rules": {
+    "heading-level": "error",
+    "wcag/h37": "error",
+    "no-dup-id": "error",
+    "empty-title": "error"
+  }
+}

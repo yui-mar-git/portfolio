@@ -50,14 +50,19 @@ const {
   hasHowToPlay = true,
   hasRetire = false,
 } = Astro.props;
+
+// microCMS の概要は改行を含むことがあるため、1行にまとめて使う
+const pageDescription = projectData?.description.replace(/\s+/g, ' ');
 ---
 
-<BaseLayout title={title} pageId={pageId}>
+<BaseLayout title={title} pageId={pageId} description={pageDescription}>
   <Header activeId="portfolio" />
 
   <main class="container">
     <article>
       <Breadcrumb parentId="portfolio" current={title} />
+      <!-- ゲーム名はゲーム画面の中に出ているため、読み上げと検索のための見出しは画面に出さない -->
+      <h1 class="visually-hidden">{title}</h1>
 
       <GameContainer>
         <!-- ゲーム本体用スロット -->
@@ -286,6 +291,16 @@ const {
   <Footer />
 
   <style>
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     .retire-actions {
       display: flex;
       flex-direction: column;

@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
+import { AUTHOR_NAME } from '@/lib/site';
 import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>(
@@ -14,7 +15,11 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
 const projects = portfolioResponse.contents;
 ---
 
-<BaseLayout title="Portfolio" pageId="portfolio">
+<BaseLayout
+  title="Portfolio"
+  pageId="portfolio"
+  description={`${AUTHOR_NAME}が業務外で作った制作物の一覧です。タワーディフェンスやローグライクカードゲームなど、ブラウザで遊べるゲームを載せています。`}
+>
   <Header activeId="portfolio" />
 
   <main class="container">
@@ -26,7 +31,7 @@ const projects = portfolioResponse.contents;
         <div class="project-grid" id="project-grid">
           {
             projects.length > 0 ? (
-              projects.map((project) => <WorkCard work={project} />)
+              projects.map((project) => <WorkCard work={project} headingLevel="h2" />)
             ) : (
               <p class="empty-message">鋭意制作中です。</p>
             )

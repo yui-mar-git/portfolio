@@ -27,7 +27,7 @@ try {
       <h2 class="pickup-works-heading">ピックアップ</h2>
       <div class="pickup-works-list">
         {pickupWorks.map((work) => (
-          <WorkCard work={work} />
+          <WorkCard work={work} headingLevel="h3" />
         ))}
       </div>
       <a href={`${base}/portfolio/`} class="all-works-link">
