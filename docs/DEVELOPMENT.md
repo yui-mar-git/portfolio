@@ -15,7 +15,7 @@
 
 | チェック                  | タイミング             | 内容                                                                   |
 | ------------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| CI（GitHub Actions）      | プルリクエスト・`main` | ESLint / Stylelint・knip とビルドが通ることを確認                      |
+| CI（GitHub Actions）      | プルリクエスト・`main` | ESLint / Stylelint・knip・ビルド・html-validate が通ることを確認       |
 | SonarQube Cloud           | プルリクエスト・`main` | バグ、コードスメル、重複、脆弱性を解析し、品質ゲートで判定             |
 | CodeQL                    | プルリクエスト・`main` | JavaScript / TypeScript と GitHub Actions のワークフローの脆弱性を解析 |
 | Dependabot                | 随時                   | 依存パッケージの脆弱性を通知し、修正のプルリクエストを作成             |
@@ -23,12 +23,13 @@
 
 ## Lint・フォーマットの設定
 
-| ツール    | 設定ファイル           | 対象                                     |
-| --------- | ---------------------- | ---------------------------------------- |
-| ESLint    | `eslint.config.js`     | TypeScript / JavaScript / Astro          |
-| Stylelint | `stylelint.config.cjs` | CSS / Astro の `<style>`                 |
-| Prettier  | `.prettierrc`          | 全ファイルの書式                         |
-| knip      | `knip.jsonc`           | 未使用のファイル・export・依存パッケージ |
+| ツール        | 設定ファイル           | 対象                                                      |
+| ------------- | ---------------------- | --------------------------------------------------------- |
+| ESLint        | `eslint.config.js`     | TypeScript / JavaScript / Astro                           |
+| Stylelint     | `stylelint.config.cjs` | CSS / Astro の `<style>`                                  |
+| Prettier      | `.prettierrc`          | 全ファイルの書式                                          |
+| knip          | `knip.jsonc`           | 未使用のファイル・export・依存パッケージ                  |
+| html-validate | `.htmlvalidate.json`   | ビルド後のページの見出しの順番・alt の付け忘れ・id の重複 |
 
 ルールの無効化コメントや設定の緩和は、理由をコメントで残したうえで、必要最小限にとどめています。
 

@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint . && stylelint \"**/*.{css,astro}\"",
+    "check:html": "html-validate \"dist/client/**/*.html\"",
     "format": "prettier --write .",
     "knip": "knip"
   },
@@ -24,6 +25,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^1.7.0",
     "globals": "^17.9.0",
+    "html-validate": "^11.30.0",
     "knip": "^6.53.0",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",

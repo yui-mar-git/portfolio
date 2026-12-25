@@ -39,6 +39,11 @@ jobs:
         if: env.MICROCMS_API_KEY != '' && env.MICROCMS_SERVICE_ID != ''
         run: npx astro build
 
+      # Lint はファイル単位でしか見ないため、組み立てたあとのページで見出しの順番や alt を確かめる
+      - name: Check built HTML (html-validate)
+        if: env.MICROCMS_API_KEY != '' && env.MICROCMS_SERVICE_ID != ''
+        run: npm run check:html
+
       - name: Build skipped
         if: env.MICROCMS_API_KEY == '' || env.MICROCMS_SERVICE_ID == ''
         run: echo "::warning::microCMS のシークレットが未設定のため、ビルドを省略しました。"
