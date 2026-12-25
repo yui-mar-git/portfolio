@@ -643,14 +643,17 @@ Object.keys(systems).forEach((name) => {
       display: none;
     }
 
+    /* 6つのつまみを同じ幅で、下のカードの端から端まで並べる */
     .skill-folder-tabs {
-      display: flex;
-      align-items: flex-end;
-      padding-left: 14px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      align-items: end;
+      padding-inline: 14px 6px;
     }
 
     .skill-folder-tabs .skill-folder-tab {
       margin-left: -8px;
+      padding-inline: 0;
     }
 
     .skill-folder-front {
@@ -687,11 +690,10 @@ Object.keys(systems).forEach((name) => {
     }
   }
 
-  /* 6つのつまみが1段に収まるよう、長い分類名は「・」の後で2行に分ける */
-  @media (700px <= width < 1024px) {
+  /* いちばん長い分類名が1行で入らない幅では、「・」の後で2行に分ける */
+  @media (700px <= width < 1200px) {
     .skill-folder-tabs .skill-folder-tab {
       height: 50px;
-      padding-inline: 0.9rem;
       font-size: 0.85rem;
       line-height: 1.35;
     }
@@ -703,7 +705,9 @@ Object.keys(systems).forEach((name) => {
     .skill-folder-tab-part {
       display: block;
     }
+  }
 
+  @media (700px <= width < 1024px) {
     .skill-folder-front {
       padding: 1.5rem 1.5rem 1.25rem;
     }
@@ -714,9 +718,10 @@ Object.keys(systems).forEach((name) => {
     }
   }
 
-  @media (width >= 1100px) {
+  /* いちばん長い「ホスティング・ネットワーク」が、6等分した幅に1行で入る大きさ */
+  @media (width >= 1200px) {
     .skill-folder-tabs .skill-folder-tab {
-      padding-inline: 1.15rem;
+      font-size: 0.8rem;
     }
   }
 
