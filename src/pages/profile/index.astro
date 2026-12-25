@@ -17,7 +17,11 @@ const skillCategories = [
 ];
 ---
 
-<BaseLayout title="Profile" pageId="profile">
+<BaseLayout
+  title="Profile"
+  pageId="profile"
+  description={`${AUTHOR_NAME}の自己紹介です。Web制作・運用の経験と、保有資格、これまでに使った技術やツールをまとめています。`}
+>
   <Header activeId="profile" />
 
   <main class="container">

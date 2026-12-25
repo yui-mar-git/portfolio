@@ -371,11 +371,6 @@ footer p {
   border-color: var(--primary);
 }
 
-.project-card h3 {
-  margin-bottom: 1rem;
-  font-weight: 800;
-}
-
 /* Custom Utility Classes */
 .nav-links a.active {
   color: var(--primary);

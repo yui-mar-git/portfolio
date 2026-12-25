@@ -144,7 +144,11 @@ if (Astro.request.method === 'POST') {
 }
 ---
 
-<BaseLayout title="Contact" pageId="contact">
+<BaseLayout
+  title="Contact"
+  pageId="contact"
+  description="お問い合わせフォームのデモです。入力内容の確認、ボット対策、送信回数の制限を実装しています。実際には送信されません。"
+>
   <Header activeId="contact" />
   <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer
   ></script>
