@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import TodayCalendar from '@/components/TodayCalendar.astro';
+import { AUTHOR_NAME } from '@/lib/site';
 
 interface Props {
   title: string;
@@ -11,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'Yui Ueharaのポートフォリオサイトです。ブラウザで遊べる自作ゲームと、スキル・資格を紹介しています。',
+  description = `${AUTHOR_NAME}のポートフォリオサイトです。ブラウザで遊べる自作ゲームと、スキル・資格を紹介しています。`,
   pageId,
   ogImage = '/og-image.png',
 } = Astro.props;
