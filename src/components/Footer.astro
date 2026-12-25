@@ -1,5 +1,6 @@
 ---
 import { homeUrl, navLinks } from '@/lib/navigation';
+import { AUTHOR_NAME } from '@/lib/site';
 
 const footerLinks = [{ href: homeUrl, label: 'トップ' }, ...navLinks];
 
@@ -59,7 +60,7 @@ const snsLinks = [
       })
     }
   </div>
-  <p>&copy; 2026 Yui Uehara. All rights reserved.</p>
+  <p>&copy; 2026 {AUTHOR_NAME}. All rights reserved.</p>
 </footer>
 
 <style>

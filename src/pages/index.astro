@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PickupWorks from '@/components/PickupWorks.astro';
 import TechArticles from '@/components/TechArticles.astro';
+import { AUTHOR_NAME } from '@/lib/site';
 ---
 
 <BaseLayout title="Home" pageId="home">
@@ -23,7 +24,7 @@ import TechArticles from '@/components/TechArticles.astro';
       </script>
       <section class="hero">
         <p>
-          Webメディアの<wbr />制作・運用に<wbr />携わっている、<wbr />Yui&nbsp;Ueharaの<wbr />ポートフォリオサイトです。<br />
+          Webメディアの<wbr />制作・運用に<wbr />携わっている、<wbr /><span class="author-name">{AUTHOR_NAME}</span>の<wbr />ポートフォリオサイトです。<br />
           業務外で<wbr />作った<wbr />ブラウザゲームや、<wbr />勉強の<wbr />備忘録を<wbr />載せています。
         </p>
       </section>
@@ -42,6 +43,10 @@ import TechArticles from '@/components/TechArticles.astro';
           /* 「備忘｜録」のような単語の途中ではなく、<wbr /> を入れた文節の切れ目で折り返す */
           word-break: keep-all;
           overflow-wrap: anywhere;
+        }
+
+        .author-name {
+          white-space: nowrap;
         }
       </style>
     </article>

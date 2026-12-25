@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import CertTree from '@/components/CertTree.astro';
 import { certificationSystems } from '@/data/certifications';
+import { AUTHOR_NAME } from '@/lib/site';
 
 const skillCategories = [
   { id: 'frontend', label: 'フロントエンド' },
@@ -27,7 +28,7 @@ const skillCategories = [
 
       <section id="intro-section" class="profile-intro">
         <p>Web制作・運用（アシスタントディレクター・コーダー）</p>
-        <h2>Yui Uehara</h2>
+        <h2>{AUTHOR_NAME}</h2>
         <p>約4年間、オウンドメディアやLPのコーディングと保守運用を担当してきました。</p>
       </section>
 
