@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
+import WorkCard from '@/components/WorkCard.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
 
@@ -25,37 +26,7 @@ const projects = portfolioResponse.contents;
         <div class="project-grid" id="project-grid">
           {
             projects.length > 0 ? (
-              projects.map((project) => {
-                const isExternal = project.url && project.url.startsWith('http');
-                const Element = project.url ? 'a' : 'div';
-                const linkProps = project.url
-                  ? {
-                      href: project.url,
-                      target: isExternal ? '_blank' : undefined,
-                      rel: isExternal ? 'noopener noreferrer' : undefined,
-                      style: 'text-decoration: none; color: inherit; display: block;',
-                    }
-                  : {};
-
-                return (
-                  <Element class="project-card" {...linkProps}>
-                    {project.thumbnail && (
-                      <img
-                        src={project.thumbnail.url}
-                        alt={project.title}
-                        class="project-thumbnail"
-                      />
-                    )}
-                    <h3>{project.title}</h3>
-                    {project.tags && (
-                      <div class="project-tags">
-                        <span>{project.tags}</span>
-                      </div>
-                    )}
-                    <p>{project.description}</p>
-                  </Element>
-                );
-              })
+              projects.map((project) => <WorkCard work={project} />)
             ) : (
               <p class="empty-message">鋭意制作中です。</p>
             )
@@ -67,36 +38,3 @@ const projects = portfolioResponse.contents;
 
   <Footer />
 </BaseLayout>
-
-<style>
-  .project-thumbnail {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: var(--radius-md);
-    margin-bottom: 1.25rem;
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.3s var(--ease-out-cubic);
-  }
-
-  .project-card:hover .project-thumbnail {
-    transform: scale(1.02);
-  }
-
-  .project-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .project-tags span {
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.25rem 0.75rem;
-    background: rgb(99 102 241 / 12%);
-    color: var(--primary);
-    border-radius: 1rem;
-    border: 1px solid rgb(99 102 241 / 20%);
-  }
-</style>

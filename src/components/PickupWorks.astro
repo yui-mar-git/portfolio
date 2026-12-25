@@ -1,0 +1,110 @@
+---
+import WorkCard from '@/components/WorkCard.astro';
+import { fetchMicroCMS } from '@/lib/microcms';
+import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
+
+// トップに出す制作物。この順に並ぶ
+const pickupSlugs = ['roguelike', 'tower-defense', 'run-action'];
+const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
+
+let pickupWorks: MicroCMSPortfolio[] = [];
+
+try {
+  const { contents } = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio', {
+    limit: '100',
+  });
+  // 文字だけのカードがトップに並ばないよう、microCMS に画像を登録した制作物だけを出す
+  pickupWorks = pickupSlugs.flatMap((slug) =>
+    contents.filter((work) => work.url?.includes(`/portfolio/${slug}`) && work.thumbnail),
+  );
+} catch (e) {
+  console.error('Error in PickupWorks component:', e);
+}
+---
+
+{
+  pickupWorks.length > 0 && (
+    <section class="pickup-works">
+      <h2 class="pickup-works-heading">ピックアップ</h2>
+      <div class="pickup-works-list">
+        {pickupWorks.map((work) => (
+          <WorkCard work={work} />
+        ))}
+      </div>
+      <a href={`${base}/portfolio/`} class="all-works-link">
+        制作物をすべて見る →
+      </a>
+    </section>
+  )
+}
+
+<style>
+  .pickup-works {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin: 2rem 0;
+  }
+
+  .pickup-works-heading {
+    margin-bottom: 1.25rem;
+    color: var(--text-main);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .pickup-works-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    width: 100%;
+  }
+
+  .pickup-works-list > :global(.work-card) {
+    box-sizing: border-box;
+    padding: 1.25rem;
+  }
+
+  .pickup-works-list :global(p) {
+    margin-bottom: 0;
+  }
+
+  .all-works-link {
+    align-self: flex-end;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .all-works-link:hover {
+    text-decoration: underline;
+  }
+
+  /* 新着記事と同じく、次のカードの端を見せて、横に送れることを伝える */
+  @media (width <= 900px) {
+    .pickup-works-list {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .pickup-works-list > :global(.work-card) {
+      flex: 0 0 45%;
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (width <= 600px) {
+    .pickup-works-list {
+      gap: 0.75rem;
+    }
+
+    .pickup-works-list > :global(.work-card) {
+      flex-basis: 86%;
+    }
+  }
+</style>

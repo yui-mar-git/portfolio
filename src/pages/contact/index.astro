@@ -13,6 +13,8 @@ declare global {
 const devKvMap = globalThis.__DEV_RATE_LIMIT_KV__ || (globalThis.__DEV_RATE_LIMIT_KV__ = new Map());
 
 let errorMsg = '';
+// エラーで同じページに戻ったとき、入力し直さずに済むよう欄へ書き戻す
+let enteredValues = { name: '', email: '', message: '' };
 // 極端に長い送信を防ぐための上限。メールアドレスは RFC 5321 の最大長に合わせる
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
@@ -44,6 +46,11 @@ const siteKey =
 if (Astro.request.method === 'POST') {
   try {
     const data = await Astro.request.formData();
+    enteredValues = {
+      name: data.get('name')?.toString() ?? '',
+      email: data.get('email')?.toString() ?? '',
+      message: data.get('message')?.toString() ?? '',
+    };
     const token = data.get('cf-turnstile-response');
     // 人間には見えない入力欄。値が入っていればボットとみなす。
     // ボットに判定されたと気づかせないため、エラーは出さずに完了ページへ送る。
@@ -79,7 +86,7 @@ if (Astro.request.method === 'POST') {
         isVerified = !!resultData.success;
         if (!isVerified) {
           // 詳細（エラーコード等）は画面に出さず、サーバーログにだけ残す
-          errorMsg = 'ボット判定により送信できませんでした。ページを再読み込みして、もう一度お試しください。';
+          errorMsg = 'ボット判定により送信できませんでした。お手数ですが、もう一度送信してください。';
           console.error('Turnstile verification failed:', resultData['error-codes'] || resultData);
         }
       } else if (import.meta.env.DEV) {
@@ -153,7 +160,7 @@ if (Astro.request.method === 'POST') {
           ご連絡は <a href="https://github.com/yui-mar-git" target="_blank" rel="noopener noreferrer">GitHub</a> からお願いします。
         </p>
 
-        {errorMsg && <div class="error-message">{errorMsg}</div>}
+        {errorMsg && <div class="error-message" role="alert">{errorMsg}</div>}
 
         <form method="POST" class="contact-form-container">
           <div class="form-group">
@@ -163,6 +170,7 @@ if (Astro.request.method === 'POST') {
               id="contact-name"
               class="form-control"
               name="name"
+              value={enteredValues.name}
               placeholder="山田 太郎"
               autocomplete="name"
               maxlength={MAX_NAME_LENGTH}
@@ -176,6 +184,7 @@ if (Astro.request.method === 'POST') {
               id="contact-email"
               class="form-control"
               name="email"
+              value={enteredValues.email}
               placeholder="example@email.com"
               autocomplete="email"
               maxlength={MAX_EMAIL_LENGTH}
@@ -190,7 +199,7 @@ if (Astro.request.method === 'POST') {
               class="form-control"
               name="message"
               placeholder="ご用件をご記入ください"
-              maxlength={MAX_MESSAGE_LENGTH}></textarea>
+              maxlength={MAX_MESSAGE_LENGTH}>{enteredValues.message}</textarea>
           </div>
 
           <div class="honeypot-field" aria-hidden="true">
@@ -219,6 +228,26 @@ if (Astro.request.method === 'POST') {
 
   <Footer />
 </BaseLayout>
+
+<script>
+  const contactForm = document.querySelector<HTMLFormElement>('.contact-form-container');
+  const submitButton = contactForm?.querySelector<HTMLButtonElement>('.submit-btn');
+
+  if (contactForm && submitButton) {
+    const defaultLabel = submitButton.textContent;
+
+    contactForm.addEventListener('submit', () => {
+      submitButton.disabled = true;
+      submitButton.textContent = '送信中…';
+    });
+
+    // 完了ページからブラウザの「戻る」で戻ると、押せない状態のまま復元されることがあるため元に戻す
+    window.addEventListener('pageshow', () => {
+      submitButton.disabled = false;
+      submitButton.textContent = defaultLabel;
+    });
+  }
+</script>
 
 <style>
   .error-message {
