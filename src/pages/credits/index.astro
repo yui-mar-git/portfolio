@@ -3,23 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
-import { fetchMicroCMS } from '@/lib/microcms';
-import type { MicroCMSCredits, MicroCMSListResponse } from '@/types/microcms';
 
-// microCMS から使用素材データを取得（取得失敗時は静的素材のみでフォールバック表示）
-let microCMSCredits: MicroCMSCredits[] = [];
-try {
-  const creditsResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSCredits>>('credits', {
-    limit: '100',
-  });
-  if (creditsResponse && Array.isArray(creditsResponse.contents)) {
-    microCMSCredits = creditsResponse.contents;
-  }
-} catch (err) {
-  console.warn('microCMSからの使用素材一覧取得に失敗しました。フォールバックを使用します:', err);
-}
-
-const STATIC_CREDITS = [
+const credits = [
   {
     name: '魔王魂',
     author: '魔王魂',
@@ -58,6 +43,14 @@ const STATIC_CREDITS = [
     url: 'https://fonts.google.com/',
     usage: 'Webサイト全般',
     license: 'SIL Open Font License 1.1',
+    category: ['フォント'],
+  },
+  {
+    name: 'Inter',
+    author: 'Google Fonts',
+    url: 'https://fonts.google.com/specimen/Inter',
+    usage: 'サイト全体',
+    license: 'SIL Open Font License',
     category: ['フォント'],
   },
   {
@@ -100,14 +93,6 @@ const STATIC_CREDITS = [
   },
 ];
 
-// 重複を除外してマージ
-const staticNames = new Set(STATIC_CREDITS.map((item) => item.name.toLowerCase()));
-const filteredMicroCMS = microCMSCredits.filter(
-  (item) => !staticNames.has((item.name || '').toLowerCase()),
-);
-
-const allCredits = [...STATIC_CREDITS, ...filteredMicroCMS];
-
 const categories = [
   {
     label: '画像',
@@ -125,13 +110,11 @@ const categories = [
 ];
 
 const getItemsByCategory = (label: string, fullLabel: string) => {
-  return allCredits.filter((item) => {
-    const rawCat = item.category;
-    const catArray = Array.isArray(rawCat) ? rawCat : [rawCat];
-    return catArray.some(
-      (cat) => cat && (cat.includes(label) || fullLabel.includes(cat) || label.includes(cat)),
-    );
-  });
+  return credits.filter((item) =>
+    item.category.some(
+      (cat) => cat.includes(label) || fullLabel.includes(cat) || label.includes(cat),
+    ),
+  );
 };
 ---
 
