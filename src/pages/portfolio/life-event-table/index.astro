@@ -16,11 +16,11 @@ const work = contents.find(({ url }) => url?.includes('/life-event-table/'));
 const title = work?.title ?? 'ライフイベント表';
 const description =
   work?.description ??
-  '家族の年齢と、結婚や入学、住宅の購入などの予定を、年ごとの表にするツールです。';
+  '家族の予定とお金の見通しを、ライフイベント表・キャッシュフロー表・個人バランスシートにまとめるツールです。';
 
 const techStack = [
   { category: '言語', items: 'TypeScript' },
-  { category: 'データの保存', items: 'localStorage（ブラウザの中）' },
+  { category: 'データの保存', items: 'localStorage（ブラウザ内で完結）' },
 ];
 ---
 
