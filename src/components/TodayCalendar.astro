@@ -1,4 +1,17 @@
-<aside class="today-calendar" aria-label="今日の暦と天気" hidden>
+---
+interface Props {
+  isInitiallyShown: boolean;
+}
+
+const { isInitiallyShown } = Astro.props;
+---
+
+<aside
+  class="today-calendar"
+  aria-label="今日の暦と天気"
+  data-initially-shown={isInitiallyShown}
+  hidden
+>
   <button type="button" class="calendar-close" aria-label="今日の暦と天気を閉じる">×</button>
 
   <button
@@ -389,7 +402,10 @@
       moveCalendar(true);
     });
 
-    setCalendarShown(!document.cookie.split('; ').includes(closedCookie));
+    setCalendarShown(
+      calendar.dataset.initiallyShown === 'true' &&
+        !document.cookie.split('; ').includes(closedCookie),
+    );
     calendar.hidden = !isShown;
   }
 
