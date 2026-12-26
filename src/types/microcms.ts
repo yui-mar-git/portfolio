@@ -19,4 +19,6 @@ export interface MicroCMSPortfolio {
   tags?: string;
   url?: string;
   pickup_order?: number;
+  /** リッチエディタで書いた HTML */
+  production_note?: string;
 }

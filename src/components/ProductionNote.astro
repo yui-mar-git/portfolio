@@ -1,0 +1,94 @@
+---
+interface Props {
+  /** microCMS のリッチエディタで書いた本文。書けるのはサイトの管理者だけなので、HTML のまま表示する */
+  html: string;
+}
+
+const { html } = Astro.props;
+---
+
+<h2>制作ノート</h2>
+<div class="production-note" set:html={html} />
+
+<style is:global>
+  /* 1行が45文字ほどに収まり、読みやすい幅 */
+  .production-note {
+    max-width: 45rem;
+    margin-inline: auto;
+    line-height: 1.8;
+  }
+
+  .production-note > * + * {
+    margin-top: 1rem;
+  }
+
+  .production-note h3,
+  .production-note h4 {
+    margin-top: 2rem;
+    color: var(--text-main);
+  }
+
+  .production-note h3 {
+    font-size: 1.15rem;
+  }
+
+  .production-note h4 {
+    font-size: 1rem;
+  }
+
+  .production-note > :first-child {
+    margin-top: 0;
+  }
+
+  .production-note p,
+  .production-note li {
+    font-size: 1rem;
+  }
+
+  .production-note strong {
+    color: var(--text-main);
+  }
+
+  .production-note a {
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+  }
+
+  .production-note ol {
+    padding-left: 1.5rem;
+  }
+
+  .production-note img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .production-note figcaption {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .production-note blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--primary);
+  }
+
+  .production-note code {
+    padding: 0.1rem 0.4rem;
+    font-size: 0.9em;
+    background: var(--surface);
+    border-radius: 4px;
+  }
+
+  .production-note pre {
+    padding: 1rem;
+    overflow-x: auto;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+  }
+
+  .production-note pre code {
+    padding: 0;
+    background: none;
+  }
+</style>

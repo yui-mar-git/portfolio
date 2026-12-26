@@ -6,6 +6,7 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import HowToPlayModal from '../components/common/HowToPlayModal.astro';
 import ConfigPanel from '../components/common/ConfigPanel.astro';
 import GameContainer from '../components/common/GameContainer.astro';
+import ProductionNote from '../components/ProductionNote.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
 import { nl2br } from '../lib/html';
 
@@ -229,6 +230,8 @@ const pageDescription = projectData?.description.replace(/\s+/g, ' ');
             <p class="description">{descriptionFallback}</p>
           )
         }
+
+        {projectData?.production_note && <ProductionNote html={projectData.production_note} />}
 
         <h2>学習テーマ</h2>
         <div class="materials-list">
