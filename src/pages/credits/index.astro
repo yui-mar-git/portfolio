@@ -91,7 +91,9 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
                               <li>{href ? <a href={href}>{label}</a> : label}</li>
                             ))}
                           {item.usedIn.length > MAX_PLACES && (
-                            <li>ほか{item.usedIn.length - MAX_PLACES}件</li>
+                            <li class="remaining-places">
+                              ほか{item.usedIn.length - MAX_PLACES}件
+                            </li>
                           )}
                         </ul>
                       </td>
@@ -116,7 +118,9 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
     border-bottom-color: var(--border-color);
   }
 
+  /* 「ほか○件」を、列の右端ではなく、一番長い名前の右端にそろえる */
   .material-places {
+    width: fit-content;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -124,6 +128,10 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
 
   .material-places li + li {
     margin-top: 0.4rem;
+  }
+
+  .remaining-places {
+    text-align: right;
   }
 
   /* 狭い画面では4列を押し込まず、表の幅を保って横にスライドさせる */
