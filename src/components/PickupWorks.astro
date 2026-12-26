@@ -23,7 +23,7 @@ try {
 
 {
   pickupWorks.length > 0 && (
-    <section class="pickup-works">
+    <section id="pickup" class="pickup-works">
       <h2>ピックアップ</h2>
       <div class="pickup-works-list">
         {pickupWorks.map((work) => (
@@ -39,6 +39,8 @@ try {
 
 <style>
   .pickup-works {
+    /* 更新履歴のリンクで移ったとき、見出しがヘッダーに隠れないようにする */
+    scroll-margin-top: 5rem;
     display: flex;
     flex-direction: column;
     align-items: center;

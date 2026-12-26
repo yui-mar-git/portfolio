@@ -46,6 +46,7 @@ const availableSources = sourceOrder.filter((source) =>
 ---
 
 <section
+  id={isLatest ? 'latest-articles' : undefined}
   class:list={['tech-articles-section', { 'is-latest': isLatest }]}
   hidden={isLatest && articles.length === 0}
 >
@@ -306,6 +307,8 @@ const availableSources = sourceOrder.filter((source) =>
   }
 
   .is-latest:not([hidden]) {
+    /* 更新履歴のリンクで移ったとき、見出しがヘッダーに隠れないようにする */
+    scroll-margin-top: 5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
