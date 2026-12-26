@@ -1,0 +1,460 @@
+[
+  {
+    "code": "JP",
+    "name": "日本",
+    "places": [
+      { "id": "JP-01", "name": "北海道", "lat": 43.07, "lon": 141.35 },
+      { "id": "JP-02", "name": "青森県", "lat": 40.82, "lon": 140.73 },
+      { "id": "JP-03", "name": "岩手県", "lat": 39.7, "lon": 141.15 },
+      { "id": "JP-04", "name": "宮城県", "lat": 38.27, "lon": 140.87 },
+      { "id": "JP-05", "name": "秋田県", "lat": 39.72, "lon": 140.12 },
+      { "id": "JP-06", "name": "山形県", "lat": 38.23, "lon": 140.37 },
+      { "id": "JP-07", "name": "福島県", "lat": 37.75, "lon": 140.47 },
+      { "id": "JP-08", "name": "茨城県", "lat": 36.35, "lon": 140.45 },
+      { "id": "JP-09", "name": "栃木県", "lat": 36.57, "lon": 139.88 },
+      { "id": "JP-10", "name": "群馬県", "lat": 36.4, "lon": 139.08 },
+      { "id": "JP-11", "name": "埼玉県", "lat": 35.91, "lon": 139.66 },
+      { "id": "JP-12", "name": "千葉県", "lat": 35.6, "lon": 140.12 },
+      { "id": "JP-13", "name": "東京都", "lat": 35.69, "lon": 139.69 },
+      { "id": "JP-14", "name": "神奈川県", "lat": 35.43, "lon": 139.65 },
+      { "id": "JP-15", "name": "新潟県", "lat": 37.89, "lon": 139.01 },
+      { "id": "JP-16", "name": "富山県", "lat": 36.7, "lon": 137.22 },
+      { "id": "JP-17", "name": "石川県", "lat": 36.6, "lon": 136.62 },
+      { "id": "JP-18", "name": "福井県", "lat": 36.06, "lon": 136.22 },
+      { "id": "JP-19", "name": "山梨県", "lat": 35.67, "lon": 138.57 },
+      { "id": "JP-20", "name": "長野県", "lat": 36.65, "lon": 138.18 },
+      { "id": "JP-21", "name": "岐阜県", "lat": 35.42, "lon": 136.76 },
+      { "id": "JP-22", "name": "静岡県", "lat": 34.98, "lon": 138.38 },
+      { "id": "JP-23", "name": "愛知県", "lat": 35.18, "lon": 136.91 },
+      { "id": "JP-24", "name": "三重県", "lat": 34.73, "lon": 136.52 },
+      { "id": "JP-25", "name": "滋賀県", "lat": 35, "lon": 135.87 },
+      { "id": "JP-26", "name": "京都府", "lat": 35.02, "lon": 135.75 },
+      { "id": "JP-27", "name": "大阪府", "lat": 34.69, "lon": 135.5 },
+      { "id": "JP-28", "name": "兵庫県", "lat": 34.69, "lon": 135.18 },
+      { "id": "JP-29", "name": "奈良県", "lat": 34.69, "lon": 135.8 },
+      { "id": "JP-30", "name": "和歌山県", "lat": 34.23, "lon": 135.17 },
+      { "id": "JP-31", "name": "鳥取県", "lat": 35.5, "lon": 134.23 },
+      { "id": "JP-32", "name": "島根県", "lat": 35.48, "lon": 133.05 },
+      { "id": "JP-33", "name": "岡山県", "lat": 34.65, "lon": 133.93 },
+      { "id": "JP-34", "name": "広島県", "lat": 34.4, "lon": 132.45 },
+      { "id": "JP-35", "name": "山口県", "lat": 34.18, "lon": 131.47 },
+      { "id": "JP-36", "name": "徳島県", "lat": 34.07, "lon": 134.57 },
+      { "id": "JP-37", "name": "香川県", "lat": 34.33, "lon": 134.05 },
+      { "id": "JP-38", "name": "愛媛県", "lat": 33.84, "lon": 132.77 },
+      { "id": "JP-39", "name": "高知県", "lat": 33.55, "lon": 133.53 },
+      { "id": "JP-40", "name": "福岡県", "lat": 33.6, "lon": 130.42 },
+      { "id": "JP-41", "name": "佐賀県", "lat": 33.23, "lon": 130.3 },
+      { "id": "JP-42", "name": "長崎県", "lat": 32.75, "lon": 129.88 },
+      { "id": "JP-43", "name": "熊本県", "lat": 32.81, "lon": 130.69 },
+      { "id": "JP-44", "name": "大分県", "lat": 33.23, "lon": 131.6 },
+      { "id": "JP-45", "name": "宮崎県", "lat": 31.92, "lon": 131.42 },
+      { "id": "JP-46", "name": "鹿児島県", "lat": 31.57, "lon": 130.55 },
+      { "id": "JP-47", "name": "沖縄県", "lat": 26.22, "lon": 127.68 }
+    ]
+  },
+  {
+    "code": "IE",
+    "name": "アイルランド",
+    "places": [{ "id": "IE-dublin", "name": "ダブリン", "lat": 53.33, "lon": -6.25 }]
+  },
+  {
+    "code": "AE",
+    "name": "アラブ首長国連邦",
+    "places": [
+      { "id": "AE-abu-dhabi", "name": "アブダビ", "lat": 24.45, "lon": 54.4 },
+      { "id": "AE-dubai", "name": "ドバイ", "lat": 25.08, "lon": 55.31 }
+    ]
+  },
+  {
+    "code": "US",
+    "name": "アメリカ",
+    "places": [
+      { "id": "US-washington-d-c", "name": "ワシントンD.C.", "lat": 38.9, "lon": -77.04 },
+      { "id": "US-new-york-city", "name": "ニューヨーク", "lat": 40.71, "lon": -74.01 },
+      { "id": "US-chicago", "name": "シカゴ", "lat": 41.85, "lon": -87.65 },
+      { "id": "US-los-angeles", "name": "ロサンゼルス", "lat": 34.05, "lon": -118.24 },
+      { "id": "US-honolulu", "name": "ホノルル", "lat": 21.31, "lon": -157.86 }
+    ]
+  },
+  {
+    "code": "AR",
+    "name": "アルゼンチン",
+    "places": [
+      { "id": "AR-buenos-aires", "name": "ブエノスアイレス", "lat": -34.61, "lon": -58.38 },
+      { "id": "AR-cordoba", "name": "コルドバ", "lat": -31.41, "lon": -64.18 },
+      { "id": "AR-mendoza", "name": "メンドーサ", "lat": -32.89, "lon": -68.83 }
+    ]
+  },
+  {
+    "code": "GB",
+    "name": "イギリス",
+    "places": [
+      { "id": "GB-london", "name": "ロンドン", "lat": 51.51, "lon": -0.13 },
+      { "id": "GB-manchester", "name": "マンチェスター", "lat": 53.48, "lon": -2.24 },
+      { "id": "GB-edinburgh", "name": "エディンバラ", "lat": 55.95, "lon": -3.2 }
+    ]
+  },
+  {
+    "code": "IT",
+    "name": "イタリア",
+    "places": [
+      { "id": "IT-rome", "name": "ローマ", "lat": 41.89, "lon": 12.51 },
+      { "id": "IT-milan", "name": "ミラノ", "lat": 45.46, "lon": 9.19 },
+      { "id": "IT-naples", "name": "ナポリ", "lat": 40.85, "lon": 14.27 }
+    ]
+  },
+  {
+    "code": "IN",
+    "name": "インド",
+    "places": [
+      { "id": "IN-new-delhi", "name": "ニューデリー", "lat": 28.64, "lon": 77.22 },
+      { "id": "IN-mumbai", "name": "ムンバイ", "lat": 19.07, "lon": 72.88 },
+      { "id": "IN-bengaluru", "name": "ベンガルール", "lat": 12.97, "lon": 77.59 },
+      { "id": "IN-kolkata", "name": "コルカタ", "lat": 22.56, "lon": 88.36 },
+      { "id": "IN-chennai", "name": "チェンナイ", "lat": 13.09, "lon": 80.28 }
+    ]
+  },
+  {
+    "code": "ID",
+    "name": "インドネシア",
+    "places": [
+      { "id": "ID-jakarta", "name": "ジャカルタ", "lat": -6.21, "lon": 106.85 },
+      { "id": "ID-surabaya", "name": "スラバヤ", "lat": -7.25, "lon": 112.75 },
+      { "id": "ID-medan", "name": "メダン", "lat": 3.58, "lon": 98.67 }
+    ]
+  },
+  {
+    "code": "UA",
+    "name": "ウクライナ",
+    "places": [
+      { "id": "UA-kyiv", "name": "キーウ", "lat": 50.45, "lon": 30.52 },
+      { "id": "UA-odessa", "name": "オデーサ", "lat": 46.48, "lon": 30.73 },
+      { "id": "UA-lviv", "name": "リビウ", "lat": 49.84, "lon": 24.02 }
+    ]
+  },
+  {
+    "code": "EG",
+    "name": "エジプト",
+    "places": [
+      { "id": "EG-cairo", "name": "カイロ", "lat": 30.06, "lon": 31.25 },
+      { "id": "EG-alexandria", "name": "アレクサンドリア", "lat": 31.2, "lon": 29.92 }
+    ]
+  },
+  {
+    "code": "AU",
+    "name": "オーストラリア",
+    "places": [
+      { "id": "AU-canberra", "name": "キャンベラ", "lat": -35.28, "lon": 149.13 },
+      { "id": "AU-sydney", "name": "シドニー", "lat": -33.87, "lon": 151.21 },
+      { "id": "AU-melbourne", "name": "メルボルン", "lat": -37.81, "lon": 144.96 },
+      { "id": "AU-brisbane", "name": "ブリスベン", "lat": -27.47, "lon": 153.03 },
+      { "id": "AU-perth", "name": "パース", "lat": -31.95, "lon": 115.86 }
+    ]
+  },
+  {
+    "code": "AT",
+    "name": "オーストリア",
+    "places": [
+      { "id": "AT-vienna", "name": "ウィーン", "lat": 48.21, "lon": 16.37 },
+      { "id": "AT-salzburg", "name": "ザルツブルク", "lat": 47.8, "lon": 13.04 }
+    ]
+  },
+  {
+    "code": "NL",
+    "name": "オランダ",
+    "places": [{ "id": "NL-amsterdam", "name": "アムステルダム", "lat": 52.37, "lon": 4.89 }]
+  },
+  {
+    "code": "CA",
+    "name": "カナダ",
+    "places": [
+      { "id": "CA-ottawa", "name": "オタワ", "lat": 45.41, "lon": -75.7 },
+      { "id": "CA-toronto", "name": "トロント", "lat": 43.7, "lon": -79.42 },
+      { "id": "CA-montreal", "name": "モントリオール", "lat": 45.51, "lon": -73.59 },
+      { "id": "CA-calgary", "name": "カルガリー", "lat": 51.05, "lon": -114.09 },
+      { "id": "CA-vancouver", "name": "バンクーバー", "lat": 49.25, "lon": -123.12 }
+    ]
+  },
+  {
+    "code": "KR",
+    "name": "韓国",
+    "places": [
+      { "id": "KR-seoul", "name": "ソウル", "lat": 37.57, "lon": 126.98 },
+      { "id": "KR-busan", "name": "釜山", "lat": 35.1, "lon": 129.03 },
+      { "id": "KR-daegu", "name": "大邱", "lat": 35.87, "lon": 128.59 }
+    ]
+  },
+  {
+    "code": "KH",
+    "name": "カンボジア",
+    "places": [
+      { "id": "KH-phnom-penh", "name": "プノンペン", "lat": 11.56, "lon": 104.92 },
+      { "id": "KH-siem-reap", "name": "シェムリアップ", "lat": 13.36, "lon": 103.86 }
+    ]
+  },
+  {
+    "code": "GR",
+    "name": "ギリシャ",
+    "places": [
+      { "id": "GR-athens", "name": "アテネ", "lat": 37.98, "lon": 23.73 },
+      { "id": "GR-thessaloniki", "name": "テッサロニキ", "lat": 40.64, "lon": 22.93 }
+    ]
+  },
+  {
+    "code": "KE",
+    "name": "ケニア",
+    "places": [
+      { "id": "KE-nairobi", "name": "ナイロビ", "lat": -1.28, "lon": 36.82 },
+      { "id": "KE-mombasa", "name": "モンバサ", "lat": -4.05, "lon": 39.66 }
+    ]
+  },
+  {
+    "code": "SG",
+    "name": "シンガポール",
+    "places": [{ "id": "SG-singapore", "name": "シンガポール", "lat": 1.29, "lon": 103.85 }]
+  },
+  {
+    "code": "CH",
+    "name": "スイス",
+    "places": [
+      { "id": "CH-bern", "name": "ベルン", "lat": 46.95, "lon": 7.45 },
+      { "id": "CH-zurich", "name": "チューリッヒ", "lat": 47.37, "lon": 8.55 },
+      { "id": "CH-geneve", "name": "ジュネーブ", "lat": 46.2, "lon": 6.15 }
+    ]
+  },
+  {
+    "code": "SE",
+    "name": "スウェーデン",
+    "places": [
+      { "id": "SE-stockholm", "name": "ストックホルム", "lat": 59.33, "lon": 18.07 },
+      { "id": "SE-goteborg", "name": "ヨーテボリ", "lat": 57.71, "lon": 11.97 },
+      { "id": "SE-malmo", "name": "マルメ", "lat": 55.61, "lon": 13 }
+    ]
+  },
+  {
+    "code": "ES",
+    "name": "スペイン",
+    "places": [
+      { "id": "ES-madrid", "name": "マドリード", "lat": 40.42, "lon": -3.7 },
+      { "id": "ES-barcelona", "name": "バルセロナ", "lat": 41.39, "lon": 2.16 },
+      { "id": "ES-sevilla", "name": "セビリア", "lat": 37.38, "lon": -5.97 }
+    ]
+  },
+  {
+    "code": "TH",
+    "name": "タイ",
+    "places": [
+      { "id": "TH-bangkok", "name": "バンコク", "lat": 13.75, "lon": 100.5 },
+      { "id": "TH-chiang-mai", "name": "チェンマイ", "lat": 18.79, "lon": 98.98 },
+      { "id": "TH-phuket", "name": "プーケット", "lat": 7.89, "lon": 98.4 }
+    ]
+  },
+  {
+    "code": "TW",
+    "name": "台湾",
+    "places": [
+      { "id": "TW-taipei", "name": "台北", "lat": 25.05, "lon": 121.53 },
+      { "id": "TW-taichung", "name": "台中", "lat": 24.15, "lon": 120.68 },
+      { "id": "TW-kaohsiung", "name": "高雄", "lat": 22.62, "lon": 120.31 }
+    ]
+  },
+  {
+    "code": "CZ",
+    "name": "チェコ",
+    "places": [{ "id": "CZ-prague", "name": "プラハ", "lat": 50.09, "lon": 14.42 }]
+  },
+  {
+    "code": "CN",
+    "name": "中国",
+    "places": [
+      { "id": "CN-beijing", "name": "北京", "lat": 39.91, "lon": 116.4 },
+      { "id": "CN-shanghai", "name": "上海", "lat": 31.22, "lon": 121.46 },
+      { "id": "CN-guangzhou", "name": "広州", "lat": 23.12, "lon": 113.25 },
+      { "id": "CN-chengdu", "name": "成都", "lat": 30.67, "lon": 104.07 },
+      { "id": "CN-urumqi", "name": "ウルムチ", "lat": 43.8, "lon": 87.6 }
+    ]
+  },
+  {
+    "code": "CL",
+    "name": "チリ",
+    "places": [
+      { "id": "CL-santiago", "name": "サンティアゴ", "lat": -33.46, "lon": -70.65 },
+      { "id": "CL-antofagasta", "name": "アントファガスタ", "lat": -23.65, "lon": -70.4 },
+      { "id": "CL-temuco", "name": "テムコ", "lat": -38.74, "lon": -72.6 }
+    ]
+  },
+  {
+    "code": "DK",
+    "name": "デンマーク",
+    "places": [{ "id": "DK-copenhagen", "name": "コペンハーゲン", "lat": 55.68, "lon": 12.57 }]
+  },
+  {
+    "code": "DE",
+    "name": "ドイツ",
+    "places": [
+      { "id": "DE-berlin", "name": "ベルリン", "lat": 52.52, "lon": 13.41 },
+      { "id": "DE-hamburg", "name": "ハンブルク", "lat": 53.55, "lon": 9.99 },
+      { "id": "DE-munich", "name": "ミュンヘン", "lat": 48.14, "lon": 11.58 }
+    ]
+  },
+  {
+    "code": "TR",
+    "name": "トルコ",
+    "places": [
+      { "id": "TR-ankara", "name": "アンカラ", "lat": 39.92, "lon": 32.85 },
+      { "id": "TR-istanbul", "name": "イスタンブール", "lat": 41.01, "lon": 28.95 },
+      { "id": "TR-izmir", "name": "イズミル", "lat": 38.41, "lon": 27.14 }
+    ]
+  },
+  {
+    "code": "NZ",
+    "name": "ニュージーランド",
+    "places": [
+      { "id": "NZ-wellington", "name": "ウェリントン", "lat": -41.29, "lon": 174.78 },
+      { "id": "NZ-auckland", "name": "オークランド", "lat": -36.85, "lon": 174.76 },
+      { "id": "NZ-christchurch", "name": "クライストチャーチ", "lat": -43.53, "lon": 172.63 }
+    ]
+  },
+  {
+    "code": "NO",
+    "name": "ノルウェー",
+    "places": [
+      { "id": "NO-oslo", "name": "オスロ", "lat": 59.91, "lon": 10.75 },
+      { "id": "NO-bergen", "name": "ベルゲン", "lat": 60.39, "lon": 5.32 },
+      { "id": "NO-trondheim", "name": "トロンハイム", "lat": 63.43, "lon": 10.4 }
+    ]
+  },
+  {
+    "code": "HU",
+    "name": "ハンガリー",
+    "places": [{ "id": "HU-budapest", "name": "ブダペスト", "lat": 47.5, "lon": 19.04 }]
+  },
+  {
+    "code": "PH",
+    "name": "フィリピン",
+    "places": [
+      { "id": "PH-manila", "name": "マニラ", "lat": 14.6, "lon": 120.98 },
+      { "id": "PH-cebu-city", "name": "セブ", "lat": 10.32, "lon": 123.89 },
+      { "id": "PH-davao", "name": "ダバオ", "lat": 7.07, "lon": 125.61 }
+    ]
+  },
+  {
+    "code": "FI",
+    "name": "フィンランド",
+    "places": [
+      { "id": "FI-helsinki", "name": "ヘルシンキ", "lat": 60.17, "lon": 24.94 },
+      { "id": "FI-oulu", "name": "オウル", "lat": 65.01, "lon": 25.47 }
+    ]
+  },
+  {
+    "code": "BR",
+    "name": "ブラジル",
+    "places": [
+      { "id": "BR-brasilia", "name": "ブラジリア", "lat": -15.78, "lon": -47.93 },
+      { "id": "BR-sao-paulo", "name": "サンパウロ", "lat": -23.55, "lon": -46.64 },
+      { "id": "BR-rio-de-janeiro", "name": "リオデジャネイロ", "lat": -22.91, "lon": -43.18 },
+      { "id": "BR-salvador", "name": "サルバドール", "lat": -12.97, "lon": -38.51 },
+      { "id": "BR-manaus", "name": "マナウス", "lat": -3.1, "lon": -60.02 }
+    ]
+  },
+  {
+    "code": "FR",
+    "name": "フランス",
+    "places": [
+      { "id": "FR-paris", "name": "パリ", "lat": 48.85, "lon": 2.35 },
+      { "id": "FR-marseille", "name": "マルセイユ", "lat": 43.3, "lon": 5.38 },
+      { "id": "FR-lyon", "name": "リヨン", "lat": 45.75, "lon": 4.85 }
+    ]
+  },
+  {
+    "code": "VN",
+    "name": "ベトナム",
+    "places": [
+      { "id": "VN-hanoi", "name": "ハノイ", "lat": 21.02, "lon": 105.84 },
+      { "id": "VN-da-nang", "name": "ダナン", "lat": 16.07, "lon": 108.22 },
+      { "id": "VN-ho-chi-minh-city", "name": "ホーチミン", "lat": 10.82, "lon": 106.63 }
+    ]
+  },
+  {
+    "code": "PE",
+    "name": "ペルー",
+    "places": [
+      { "id": "PE-lima", "name": "リマ", "lat": -12.04, "lon": -77.03 },
+      { "id": "PE-cusco", "name": "クスコ", "lat": -13.52, "lon": -71.97 }
+    ]
+  },
+  {
+    "code": "BE",
+    "name": "ベルギー",
+    "places": [{ "id": "BE-brussels", "name": "ブリュッセル", "lat": 50.85, "lon": 4.35 }]
+  },
+  {
+    "code": "PL",
+    "name": "ポーランド",
+    "places": [
+      { "id": "PL-warsaw", "name": "ワルシャワ", "lat": 52.23, "lon": 21.01 },
+      { "id": "PL-krakow", "name": "クラクフ", "lat": 50.06, "lon": 19.94 }
+    ]
+  },
+  {
+    "code": "PT",
+    "name": "ポルトガル",
+    "places": [
+      { "id": "PT-lisbon", "name": "リスボン", "lat": 38.72, "lon": -9.13 },
+      { "id": "PT-porto", "name": "ポルト", "lat": 41.15, "lon": -8.61 }
+    ]
+  },
+  {
+    "code": "HK",
+    "name": "香港",
+    "places": [{ "id": "HK-hong-kong", "name": "香港", "lat": 22.28, "lon": 114.17 }]
+  },
+  {
+    "code": "MO",
+    "name": "マカオ",
+    "places": [{ "id": "MO-macau", "name": "マカオ", "lat": 22.2, "lon": 113.55 }]
+  },
+  {
+    "code": "MY",
+    "name": "マレーシア",
+    "places": [
+      { "id": "MY-kuala-lumpur", "name": "クアラルンプール", "lat": 3.14, "lon": 101.69 },
+      { "id": "MY-george-town", "name": "ペナン", "lat": 5.41, "lon": 100.34 },
+      { "id": "MY-kota-kinabalu", "name": "コタキナバル", "lat": 5.97, "lon": 116.07 }
+    ]
+  },
+  {
+    "code": "ZA",
+    "name": "南アフリカ",
+    "places": [
+      { "id": "ZA-pretoria", "name": "プレトリア", "lat": -25.74, "lon": 28.19 },
+      { "id": "ZA-cape-town", "name": "ケープタウン", "lat": -33.93, "lon": 18.42 },
+      { "id": "ZA-durban", "name": "ダーバン", "lat": -29.86, "lon": 31.03 }
+    ]
+  },
+  {
+    "code": "MX",
+    "name": "メキシコ",
+    "places": [
+      { "id": "MX-mexico-city", "name": "メキシコシティ", "lat": 19.43, "lon": -99.13 },
+      { "id": "MX-guadalajara", "name": "グアダラハラ", "lat": 20.67, "lon": -103.39 },
+      { "id": "MX-monterrey", "name": "モンテレイ", "lat": 25.68, "lon": -100.32 }
+    ]
+  },
+  {
+    "code": "MN",
+    "name": "モンゴル",
+    "places": [{ "id": "MN-ulan-bator", "name": "ウランバートル", "lat": 47.91, "lon": 106.88 }]
+  },
+  {
+    "code": "RU",
+    "name": "ロシア",
+    "places": [
+      { "id": "RU-moscow", "name": "モスクワ", "lat": 55.75, "lon": 37.62 },
+      { "id": "RU-saint-petersburg", "name": "サンクトペテルブルク", "lat": 59.94, "lon": 30.31 },
+      { "id": "RU-yekaterinburg", "name": "エカテリンブルク", "lat": 56.85, "lon": 60.61 },
+      { "id": "RU-novosibirsk", "name": "ノボシビルスク", "lat": 55.04, "lon": 82.93 },
+      { "id": "RU-vladivostok", "name": "ウラジオストク", "lat": 43.11, "lon": 131.87 }
+    ]
+  }
+]

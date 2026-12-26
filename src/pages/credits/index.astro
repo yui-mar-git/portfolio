@@ -26,6 +26,7 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
     return { label: work?.title ?? gameTitles[place], href: `${base}/portfolio/${place}/` };
   }
   if (place === 'notes') return { label: '備忘録', href: `${base}/notes/` };
+  if (place === 'calendar') return { label: '今日の暦と天気' };
   return { label: place === 'footer' ? 'フッターのSNSアイコン' : 'サイト全体' };
 };
 ---
@@ -33,7 +34,7 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
 <BaseLayout
   title="Credits"
   pageId="credits"
-  description="このサイトとゲームで使っている画像・フォント・音・アイコン・ライブラリと、それぞれの提供元やライセンスの一覧です。"
+  description="このサイトとゲームで使っている画像・フォント・音・アイコン・ライブラリ・データと、それぞれの提供元やライセンスの一覧です。"
 >
   <Header activeId="credits" />
 

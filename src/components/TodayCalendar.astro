@@ -11,6 +11,7 @@
     <span class="calendar-day" data-calendar="day"></span>
     <span class="calendar-weekday" data-calendar="weekday"></span>
     <span class="calendar-weather">
+      <span class="calendar-place" data-calendar="place"></span>
       <span data-calendar="condition">天気を取得中</span>
       <span data-calendar="temperature"></span>
     </span>
@@ -19,6 +20,11 @@
 
   <div id="today-calendar-detail" class="calendar-detail" hidden>
     <p class="calendar-month" data-calendar="date"></p>
+    <fieldset class="place-picker">
+      <legend>天気の場所</legend>
+      <select class="place-select" name="country" aria-label="国・地域"></select>
+      <select class="place-select" name="place" aria-label="都道府県・都市"></select>
+    </fieldset>
     <dl class="calendar-detail-list">
       <dt>暦</dt>
       <dd data-calendar="almanac"></dd>
@@ -35,7 +41,7 @@
     </dl>
     <p class="calendar-note">
       天気と大気の値は、Open-Meteo の API
-      から取得した東京の予報です。カードの×で消すと、ブラウザを終了するまで表示しません。画面上部の天気のボタンを押すと、また表示します。
+      から取得した予報で、時刻は現地の時刻です。「自動」では、アクセス元に近い場所を選びます。カードの×で消すと、ブラウザを終了するまで表示しません。画面上部の天気のボタンを押すと、また表示します。
     </p>
     <button type="button" class="calendar-detail-close">閉じる ▼</button>
   </div>
@@ -107,6 +113,11 @@
     font-weight: 600;
     line-height: 1.5;
     border-top: 1px dashed var(--text-muted);
+  }
+
+  .calendar-place {
+    color: var(--text-muted);
+    font-size: 0.75rem;
   }
 
   .calendar-close {
@@ -206,6 +217,49 @@
     white-space: pre-line;
   }
 
+  .place-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.9rem 1.1rem 0;
+    text-align: left;
+    border: 0;
+    cursor: default;
+  }
+
+  .place-picker legend {
+    float: left;
+    grid-column: 1 / -1;
+    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .place-select {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    color: var(--text-main);
+    font: inherit;
+
+    /* iPhone は 16px より小さい入力欄を押すと画面を拡大するため、16px にする */
+    font-size: 1rem;
+    background: var(--bg-color);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+  }
+
+  .place-select:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+
+  .place-select:disabled {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
   .calendar-note {
     margin: 0.75rem 1.1rem 0;
     padding-top: 0.6rem;
@@ -257,7 +311,8 @@
 
 <script>
   import { getCalendarInfo } from '@/lib/dashboard';
-  import { getFullDashboardData } from '@/lib/dashboardService';
+  import { getLocalWeather, selectWeatherPlace, type LocalWeather } from '@/lib/dashboardService';
+  import { moonStr } from '@/data/dashboard.json';
 
   const closedCookie = 'today_calendar_closed=1';
   const cookieAttributes = 'path=/; SameSite=Lax; Secure';
@@ -326,26 +381,86 @@
     setText('almanac', [today.kanshi, today.rokuyo].filter(Boolean).join('・'));
     setText('season', `${today.nijushisekki}・${today.shichijuniko}`);
 
-    getFullDashboardData()
-      .then(({ weather, air, sunset, moonStr }) => {
-        setText('condition', weather.noonCond);
-        setText('temperature', `${weather.max}℃ / ${weather.min}℃`);
+    const unavailable = '取得できませんでした';
+    const countrySelect = root.querySelector<HTMLSelectElement>('[name="country"]');
+    const placeSelect = root.querySelector<HTMLSelectElement>('[name="place"]');
+    let current: LocalWeather | undefined;
+    let latestRequest: Promise<LocalWeather> | undefined;
+
+    async function showWeather(request: Promise<LocalWeather>) {
+      latestRequest = request;
+      setText('condition', '天気を取得中');
+      setText('temperature', '');
+      try {
+        const result = await request;
+        // 続けて選び直したときに、先に選んだ場所の結果で上書きしない
+        if (latestRequest !== request) return;
+        current = result;
+        const { place, weather, air } = result;
+        setText('place', place.name);
+        setText('condition', weather?.noonCond ?? unavailable);
+        setText('temperature', weather ? `${weather.max}℃ / ${weather.min}℃` : '');
         setText(
           'forecast',
-          `6時 ${weather.mornCond}\n12時 ${weather.noonCond}\n18時 ${weather.eveCond}`,
+          weather
+            ? `6時 ${weather.mornCond}\n12時 ${weather.noonCond}\n18時 ${weather.eveCond}`
+            : unavailable,
         );
-        setText('sky', `${sunset}・${moonStr}`);
-        setText('uv', `${weather.uvIndex}（${weather.uvLabel}）`);
-        setText('air', `${air.pm25}μg/m³（${air.pm25Label}）`);
-      })
-      .catch((error) => {
-        setText('condition', '天気は取得不可');
+        setText('sky', [weather?.sunset, moonStr].filter(Boolean).join('・'));
+        setText('uv', weather ? `${weather.uvIndex}（${weather.uvLabel}）` : unavailable);
+        setText('air', air ? `${air.pm25}μg/m³（${air.pm25Label}）` : unavailable);
+        if (!detail?.hidden) await updatePicker();
+      } catch (error) {
+        if (latestRequest !== request) return;
+        ['condition', 'forecast', 'uv', 'air'].forEach((name) => setText(name, unavailable));
+        setText('sky', moonStr);
         console.warn('Weather fetch notice:', error);
-      });
+      }
+    }
 
-    pageButton?.addEventListener('click', () => setDetailOpen(true));
-    // 「閉じる」だけでなく、詳細のどこを押しても閉じられるようにする
-    detail?.addEventListener('click', () => setDetailOpen(false));
+    // 場所の一覧は、詳細を開いた人にだけ必要なので、開いたときに読み込む
+    async function updatePicker() {
+      if (!countrySelect || !placeSelect || !current) return;
+      const { weatherCountries } = await import('@/lib/weatherPlaces');
+      const { place, isAuto } = current;
+      const countryCode = isAuto ? '' : place.id.split('-')[0];
+      const places = weatherCountries.find(({ code }) => code === countryCode)?.places ?? [place];
+
+      countrySelect.replaceChildren(
+        new Option('自動', ''),
+        ...weatherCountries.map(({ code, name }) => new Option(name, code)),
+      );
+      countrySelect.value = countryCode;
+      placeSelect.replaceChildren(...places.map(({ id, name }) => new Option(name, id)));
+      placeSelect.value = place.id;
+      placeSelect.disabled = isAuto;
+    }
+
+    countrySelect?.addEventListener('change', async () => {
+      // 読み込みを待つ間に選択欄が書き換わることがあるため、選んだ値を先に控える
+      const selectedCode = countrySelect.value;
+      const { weatherCountries, DEFAULT_PLACE_ID } = await import('@/lib/weatherPlaces');
+      const country = weatherCountries.find(({ code }) => code === selectedCode);
+      // 日本を選び直したときは、先頭の北海道ではなく、既定の東京から始める
+      const defaultPlace =
+        country?.places.find(({ id }) => id === DEFAULT_PLACE_ID) ?? country?.places[0];
+      void showWeather(selectWeatherPlace(defaultPlace?.id ?? ''));
+    });
+    placeSelect?.addEventListener('change', () => {
+      void showWeather(selectWeatherPlace(placeSelect.value));
+    });
+
+    void showWeather(getLocalWeather());
+
+    pageButton?.addEventListener('click', () => {
+      setDetailOpen(true);
+      void updatePicker();
+    });
+    // 「閉じる」だけでなく、場所の選択欄を除いて、詳細のどこを押しても閉じられるようにする
+    detail?.addEventListener('click', ({ target }) => {
+      if (target instanceof Element && target.closest('.place-picker')) return;
+      setDetailOpen(false);
+    });
 
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') setDetailOpen(false);
