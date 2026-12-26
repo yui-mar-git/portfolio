@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
+import PageLinks from '@/components/PageLinks.astro';
 import UpdateList from '@/components/UpdateList.astro';
 import { getUpdates } from '@/lib/updates';
 
@@ -10,11 +11,7 @@ const updates = await getUpdates();
 const years = [...new Set(updates.map(({ date }) => date.slice(0, 4)))];
 ---
 
-<BaseLayout
-  title="Updates"
-  pageId="updates"
-  description="このサイトに追加したものや、直したところの一覧です。"
->
+<BaseLayout title="Updates" pageId="updates" description="このサイトに追加した機能の一覧です。">
   <Header activeId="updates" />
 
   <main class="container">
@@ -22,15 +19,25 @@ const years = [...new Set(updates.map(({ date }) => date.slice(0, 4)))];
       <Breadcrumb current="更新履歴" />
       <span class="page-label">UPDATES</span>
       <h1>更新履歴</h1>
-      {
-        years.map((year) => (
-          <section class="updates-by-year">
-            <h2>{year}年</h2>
-            <UpdateList updates={updates.filter(({ date }) => date.startsWith(year))} />
-          </section>
-        ))
-      }
-      {updates.length === 0 && <p class="empty-message">更新履歴はまだありません。</p>}
+      <section class="update-history">
+        {
+          years.length > 1 && (
+            <nav class="year-links" aria-label="年で絞り込む">
+              <a href="#1" data-year="">
+                すべて
+              </a>
+              {years.map((year) => (
+                <a href={`#${year}`} data-year={year}>
+                  {year}年
+                </a>
+              ))}
+            </nav>
+          )
+        }
+        <UpdateList updates={updates} />
+        <PageLinks />
+        {updates.length === 0 && <p class="empty-message">更新履歴はまだありません。</p>}
+      </section>
     </article>
   </main>
 
@@ -38,8 +45,60 @@ const years = [...new Set(updates.map(({ date }) => date.slice(0, 4)))];
 </BaseLayout>
 
 <style>
-  .updates-by-year {
+  .update-history {
     max-width: 45rem;
     margin-inline: auto;
+    padding-top: 1rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .year-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .year-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+  }
+
+  .year-links a:hover {
+    background: rgb(99 102 241 / 20%);
+  }
+
+  .year-links a[aria-current='true'] {
+    color: #fff;
+    background: var(--primary);
   }
 </style>
+
+<script>
+  import { getHashHref, setUpHashPagination } from '@/lib/hashPagination';
+
+  const root = document.querySelector<HTMLElement>('.update-history')!;
+
+  setUpHashPagination({
+    root,
+    items: [...root.querySelectorAll<HTMLElement>('.update-list li')],
+    itemsPerPage: 20,
+    getFilters: (item) => [item.dataset.year!],
+    onFilterChange: (year) => {
+      root.querySelectorAll<HTMLAnchorElement>('.year-links a').forEach((link) => {
+        link.ariaCurrent = String(link.dataset.year === year);
+        link.href = getHashHref(link.dataset.year || '1');
+      });
+    },
+  });
+</script>

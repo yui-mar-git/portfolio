@@ -29,6 +29,8 @@ export interface MicroCMSUpdate {
   id: string;
   date: string;
   content: string;
-  /** 直したページの場所。ない場合もある */
+  /** 追加した機能があるページの場所。ない場合もある */
   url?: string;
+  /** 内容のうち、リンクを付ける言葉 */
+  link_text?: string;
 }
