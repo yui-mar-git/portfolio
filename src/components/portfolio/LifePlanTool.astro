@@ -1,14 +1,17 @@
 ---
+import { assetClasses } from '@/lib/lifePlan';
+
 const tabs = [
   { name: 'events', label: 'ライフイベント表' },
   { name: 'cash', label: 'キャッシュフロー表' },
   { name: 'balance', label: '個人バランスシート' },
+  { name: 'allocation', label: 'アセットアロケーション' },
 ];
 ---
 
 <section class="life-plan" aria-label="ライフプランの表">
   <p class="plan-note">
-    はじめは見本が入っています。書き換えると表に反映されます。入力した内容は、このブラウザの中だけに保存し、外へは送りません。見本の金額は仮の数字で、平均や目安ではありません。
+    はじめは見本が入っています。書き換えると表に反映されます。入力した内容は、このブラウザの中だけに保存し、外へは送りません。見本の金額と割合は仮の数字で、平均や目安ではありません。
   </p>
 
   <div class="plan-tabs" role="group" aria-label="表の種類">
@@ -33,7 +36,7 @@ const tabs = [
           <h2>{label}</h2>
           <p class="plan-unit">単位：万円</p>
         </div>
-        {name !== 'balance' && (
+        {['events', 'cash'].includes(name) && (
           <label class="plan-span">
             表に出す期間
             <select name="span">
@@ -46,7 +49,15 @@ const tabs = [
         )}
         <div class="plan-table-frame">
           <div class="plan-table-wrap" role="region" aria-label={label} tabindex="0">
-            <table class:list={['plan-table', { 'balance-table': name === 'balance' }]}>
+            <table
+              class:list={[
+                'plan-table',
+                {
+                  'balance-table': name === 'balance',
+                  'allocation-table': name === 'allocation',
+                },
+              ]}
+            >
               <thead />
               <tbody />
             </table>
@@ -135,9 +146,44 @@ const tabs = [
     <button type="button" class="plan-button" data-add="debts">負債を追加</button>
   </div>
 
+  <div class="plan-group" data-inputs="allocation" hidden>
+    <p class="plan-note">
+      金額は、「個人バランスシート」の資産で「配分での種類」を選んだものから自動で入ります。投資信託のように複数の種類が混ざる資産は、項目を分けて入れます。
+    </p>
+
+    <h3>目標の割合</h3>
+    <p class="plan-note">
+      自分で決めた割合を、合計が100%になるように入れます。このツールは現在の割合との差を計算するだけで、おすすめの配分は出しません。
+    </p>
+    <div class="plan-item">
+      {
+        assetClasses.map(({ key, label }) => (
+          <label>
+            {label}（%）
+            <input
+              type="number"
+              data-target={key}
+              min="0"
+              max="100"
+              step="0.1"
+              inputmode="decimal"
+            />
+          </label>
+        ))
+      }
+    </div>
+
+    <h3>計算のしかた</h3>
+    <ul class="plan-formulas">
+      <li>現在の割合 ＝ その種類の金額 ÷ 合計の金額</li>
+      <li>差 ＝ 現在の割合 − 目標の割合（単位はポイント。▲は目標より少ないことを表します）</li>
+      <li>割合は小数第2位を四捨五入するため、足しても100%にならないことがあります。</li>
+    </ul>
+  </div>
+
   <div class="plan-reset">
-    <button type="button" class="plan-button" data-reset="sample">3つの表を見本に戻す</button>
-    <button type="button" class="plan-button" data-reset="empty">3つの表をすべて消す</button>
+    <button type="button" class="plan-button" data-reset="sample">すべての表を見本に戻す</button>
+    <button type="button" class="plan-button" data-reset="empty">すべての表を空にする</button>
   </div>
 
   <template data-template="member">
@@ -210,6 +256,30 @@ const tabs = [
           inputmode="numeric"
           placeholder="ずっと"
         /></label
+      >
+      <button type="button" class="plan-button plan-remove">削除</button>
+    </li>
+  </template>
+
+  <template data-template="asset">
+    <li class="plan-item">
+      <label class="plan-item-wide"
+        >項目<input type="text" name="name" maxlength="30" autocomplete="off" /></label
+      >
+      <label
+        >金額（万円）<input
+          type="number"
+          name="amount"
+          min="0"
+          max="1000000"
+          inputmode="numeric"
+        /></label
+      >
+      <label
+        >配分での種類<select name="assetClass">
+          <option value="">入れない</option>
+          {assetClasses.map(({ key, label }) => <option value={key}>{label}</option>)}
+        </select></label
       >
       <button type="button" class="plan-button plan-remove">削除</button>
     </li>
@@ -483,6 +553,19 @@ const tabs = [
     text-align: left;
   }
 
+  .plan-table.allocation-table {
+    width: 100%;
+  }
+
+  .allocation-table :global(tr > *) {
+    min-width: 0;
+  }
+
+  .allocation-table :global(tr > :first-child) {
+    text-align: left;
+    white-space: normal;
+  }
+
   .plan-result {
     margin: 1rem 0 0;
     font-weight: 700;
@@ -509,19 +592,36 @@ const tabs = [
   }
 
   @media (width <= 600px) {
-    /* 資産と負債を見比べられるよう、横に送らずに4列を収める */
-    .plan-table.balance-table {
+    .plan-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .plan-tab {
+      padding-inline: 0.25rem;
+      font-size: 0.8rem;
+    }
+
+    /* 横に送らずに見比べられるよう、すべての列を収める */
+    .plan-table.balance-table,
+    .plan-table.allocation-table {
       table-layout: fixed;
       font-size: 0.85rem;
     }
 
-    .balance-table :global(tr > *) {
+    .balance-table :global(tr > *),
+    .allocation-table :global(tr > *) {
       padding-inline: 0.5rem;
       white-space: normal;
     }
 
-    .balance-table :global(thead th) {
+    .balance-table :global(thead th),
+    .allocation-table :global(thead th) {
       white-space: normal;
+    }
+
+    .allocation-table :global(tr > :first-child) {
+      width: 30%;
     }
 
     .balance-table :global(tr > :nth-child(odd)) {
@@ -540,6 +640,7 @@ const tabs = [
     createEmptyPlan,
     createId,
     createSamplePlan,
+    getAllocation,
     getBalanceSheetRows,
     getCashFlowRows,
     getLifeEventRows,
@@ -563,7 +664,7 @@ const tabs = [
     events: 'event',
     incomes: 'cash',
     expenses: 'cash',
-    assets: 'balance',
+    assets: 'asset',
     debts: 'balance',
   };
 
@@ -667,6 +768,30 @@ const tabs = [
     tables.balance = [labels, ...rows];
   }
 
+  function renderAllocation() {
+    const labels = ['種類', '金額', '現在', '目標', '差'];
+    const { rows, total, targetTotal } = getAllocation(plan);
+    fillTable(
+      'allocation',
+      [createTableRow(labels.map((label) => createCell('th', label, { scope: 'col' })))],
+      rows.map(([label, ...values], index) =>
+        createTableRow(
+          [
+            createCell('th', label, { scope: 'row' }),
+            ...values.map((value) => createCell('td', value, { className: 'plan-number' })),
+          ],
+          index === rows.length - 1 ? 'plan-total-row' : '',
+        ),
+      ),
+    );
+    tables.allocation = [labels, ...rows];
+    setResult(
+      'allocation',
+      `配分に入れた資産の合計：${formatNumber(total)}万円` +
+        (targetTotal === 100 ? '' : `（目標の割合の合計が${targetTotal}%になっています）`),
+    );
+  }
+
   function setResult(name: string, text: string) {
     find(`[data-panel="${name}"] .plan-result`).textContent = text;
   }
@@ -691,6 +816,7 @@ const tabs = [
     );
 
     renderBalanceSheet();
+    renderAllocation();
   }
 
   /** 入力欄を作り直す。打っている途中で作り直すと入力が途切れるため、行を増減したときだけ呼ぶ */
@@ -704,7 +830,7 @@ const tabs = [
             .firstElementChild as HTMLElement;
           item.dataset.id = id;
           item
-            .querySelector('select')
+            .querySelector('[name="memberId"]')
             ?.append(...plan.members.map((member) => new Option(member.name, member.id)));
           Object.entries(values).forEach(([name, value]) => {
             const field = item.querySelector<HTMLInputElement>(`[name="${name}"]`);
@@ -721,6 +847,9 @@ const tabs = [
     });
     find<HTMLInputElement>('[name="savings"]').value = String(plan.savings);
     find<HTMLInputElement>('[name="savingsRate"]').value = String(plan.savingsRate);
+    findAll<HTMLInputElement>('[data-target]').forEach((input) => {
+      input.value = String(plan.targets[input.dataset.target as keyof LifePlan['targets']]);
+    });
   }
 
   root.addEventListener('input', (event) => {
@@ -738,6 +867,8 @@ const tabs = [
           option.textContent = field.value;
         });
       }
+    } else if (field.dataset.target) {
+      Object.assign(plan.targets, { [field.dataset.target]: value });
     } else if (field.name === 'span') {
       plan.span = Number(field.value);
       findAll<HTMLSelectElement>('[name="span"]').forEach((select) => {
@@ -759,7 +890,7 @@ const tabs = [
       events: { id, year: startYear, memberId, name: '', cost: 0 },
       incomes: cashItem,
       expenses: cashItem,
-      assets: { id, name: '', amount: 0 },
+      assets: { id, name: '', amount: 0, assetClass: '' },
       debts: { id, name: '', amount: 0 },
     };
     Object.assign(plan, { [listName]: [...plan[listName], newItems[listName]] });
@@ -820,7 +951,7 @@ const tabs = [
       Object.assign(plan, { [listName]: plan[listName].filter((item) => item.id !== id) });
       refresh();
     }
-    if (reset && confirm('3つの表の入力内容は消えます。よろしいですか？')) {
+    if (reset && confirm('すべての表の入力内容が消えます。よろしいですか？')) {
       plan = reset === 'sample' ? createSamplePlan(startYear) : createEmptyPlan(plan.span);
       refresh();
       if (reset === 'sample') clearPlan();
