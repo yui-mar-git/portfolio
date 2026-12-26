@@ -9,7 +9,7 @@ interface Props {
 const { name, slug, categoryHref } = Astro.props;
 ---
 
-<a href={`${categoryHref}#${slug}`} class="work-tag" data-slug={slug}>{name}</a>
+<a href={`${categoryHref}#${slug}`} class="work-tag">{name}</a>
 
 <style>
   .work-tag {
@@ -35,16 +35,6 @@ const { name, slug, categoryHref } = Astro.props;
 
   .work-tag:hover {
     background: rgb(99 102 241 / 25%);
-  }
-
-  .work-tag[aria-current='true'] {
-    color: #fff;
-    background: var(--primary);
-  }
-
-  .work-tag[aria-current='true']::before {
-    margin-right: 0.35rem;
-    content: '×' / '';
   }
 
   .work-tag:focus-visible {

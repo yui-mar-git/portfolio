@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 import BackToTop from '@/components/BackToTop.astro';
 import TodayCalendar from '@/components/TodayCalendar.astro';
+import { gameTitles } from '@/data/games';
 import { AUTHOR_NAME } from '@/lib/site';
 
 interface Props {
@@ -22,8 +23,10 @@ const siteTitle = `${title} - My Portfolio`;
 const GTM_CONTAINER_ID = 'GTM-PSDTM9VX';
 // 開発中のアクセスで計測データを汚さないよう、本番ビルドのときだけ読み込む
 const isAnalyticsEnabled = import.meta.env.PROD;
-// 画面に重ねる日めくりと「先頭へ戻る」ボタンは、ゲームでは誤って押しやすく、お問い合わせでは入力の邪魔になるため、読み物のページだけに出す
-const hasFloatingParts = ['home', 'profile', 'portfolio', 'notes', 'credits', 'updates'].includes(pageId ?? '');
+// 「先頭へ戻る」ボタンは、ゲームでは誤って押しやすく、お問い合わせでは入力の邪魔になるため、読み物のページだけに出す
+const hasBackToTop = ['home', 'profile', 'portfolio', 'notes', 'credits', 'updates'].includes(pageId ?? '');
+// 画面に重なる日めくりは、ゲームでは誤って押しやすいため、ヘッダーのボタンを押したときだけ出す
+const isCalendarInitiallyShown = !Object.hasOwn(gameTitles, pageId ?? '');
 ---
 
 <!doctype html>
@@ -92,14 +95,8 @@ const hasFloatingParts = ['home', 'profile', 'portfolio', 'notes', 'credits', 'u
   </head>
   <body id={pageId}>
     <slot />
-    {
-      hasFloatingParts && (
-        <>
-          <TodayCalendar />
-          <BackToTop />
-        </>
-      )
-    }
+    <TodayCalendar isInitiallyShown={isCalendarInitiallyShown} />
+    {hasBackToTop && <BackToTop />}
     <slot name="body-end" />
     <script
       is:inline

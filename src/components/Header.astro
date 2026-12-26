@@ -187,9 +187,8 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     order: 2;
   }
 
-  /* 日めくりカレンダーがあるページにだけ出す */
   .calendar-toggle {
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 0.5rem;
@@ -207,10 +206,6 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
 
   .calendar-toggle[aria-pressed='true'] {
     color: var(--primary);
-  }
-
-  :global(body:has(.today-calendar)) .calendar-toggle {
-    display: flex;
   }
 
   /* Hamburger Button */
