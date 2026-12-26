@@ -1,0 +1,54 @@
+---
+interface Props {
+  name: string;
+  slug: string;
+  /** 制作物のカテゴリのページ。絞り込んだ一覧へ移る */
+  categoryHref: string;
+}
+
+const { name, slug, categoryHref } = Astro.props;
+---
+
+<a href={`${categoryHref}#${slug}`} class="work-tag" data-slug={slug}>{name}</a>
+
+<style>
+  .work-tag {
+    position: relative;
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.6;
+    padding: 0.25rem 0.75rem;
+    background: rgb(99 102 241 / 12%);
+    color: var(--primary);
+    text-decoration: none;
+    border-radius: 1rem;
+    border: 1px solid rgb(99 102 241 / 20%);
+  }
+
+  /* 見た目は小さいまま、指で押せる範囲を広げる */
+  .work-tag::after {
+    position: absolute;
+    inset: -0.6rem -0.25rem;
+    content: '';
+  }
+
+  .work-tag:hover {
+    background: rgb(99 102 241 / 25%);
+  }
+
+  .work-tag[aria-current='true'] {
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .work-tag[aria-current='true']::before {
+    margin-right: 0.35rem;
+    content: '×' / '';
+  }
+
+  .work-tag:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+</style>

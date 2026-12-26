@@ -3,33 +3,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
+import CategoryDescription from '@/components/CategoryDescription.astro';
 import WorkCard from '@/components/WorkCard.astro';
-import { fetchMicroCMS } from '@/lib/microcms';
 import { AUTHOR_NAME } from '@/lib/site';
-import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
+import { getCategorizedWorks } from '@/lib/workCategories';
 
-const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>(
-  'portfolio',
-  { limit: '100' },
-);
-
-// 見出しを並べる順。カテゴリを選び忘れた制作物も消えないよう、「その他」に入れる
-const FALLBACK_CATEGORY = 'その他';
-const categories = ['ゲーム', 'ツール', FALLBACK_CATEGORY];
-const getCategory = (work: MicroCMSPortfolio) => {
-  const category = work.category?.[0];
-  return category && categories.includes(category) ? category : FALLBACK_CATEGORY;
-};
-const categoryDescriptions: Record<string, string> = {
-  ゲーム:
-    'ブラウザで遊べるゲームです。タグは1回のプレイ時間の目安で、「ミニゲーム」は数分、「ミドルゲーム」は30分ほどです。タグを押すと絞り込めます。',
-};
-const categorizedWorks = categories
-  .map((name) => ({
-    name,
-    works: portfolioResponse.contents.filter((work) => getCategory(work) === name),
-  }))
-  .filter(({ works }) => works.length > 0);
+const MAX_WORKS_PER_CATEGORY = 6;
+const categorizedWorks = await getCategorizedWorks();
 ---
 
 <BaseLayout
@@ -45,25 +25,18 @@ const categorizedWorks = categories
       <span class="page-label">PORTFOLIO</span>
       <h1>制作物</h1>
       {
-        categorizedWorks.map(({ name, works }) => (
+        categorizedWorks.map(({ name, slug, href, works }) => (
           <section class="work-category">
             <h2>{name}</h2>
-            {categoryDescriptions[name] && (
-              <p class="category-description">{categoryDescriptions[name]}</p>
-            )}
-            <div role="status">
-              <div class="tag-filter" hidden>
-                <p class="tag-filter-text" />
-                <a href="./" class="tag-filter-clear">
-                  絞り込みを解除
-                </a>
-              </div>
-            </div>
+            <CategoryDescription category={slug} />
             <div class="project-grid">
-              {works.map((work) => (
+              {works.slice(0, MAX_WORKS_PER_CATEGORY).map((work) => (
                 <WorkCard work={work} />
               ))}
             </div>
+            <a href={href} class="category-link">
+              {name}をすべて見る →
+            </a>
           </section>
         ))
       }
@@ -75,87 +48,22 @@ const categorizedWorks = categories
 </BaseLayout>
 
 <style>
-  .category-description {
-    max-width: 45rem;
-    margin: 0 auto 1.25rem;
-    color: var(--text-muted);
-    text-align: center;
-    text-wrap: balance;
-    word-break: auto-phrase;
-  }
-
-  /* 絞り込んで上に戻ったとき、見出しがヘッダーに隠れないようにする */
   .work-category {
-    scroll-margin-top: 5rem;
-  }
-
-  .tag-filter {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: center;
-    gap: 0 1rem;
-    margin-bottom: 0.5rem;
+    flex-direction: column;
   }
 
-  .tag-filter[hidden] {
-    display: none;
-  }
-
-  .tag-filter-text {
-    margin: 0;
-    color: var(--text-main);
-    font-weight: 600;
-  }
-
-  .tag-filter-clear {
-    padding: 0.6rem 0;
+  .category-link {
+    align-self: flex-end;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
     color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
     font-size: 0.95rem;
     font-weight: 600;
+    text-decoration: none;
+  }
+
+  .category-link:hover {
+    text-decoration: underline;
   }
 </style>
-
-<script>
-  const sections = document.querySelectorAll<HTMLElement>('.work-category');
-
-  /** URL の ?tag= に合わせて絞り込む。そのタグの制作物がないカテゴリは、すべて表示したままにする */
-  function applyFilter() {
-    const selectedTag = new URLSearchParams(location.search).get('tag');
-
-    sections.forEach((section) => {
-      const cards = [...section.querySelectorAll<HTMLElement>('.work-card')];
-      const matches = cards.filter((card) =>
-        card.dataset.tags?.split(',').some((tag) => tag === selectedTag),
-      );
-      const isFiltered = selectedTag !== null && matches.length > 0;
-
-      cards.forEach((card) => {
-        card.hidden = isFiltered && !matches.includes(card);
-      });
-      section.querySelectorAll<HTMLElement>('.work-card-tag').forEach((link) => {
-        link.ariaCurrent = String(isFiltered && link.dataset.tag === selectedTag);
-      });
-      section.querySelector<HTMLElement>('.tag-filter')!.hidden = !isFiltered;
-      section.querySelector('.tag-filter-text')!.textContent =
-        `「${selectedTag}」で絞り込み中（${matches.length}件）`;
-    });
-  }
-
-  // ページを読み込み直さずに絞り込む。URL も変えるので、ブラウザの「戻る」で元の表示に戻る
-  sections.forEach((section) => {
-    section.addEventListener('click', (event) => {
-      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
-        '.work-card-tag, .tag-filter-clear',
-      );
-      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      history.pushState(null, '', link.href);
-      applyFilter();
-      // 上のカードが消えて、別の場所を見ている状態にならないようにする
-      section.scrollIntoView();
-    });
-  });
-  window.addEventListener('popstate', applyFilter);
-  applyFilter();
-</script>

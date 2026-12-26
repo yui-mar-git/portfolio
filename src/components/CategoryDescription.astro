@@ -1,0 +1,46 @@
+---
+import { gameLengths } from '@/lib/workTags';
+
+interface Props {
+  /** カテゴリの slug */
+  category: string;
+}
+
+const { category } = Astro.props;
+---
+
+{
+  category === 'games' && (
+    <div class="category-description">
+      <p>ブラウザで遊べるゲームです。タグは、1回のプレイ時間の目安です。</p>
+      <ul>
+        {gameLengths.map(({ tag, playTime }) => (
+          <li>
+            {tag}：{playTime}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .category-description {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 1.5rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    text-align: left;
+  }
+
+  .category-description p {
+    margin: 0 0 0.25rem;
+    word-break: auto-phrase;
+  }
+
+  .category-description ul {
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+</style>
