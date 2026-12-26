@@ -3,36 +3,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
-import FilterButtons from '@/components/FilterButtons.astro';
+import CategoryDescription from '@/components/CategoryDescription.astro';
 import WorkCard from '@/components/WorkCard.astro';
-import { fetchMicroCMS } from '@/lib/microcms';
 import { AUTHOR_NAME } from '@/lib/site';
-import { getWorkTags } from '@/lib/workTags';
-import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
+import { getCategorizedWorks } from '@/lib/workCategories';
 
-const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>(
-  'portfolio',
-  { limit: '100' },
-);
-
-// 見出しを並べる順。カテゴリを選び忘れた制作物も消えないよう、「その他」に入れる
-const FALLBACK_CATEGORY = 'その他';
-const categories = ['ゲーム', 'ツール', FALLBACK_CATEGORY];
-const getCategory = (work: MicroCMSPortfolio) => {
-  const category = work.category?.[0];
-  return category && categories.includes(category) ? category : FALLBACK_CATEGORY;
-};
-const categoryDescriptions: Record<string, string> = {
-  ゲーム:
-    'ブラウザで遊べるゲームです。1回のプレイ時間の目安を、「ミニゲーム」（数分）、「ミドルゲーム」（30分ほど）のようにタグで示しています。',
-};
-const categorizedWorks = categories
-  .map((name) => ({
-    name,
-    works: portfolioResponse.contents.filter((work) => getCategory(work) === name),
-  }))
-  .filter(({ works }) => works.length > 0)
-  .map((category) => ({ ...category, tags: [...new Set(category.works.flatMap(getWorkTags))] }));
+const MAX_WORKS_PER_CATEGORY = 6;
+const categorizedWorks = await getCategorizedWorks();
 ---
 
 <BaseLayout
@@ -48,18 +25,18 @@ const categorizedWorks = categories
       <span class="page-label">PORTFOLIO</span>
       <h1>制作物</h1>
       {
-        categorizedWorks.map(({ name, works, tags }) => (
-          <section>
+        categorizedWorks.map(({ name, slug, href, works }) => (
+          <section class="work-category">
             <h2>{name}</h2>
-            {categoryDescriptions[name] && (
-              <p class="category-description">{categoryDescriptions[name]}</p>
-            )}
-            {tags.length > 0 && <FilterButtons label={`${name}をタグで絞り込む`} options={tags} />}
+            <CategoryDescription category={slug} />
             <div class="project-grid">
-              {works.map((work) => (
+              {works.slice(0, MAX_WORKS_PER_CATEGORY).map((work) => (
                 <WorkCard work={work} />
               ))}
             </div>
+            <a href={href} class="category-link">
+              {name}をすべて見る →
+            </a>
           </section>
         ))
       }
@@ -71,12 +48,22 @@ const categorizedWorks = categories
 </BaseLayout>
 
 <style>
-  .category-description {
-    max-width: 45rem;
-    margin: 0 auto 1.25rem;
-    color: var(--text-muted);
-    text-align: center;
-    text-wrap: balance;
-    word-break: auto-phrase;
+  .work-category {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .category-link {
+    align-self: flex-end;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .category-link:hover {
+    text-decoration: underline;
   }
 </style>
