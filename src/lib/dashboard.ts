@@ -1,7 +1,8 @@
 import lunarMonths from '@/data/lunar-months.json';
 
 export interface CalendarInfo {
-  dateStr: string;
+  /** 2026年12月26日 */
+  longDate: string;
   month: number;
   day: number;
   weekday: string;
@@ -77,7 +78,7 @@ export function getCalendarInfo(inputDate: Date = new Date()): CalendarInfo {
   const days = ['日', '月', '火', '水', '木', '金', '土'];
   const dayStr = days[date.getDay()];
 
-  const dateStr = `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')} (${dayStr})`;
+  const longDate = `${y}年${String(m).padStart(2, '0')}月${String(d).padStart(2, '0')}日`;
 
   // 12星座 (Western Zodiac)
   const zodiacs = [
@@ -134,7 +135,7 @@ export function getCalendarInfo(inputDate: Date = new Date()): CalendarInfo {
   const shichijuniko = solarPentads[Math.floor(solarLongitude / 5)];
 
   return {
-    dateStr,
+    longDate,
     month: m,
     day: d,
     weekday: dayStr,

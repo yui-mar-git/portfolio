@@ -15,16 +15,12 @@
       <span data-calendar="condition">天気を取得中</span>
       <span data-calendar="temperature"></span>
     </span>
-    <span class="calendar-toggle-label">詳細 ▲</span>
+    <span class="calendar-toggle-label">拡大 ▲</span>
   </button>
 
   <div id="today-calendar-detail" class="calendar-detail" hidden>
+    <button type="button" class="calendar-close" aria-label="今日の暦と天気を閉じる">×</button>
     <p class="calendar-month" data-calendar="date"></p>
-    <fieldset class="place-picker">
-      <legend>天気の場所</legend>
-      <select class="place-select" name="country" aria-label="国・地域"></select>
-      <select class="place-select" name="place" aria-label="都道府県・都市"></select>
-    </fieldset>
     <dl class="calendar-detail-list">
       <dt>暦</dt>
       <dd data-calendar="almanac"></dd>
@@ -39,11 +35,15 @@
       <dt>PM2.5</dt>
       <dd data-calendar="air"></dd>
     </dl>
+    <div class="place-picker" role="group" aria-label="天気の場所">
+      <select class="place-select" name="country" aria-label="国・地域"></select>
+      <select class="place-select" name="place" aria-label="都道府県・都市"></select>
+    </div>
     <p class="calendar-note">
-      天気と大気の値は、Open-Meteo の API
-      から取得した予報で、時刻は現地の時刻です。「自動」では、アクセス元に近い場所を選びます。カードの×で消すと、ブラウザを終了するまで表示しません。画面上部の天気のボタンを押すと、また表示します。
+      天気と大気の値は、Open-Meteo の API から取得した<span data-calendar="place">各地</span
+      >の予報で、時刻は現地の時刻です。
     </p>
-    <button type="button" class="calendar-detail-close">閉じる ▼</button>
+    <button type="button" class="calendar-shrink-button">縮小 ▼</button>
   </div>
 </aside>
 
@@ -161,7 +161,6 @@
       4px 4px 0 -1px var(--calendar-behind),
       4px 4px 0 0 var(--calendar-edge),
       0 10px 24px rgb(0 0 0 / 35%);
-    cursor: pointer;
   }
 
   .calendar-detail .calendar-month {
@@ -170,7 +169,7 @@
   }
 
   .calendar-toggle-label,
-  .calendar-detail-close {
+  .calendar-shrink-button {
     color: var(--text-muted);
     font: inherit;
     font-size: 0.75rem;
@@ -181,9 +180,9 @@
     margin-top: 0.3rem;
   }
 
-  .calendar-detail-close {
-    width: 100%;
+  .calendar-shrink-button {
     min-height: 44px;
+    padding: 0 1.25rem;
     background: none;
     border: 0;
     cursor: pointer;
@@ -191,7 +190,7 @@
 
   .calendar-page:focus-visible,
   .calendar-close:focus-visible,
-  .calendar-detail-close:focus-visible {
+  .calendar-shrink-button:focus-visible {
     outline: 2px solid var(--text-main);
     outline-offset: 2px;
   }
@@ -221,33 +220,30 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
-    margin: 0;
-    padding: 0.9rem 1.1rem 0;
-    text-align: left;
-    border: 0;
-    cursor: default;
+    padding: 0.8rem 1.1rem 0;
   }
 
-  .place-picker legend {
-    float: left;
-    grid-column: 1 / -1;
-    padding: 0;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-
+  /* ブラウザ標準の矢印は右端に寄り、位置を変えられないため、同じ形の三角を背景に描く */
   .place-select {
     min-width: 0;
-    min-height: 44px;
-    padding: 0.25rem 0.5rem;
+    height: 34px;
+    padding: 0 1.4rem 0 0.6rem;
     color: var(--text-main);
     font: inherit;
-
-    /* iPhone は 16px より小さい入力欄を押すと画面を拡大するため、16px にする */
-    font-size: 1rem;
-    background: var(--bg-color);
-    border: 1px solid var(--primary);
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    background-color: var(--bg-color);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+      linear-gradient(-45deg, transparent 50%, var(--text-muted) 50%);
+    background-repeat: no-repeat;
+    background-position:
+      right 0.95rem center,
+      right 0.65rem center;
+    background-size: 0.3rem 0.3rem;
+    border: 1px solid var(--calendar-edge);
     border-radius: 6px;
+    appearance: none;
   }
 
   .place-select:focus-visible {
@@ -257,7 +253,15 @@
 
   .place-select:disabled {
     color: var(--text-muted);
+    background-image: none;
     opacity: 1;
+  }
+
+  /* iPhone は 16px より小さい入力欄を押すと画面を拡大するため、指で操作する端末では 16px にする */
+  @media (pointer: coarse) {
+    .place-select {
+      font-size: 1rem;
+    }
   }
 
   .calendar-note {
@@ -320,15 +324,45 @@
   const toggleButton = document.querySelector<HTMLButtonElement>('.calendar-toggle');
 
   if (calendar) {
-    let isReady = false;
+    let collapseDetail: (() => void) | undefined;
+    let isShown = false;
+    let motion: Animation | undefined;
 
-    const setCalendarShown = (isShown: boolean) => {
-      // 消している人には天気の取得が無駄になるため、最初に表示するときに準備する
-      if (isShown && !isReady) {
-        setUpCalendar(calendar, () => closeCalendar());
-        isReady = true;
+    // 消したカレンダーを天気のボタンから戻せると分かるよう、ボタンに吸い込まれ、ボタンから出てくる動きにする
+    const moveCalendar = (isOpening: boolean) => {
+      motion?.cancel();
+      calendar.hidden = false;
+      const isMotionReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!toggleButton || isMotionReduced) {
+        calendar.hidden = !isOpening;
+        if (!isOpening) collapseDetail?.();
+        return;
       }
-      calendar.hidden = !isShown;
+
+      const card = calendar.getBoundingClientRect();
+      const button = toggleButton.getBoundingClientRect();
+      const x = button.left + button.width / 2 - (card.left + card.width / 2);
+      const y = button.top + button.height / 2 - (card.top + card.height / 2);
+      const inButton = { transform: `translate(${x}px, ${y}px) scale(0.1)`, opacity: 0.3 };
+      const inPlace = { transform: 'none', opacity: 1 };
+      motion = calendar.animate(isOpening ? [inButton, inPlace] : [inPlace, inButton], {
+        duration: 350,
+        easing: isOpening ? 'ease-out' : 'ease-in',
+        // 動き終わってから隠すまでの一瞬に、元の位置へ戻って見えるのを防ぐ
+        fill: 'forwards',
+      });
+      motion.onfinish = () => {
+        calendar.hidden = !isOpening;
+        motion?.cancel();
+        // 詳細を開いたまま消しても、次は小さなカードから始める
+        if (!isOpening) collapseDetail?.();
+      };
+    };
+
+    const setCalendarShown = (shouldShow: boolean) => {
+      isShown = shouldShow;
+      // 消している人には天気の取得が無駄になるため、最初に表示するときに準備する
+      if (isShown) collapseDetail ??= setUpCalendar(calendar, () => closeCalendar());
       toggleButton?.setAttribute('aria-pressed', String(isShown));
     };
 
@@ -337,47 +371,61 @@
     const closeCalendar = () => {
       document.cookie = `${closedCookie}; ${cookieAttributes}`;
       setCalendarShown(false);
+      moveCalendar(false);
       toggleButton?.focus({ preventScroll: true });
     };
 
     toggleButton?.addEventListener('click', () => {
-      if (!calendar.hidden) {
+      if (isShown) {
         closeCalendar();
         return;
       }
       document.cookie = `${closedCookie}; max-age=0; ${cookieAttributes}`;
       setCalendarShown(true);
+      moveCalendar(true);
     });
 
     setCalendarShown(!document.cookie.split('; ').includes(closedCookie));
+    calendar.hidden = !isShown;
   }
 
+  /** 中身を準備し、詳細を閉じる関数を返す */
   function setUpCalendar(root: HTMLElement, onClose: () => void) {
     const pageButton = root.querySelector<HTMLButtonElement>('.calendar-page');
     const detail = root.querySelector<HTMLElement>('.calendar-detail');
-    const closeButton = root.querySelector<HTMLButtonElement>('.calendar-close');
-    const detailCloseButton = root.querySelector<HTMLButtonElement>('.calendar-detail-close');
+    const closeButtons = root.querySelectorAll<HTMLButtonElement>('.calendar-close');
+    const shrinkButton = root.querySelector<HTMLButtonElement>('.calendar-shrink-button');
 
     function setText(name: string, text: string) {
-      const element = root.querySelector(`[data-calendar="${name}"]`);
-      if (element) element.textContent = text;
+      root.querySelectorAll(`[data-calendar="${name}"]`).forEach((element) => {
+        element.textContent = text;
+      });
     }
 
-    // 詳細はカードに重なるため、キーボードの操作位置も、開いたら詳細側へ、閉じたらカードへ移す
     function setDetailOpen(isOpen: boolean) {
-      if (!detail || detail.hidden === !isOpen) return;
+      if (!detail) return;
       detail.hidden = !isOpen;
       // カードの×が、重ねた詳細の端からはみ出して見えるのを防ぐ
-      if (closeButton) closeButton.hidden = isOpen;
+      closeButtons[0].hidden = isOpen;
       pageButton?.setAttribute('aria-expanded', String(isOpen));
-      (isOpen ? detailCloseButton : pageButton)?.focus({ preventScroll: true });
+    }
+
+    // 詳細はカードに重なるため、キーボードの操作位置も、開いたら詳細側へ、戻したらカードへ移す
+    function openDetail() {
+      setDetailOpen(true);
+      shrinkButton?.focus({ preventScroll: true });
+    }
+
+    function returnToCard() {
+      setDetailOpen(false);
+      pageButton?.focus({ preventScroll: true });
     }
 
     const today = getCalendarInfo();
     setText('month', `${today.month}月`);
     setText('day', String(today.day));
     setText('weekday', [`${today.weekday}曜日`, today.rokuyo].filter(Boolean).join('・'));
-    setText('date', `${today.month}月${today.day}日 ${today.weekday}曜日 ${today.zodiac}`);
+    setText('date', `${today.longDate} ${today.weekday}曜日 ${today.zodiac}`);
     setText('almanac', [today.kanshi, today.rokuyo].filter(Boolean).join('・'));
     setText('season', `${today.nijushisekki}・${today.shichijuniko}`);
 
@@ -398,12 +446,12 @@
         current = result;
         const { place, weather, air } = result;
         setText('place', place.name);
-        setText('condition', weather?.noonCond ?? unavailable);
+        setText('condition', weather?.currentCond ?? unavailable);
         setText('temperature', weather ? `${weather.max}℃ / ${weather.min}℃` : '');
         setText(
           'forecast',
           weather
-            ? `6時 ${weather.mornCond}\n12時 ${weather.noonCond}\n18時 ${weather.eveCond}`
+            ? weather.upcoming.map(({ time, cond }) => `${time} ${cond}`).join('\n')
             : unavailable,
         );
         setText('sky', [weather?.sunset, moonStr].filter(Boolean).join('・'));
@@ -424,15 +472,16 @@
       const { weatherCountries } = await import('@/lib/weatherPlaces');
       const { place, isAuto } = current;
       const countryCode = isAuto ? '' : place.id.split('-')[0];
-      const places = weatherCountries.find(({ code }) => code === countryCode)?.places ?? [place];
+      const country = weatherCountries.find(({ code }) => code === countryCode);
+      const places = country?.places ?? [{ id: '', name: '地域' }];
 
       countrySelect.replaceChildren(
-        new Option('自動', ''),
+        new Option(isAuto ? '国' : '自動に戻す', ''),
         ...weatherCountries.map(({ code, name }) => new Option(name, code)),
       );
       countrySelect.value = countryCode;
       placeSelect.replaceChildren(...places.map(({ id, name }) => new Option(name, id)));
-      placeSelect.value = place.id;
+      placeSelect.value = isAuto ? '' : place.id;
       placeSelect.disabled = isAuto;
     }
 
@@ -453,19 +502,18 @@
     void showWeather(getLocalWeather());
 
     pageButton?.addEventListener('click', () => {
-      setDetailOpen(true);
+      openDetail();
       void updatePicker();
     });
-    // 「閉じる」だけでなく、場所の選択欄を除いて、詳細のどこを押しても閉じられるようにする
-    detail?.addEventListener('click', ({ target }) => {
-      if (target instanceof Element && target.closest('.place-picker')) return;
-      setDetailOpen(false);
-    });
+    // 場所を選ぶときに誤って戻らないよう、「縮小」を押したときだけカードに戻す
+    shrinkButton?.addEventListener('click', returnToCard);
 
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') setDetailOpen(false);
+      if (event.key === 'Escape' && !detail?.hidden) returnToCard();
     });
 
-    closeButton?.addEventListener('click', onClose);
+    closeButtons.forEach((button) => button.addEventListener('click', onClose));
+
+    return () => setDetailOpen(false);
   }
 </script>

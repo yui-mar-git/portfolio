@@ -1,14 +1,13 @@
 // src/lib/dashboardService.ts
-import { getCalendarInfo } from '@/lib/dashboard';
 import { getOpenMeteoUrl, type WeatherDataType } from '@/lib/openMeteo';
 import type { WeatherPlace, WeatherPlaceSelection } from '@/lib/weatherPlaces';
 
 interface Weather {
   max: number;
   min: number;
-  mornCond: string;
-  noonCond: string;
-  eveCond: string;
+  currentCond: string;
+  /** いまより先の、6時間ごとの予報3つ */
+  upcoming: { time: string; cond: string }[];
   uvIndex: number;
   uvLabel: string;
   sunset: string;
@@ -17,6 +16,24 @@ interface Weather {
 interface AirQuality {
   pm25: number;
   pm25Label: string;
+}
+
+/** Open-Meteo の応答のうち、使う項目。時刻はすべて、その場所の現地時刻 */
+interface Forecast {
+  utc_offset_seconds: number;
+  hourly: { time: string[]; weathercode: number[] };
+  daily: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    uv_index_max: number[];
+    sunset: string[];
+  };
+}
+
+interface FetchedWeather extends WeatherPlaceSelection {
+  forecast: Forecast | null;
+  air: AirQuality | null;
 }
 
 export interface LocalWeather extends WeatherPlaceSelection {
@@ -80,49 +97,76 @@ async function fetchAirQuality(place: WeatherPlace): Promise<AirQuality | null> 
   }
 }
 
-async function fetchWeather(place: WeatherPlace): Promise<Weather | null> {
+async function fetchForecast(place: WeatherPlace): Promise<Forecast | null> {
   try {
-    const { daily, hourly } = await fetchWeatherData('forecast', place);
-    const uvIndex = Math.round(daily.uv_index_max[0] * 100) / 100;
-    return {
-      max: Math.round(daily.temperature_2m_max[0]),
-      min: Math.round(daily.temperature_2m_min[0]),
-      mornCond: parseWmoCode(hourly.weathercode[6]),
-      noonCond: parseWmoCode(hourly.weathercode[12]),
-      eveCond: parseWmoCode(hourly.weathercode[18]),
-      uvIndex,
-      uvLabel: getUvLabel(uvIndex),
-      sunset: daily.sunset[0].split('T')[1].slice(0, 5),
-    };
+    const { utc_offset_seconds, hourly, daily } = await fetchWeatherData('forecast', place);
+    return { utc_offset_seconds, hourly, daily };
   } catch (err) {
     console.warn('Weather APIの取得に失敗しました:', err);
     return null;
   }
 }
 
-const CACHE_KEY = 'local_weather_cache_v1';
+const HOUR = 60 * 60 * 1000;
+const FORECAST_INTERVAL = 6 * HOUR;
 
-function readCache(): LocalWeather | null {
+/** 予報の中から、その場所の「いま」に合う値を取り出す */
+function pickWeather({ utc_offset_seconds, hourly, daily }: Forecast): Weather {
+  // 現地時刻を UTC とみなした値にし、toISOString() で API と同じ書式の現地時刻を得る
+  const localNow = Date.now() + utc_offset_seconds * 1000;
+  const toLocalTime = (time: number) => new Date(time).toISOString();
+
+  const getCondition = (time: number) => {
+    const hour = `${toLocalTime(time).slice(0, 13)}:00`;
+    return parseWmoCode(hourly.weathercode[hourly.time.indexOf(hour)]);
+  };
+  const lastSlot = Math.floor(localNow / FORECAST_INTERVAL) * FORECAST_INTERVAL;
+  const upcoming = [1, 2, 3].map((step) => {
+    const time = lastSlot + step * FORECAST_INTERVAL;
+    return { time: toLocalTime(time).slice(11, 16), cond: getCondition(time) };
+  });
+
+  const today = daily.time.indexOf(toLocalTime(localNow).slice(0, 10));
+  const uvIndex = Math.round(daily.uv_index_max[today] * 100) / 100;
+  return {
+    max: Math.round(daily.temperature_2m_max[today]),
+    min: Math.round(daily.temperature_2m_min[today]),
+    currentCond: getCondition(localNow),
+    upcoming,
+    uvIndex,
+    uvLabel: getUvLabel(uvIndex),
+    sunset: daily.sunset[today].slice(11, 16),
+  };
+}
+
+const toLocalWeather = ({ forecast, ...rest }: FetchedWeather): LocalWeather => ({
+  ...rest,
+  weather: forecast && pickWeather(forecast),
+});
+
+const CACHE_KEY = 'local_weather_cache_v2';
+const CACHE_LIFETIME = 3 * HOUR;
+
+function readCache(): FetchedWeather | null {
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
-    return cached?.dateKey === getCalendarInfo().dateStr ? cached.data : null;
+    return cached && Date.now() - cached.fetchedAt < CACHE_LIFETIME ? cached.data : null;
   } catch {
     return null;
   }
 }
 
-async function loadWeather(selection: WeatherPlaceSelection): Promise<LocalWeather> {
-  const [weather, air] = await Promise.all([
-    fetchWeather(selection.place),
+async function loadWeather(selection: WeatherPlaceSelection): Promise<FetchedWeather> {
+  const [forecast, air] = await Promise.all([
+    fetchForecast(selection.place),
     fetchAirQuality(selection.place),
   ]);
-  const data = { ...selection, weather, air };
+  const data = { ...selection, forecast, air };
 
   try {
     // 取得に失敗した結果は残さず、次に見たときに取り直す
-    if (weather && air) {
-      const dateKey = getCalendarInfo().dateStr;
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ dateKey, data }));
+    if (forecast && air) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ fetchedAt: Date.now(), data }));
     } else {
       localStorage.removeItem(CACHE_KEY);
     }
@@ -139,14 +183,14 @@ async function requestPlace(init?: RequestInit): Promise<WeatherPlaceSelection> 
   return res.json();
 }
 
-/** 選んだ場所（選んでいなければアクセス元に近い場所）の天気。同じ日のうちは、一度取った値を使う */
+/** 選んだ場所（選んでいなければアクセス元に近い場所）の天気。一度取った予報は、3時間使い回す */
 export async function getLocalWeather(): Promise<LocalWeather> {
-  return readCache() ?? loadWeather(await requestPlace());
+  return toLocalWeather(readCache() ?? (await loadWeather(await requestPlace())));
 }
 
 /** 場所を選び直して、その天気を返す。空文字を渡すと、自動の判定に戻す */
 export async function selectWeatherPlace(placeId: string): Promise<LocalWeather> {
   const body = new FormData();
   body.set('place', placeId);
-  return loadWeather(await requestPlace({ method: 'POST', body }));
+  return toLocalWeather(await loadWeather(await requestPlace({ method: 'POST', body })));
 }
