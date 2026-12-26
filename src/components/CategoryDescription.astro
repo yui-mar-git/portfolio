@@ -1,6 +1,4 @@
 ---
-import { devices, gameLengths } from '@/lib/workTags';
-
 interface Props {
   /** カテゴリの slug */
   category: string;
@@ -11,43 +9,19 @@ const { category } = Astro.props;
 
 {
   category === 'games' && (
-    <div class="category-description">
-      <p>
-        ブラウザで遊べるゲームです。タグは、1回のプレイ時間の目安と、対応している端末を表します。
-      </p>
-      <ul>
-        {gameLengths.map(({ tag, playTime }) => (
-          <li>
-            {tag}：{playTime}
-          </li>
-        ))}
-        {devices.map(({ tag, device }) => (
-          <li>
-            {tag}：{device}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <p class="category-description">
+      ブラウザで遊べるゲームです。タグは、1回のプレイ時間の目安と、対応している端末を表します。
+    </p>
   )
 }
 
 <style>
   .category-description {
-    width: fit-content;
-    max-width: 100%;
-    margin: 0 auto 1.5rem;
+    margin: 0 0 1.5rem;
     color: var(--text-muted);
     line-height: 1.8;
-    text-align: left;
-  }
-
-  .category-description p {
-    margin: 0 0 0.25rem;
+    text-align: center;
+    text-wrap: balance;
     word-break: auto-phrase;
-  }
-
-  .category-description ul {
-    margin: 0;
-    padding-left: 1.5rem;
   }
 </style>
