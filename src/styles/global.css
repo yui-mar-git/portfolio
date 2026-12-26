@@ -1074,9 +1074,6 @@ footer {
   justify-content: center;
   color: var(--text-main);
   transition: transform 0.3s ease;
-  order: 2;
-
-  /* Desktop: after nav */
 }
 
 .theme-toggle:hover {
@@ -1113,13 +1110,6 @@ footer {
     text-align: center;
   }
 
-  .theme-toggle {
-    order: 2;
-
-    /* rightmost */
-    margin-left: auto;
-    margin-right: 1rem;
-  }
 }
 
 /* �X�L���E�c�[���̃O���b�h���C�A�E�g */
