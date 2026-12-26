@@ -83,6 +83,11 @@
     cursor: pointer;
   }
 
+  /* 拡大した画面の後ろから、小さいカードの端がのぞくのを防ぐ */
+  .calendar-page[aria-expanded='true'] {
+    visibility: hidden;
+  }
+
   .calendar-month {
     width: 100%;
     padding: 0.4rem 0;
@@ -159,10 +164,7 @@
     background: var(--calendar-front);
     border: 1px solid var(--primary);
     border-radius: 6px;
-    box-shadow:
-      4px 4px 0 -1px var(--calendar-behind),
-      4px 4px 0 0 var(--calendar-edge),
-      0 10px 24px rgb(0 0 0 / 35%);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 35%);
   }
 
   .calendar-detail .calendar-month {
