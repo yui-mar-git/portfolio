@@ -1,36 +1,30 @@
----
-import { lawFields } from '@/lib/lawArticle';
+<section class="law-tool" aria-label="日替わりの条文">
+  <div class="law-days">
+    <button type="button" class="law-day-button" data-step="-1">← 前の日</button>
+    <h2 class="law-date" aria-live="polite"></h2>
+    <button type="button" class="law-day-button" data-step="1" disabled>次の日 →</button>
+  </div>
 
-const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
----
+  <div class="law-card" aria-busy="true">
+    <p class="law-status" role="status">条文を取得しています。</p>
+    <div class="law-articles"></div>
+  </div>
 
-<section class="law-tool" aria-label="ランダム条文">
-  <fieldset class="law-fields">
-    <legend>分野</legend>
-    {
-      fieldOptions.map(({ id, name }, index) => (
-        <label class="law-field">
-          <input type="radio" name="law-field" value={id} checked={index === 0} />
-          <span>{name}</span>
-        </label>
-      ))
-    }
-  </fieldset>
-
-  <button type="button" class="law-draw-button">別の条文を出す</button>
-
-  <div class="law-card" aria-live="polite" aria-busy="true">
-    <p class="law-status">条文を取得しています。</p>
-    <div class="law-article" hidden>
-      <h2 class="law-article-title"></h2>
+  <template>
+    <article class="law-article">
+      <h3 class="law-article-title"></h3>
       <p class="law-article-caption"></p>
       <div class="law-article-lines"></div>
+      <details class="law-article-rest">
+        <summary></summary>
+        <div class="law-article-lines"></div>
+      </details>
       <p class="law-omission">この条文には表や図があります。続きは原文をご覧ください。</p>
       <a class="law-source-link" target="_blank" rel="noopener noreferrer"
         >原文を e-Gov法令検索で見る</a
       >
-    </div>
-  </div>
+    </article>
+  </template>
 
   <p class="law-note">
     ※
@@ -45,33 +39,26 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
     padding-top: 0;
   }
 
-  .law-fields {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .law-fields legend {
-    margin-inline: auto;
-    padding: 0 0 0.5rem;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-
-  .law-field input {
-    position: absolute;
-    opacity: 0;
-  }
-
-  .law-field span {
+  .law-days {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .law-date {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: center;
+  }
+
+  .law-day-button {
+    flex-shrink: 0;
     min-height: 44px;
-    padding: 0.25rem 1.1rem;
+    padding: 0.25rem 1rem;
+    color: var(--text-main);
+    font: inherit;
     font-size: 0.9rem;
     font-weight: 600;
     background: rgb(99 102 241 / 10%);
@@ -80,33 +67,14 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
     cursor: pointer;
   }
 
-  .law-field input:checked + span {
-    color: #fff;
-    background: var(--primary);
-  }
-
-  .law-draw-button {
-    display: block;
-    min-height: 48px;
-    margin: 1.25rem auto;
-    padding: 0.5rem 2rem;
-    color: #fff;
-    font: inherit;
-    font-weight: 700;
-    background: var(--primary);
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .law-draw-button:disabled {
-    opacity: 0.6;
-    cursor: progress;
+  .law-day-button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 
   .law-card {
     min-height: 16rem;
-    padding: 1.5rem;
+    padding: 0 1.5rem;
     background: rgb(99 102 241 / 10%);
     border: 1px solid var(--primary);
     border-radius: 10px;
@@ -114,12 +82,21 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
 
   .law-status {
     margin: 0;
+    padding: 1.5rem 0;
     color: var(--text-muted);
+  }
+
+  .law-article {
+    padding: 1.5rem 0;
+  }
+
+  .law-article + .law-article {
+    border-top: 1px solid var(--border-color);
   }
 
   .law-article-title {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     text-align: left;
   }
 
@@ -129,7 +106,7 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
   }
 
   .law-article-lines {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
     line-height: 1.9;
   }
 
@@ -155,16 +132,23 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
     overflow-wrap: anywhere;
   }
 
+  .law-article-rest summary {
+    padding: 0.6rem 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   .law-omission {
-    margin: 1rem 0 0;
+    margin: 0.75rem 0 0;
     color: var(--text-muted);
     font-size: 0.9rem;
   }
 
   .law-source-link {
     display: inline-block;
-    margin-top: 1rem;
-    padding: 0.5rem 0;
+    margin-top: 0.5rem;
+    padding: 0.6rem 0;
     color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
     font-size: 0.95rem;
     font-weight: 600;
@@ -177,22 +161,36 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
     line-height: 1.7;
   }
 
-  .law-field input:focus-visible + span,
-  .law-draw-button:focus-visible,
+  .law-day-button:focus-visible,
+  .law-article-rest summary:focus-visible,
   .law-source-link:focus-visible {
     outline: 2px solid var(--text-main);
     outline-offset: 2px;
   }
 
   @media (width <= 600px) {
+    .law-date {
+      font-size: 1.05rem;
+    }
+
+    .law-day-button {
+      padding-inline: 0.6rem;
+    }
+
     .law-card {
-      padding: 1.1rem;
+      padding-inline: 1.1rem;
     }
   }
 </style>
 
 <script>
-  import { drawArticle, type LawArticle, type LawLine } from '@/lib/lawArticle';
+  import { getDailyArticles, type LawArticle, type LawLine } from '@/lib/lawArticle';
+
+  const HISTORY_DAYS = 7;
+  /** これより長い条文は、続きを折りたたむ */
+  const VISIBLE_LINES = 3;
+  const DAY = 24 * 60 * 60 * 1000;
+  const JST_OFFSET = 9 * 60 * 60 * 1000;
 
   const tool = document.querySelector<HTMLElement>('.law-tool');
   if (tool) setUpTool(tool);
@@ -214,44 +212,74 @@ const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
     return line;
   }
 
+  function createArticle(template: HTMLTemplateElement, article: LawArticle): Node {
+    const content = template.content.cloneNode(true) as DocumentFragment;
+    const find = <T extends HTMLElement>(selector: string) => content.querySelector<T>(selector)!;
+    const lines = article.lines.map(createLine);
+    const restLines = lines.splice(VISIBLE_LINES);
+
+    find('.law-article-title').textContent = `${article.lawName} ${article.title}`;
+    find('.law-article-caption').textContent = article.caption;
+    find('.law-article-lines').replaceChildren(...lines);
+    find('.law-article-rest').hidden = restLines.length === 0;
+    find('.law-article-rest summary').textContent = '続きを表示';
+    find('.law-article-rest .law-article-lines').replaceChildren(...restLines);
+    find('.law-omission').hidden = !article.hasOmission;
+    find<HTMLAnchorElement>('.law-source-link').href = article.sourceUrl;
+    return content;
+  }
+
   function setUpTool(root: HTMLElement) {
     const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-    const drawButton = find<HTMLButtonElement>('.law-draw-button');
     const card = find('.law-card');
     const status = find('.law-status');
-    const articleArea = find('.law-article');
+    const articleList = find('.law-articles');
+    const template = find<HTMLTemplateElement>('template');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.law-day-button')];
+    // 日本時間を UTC とみなした値にして、日付だけを取り出す
+    const today = Date.now() + JST_OFFSET;
+    let daysAgo = 0;
 
-    function showArticle(article: LawArticle) {
-      find('.law-article-title').textContent = `${article.lawName} ${article.title}`;
-      find('.law-article-caption').textContent = article.caption;
-      find('.law-article-lines').replaceChildren(...article.lines.map(createLine));
-      find('.law-omission').hidden = !article.hasOmission;
-      find<HTMLAnchorElement>('.law-source-link').href = article.sourceUrl;
-      articleArea.hidden = false;
-      status.hidden = true;
-    }
+    async function showDay() {
+      const requested = daysAgo;
+      const day = new Date(today - requested * DAY);
+      const dateText = day.toLocaleDateString('ja-JP', {
+        timeZone: 'UTC',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'short',
+      });
+      find('.law-date').textContent = requested === 0 ? `今日 ${dateText}` : dateText;
+      buttons.forEach((button) => {
+        const next = requested - Number(button.dataset.step);
+        button.disabled = next < 0 || next > HISTORY_DAYS;
+      });
 
-    async function draw() {
-      const fieldId = find<HTMLInputElement>('[name="law-field"]:checked').value;
-      drawButton.disabled = true;
       card.setAttribute('aria-busy', 'true');
+      status.hidden = false;
+      status.textContent = '条文を取得しています。';
+      articleList.replaceChildren();
       try {
-        showArticle(await drawArticle(fieldId));
+        const articles = await getDailyArticles(day.toISOString().slice(0, 10));
+        // 取得を待つ間に別の日へ移っていたら、古い日の条文は出さない
+        if (requested !== daysAgo) return;
+        articleList.replaceChildren(...articles.map((article) => createArticle(template, article)));
+        status.hidden = true;
       } catch (error) {
+        if (requested !== daysAgo) return;
         console.warn('Law fetch notice:', error);
-        articleArea.hidden = true;
-        status.hidden = false;
-        status.textContent = '条文を取得できませんでした。少し待ってから、もう一度押してください。';
-      } finally {
-        drawButton.disabled = false;
-        card.setAttribute('aria-busy', 'false');
+        status.textContent =
+          '条文を取得できませんでした。少し待ってから、ページを読み込み直してください。';
       }
+      card.setAttribute('aria-busy', 'false');
     }
 
-    drawButton.addEventListener('click', draw);
-    root.querySelectorAll('[name="law-field"]').forEach((input) => {
-      input.addEventListener('change', draw);
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        daysAgo -= Number(button.dataset.step);
+        void showDay();
+      });
     });
-    void draw();
+    void showDay();
   }
 </script>
