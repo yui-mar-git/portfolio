@@ -1,4 +1,6 @@
 import type { APIRoute } from 'astro';
+import { getOpenMeteoUrl } from '@/lib/openMeteo';
+import { DEFAULT_PLACE_ID, findPlace } from '@/lib/weatherPlaces';
 
 export const prerender = false;
 
@@ -9,18 +11,16 @@ export const prerender = false;
 export const GET: APIRoute = async ({ request }) => {
   try {
     const url = new URL(request.url);
-    const type = url.searchParams.get('type') || 'forecast';
-
-    let targetUrl = '';
-    if (type === 'air') {
-      targetUrl =
-        'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.6895&longitude=139.6917&current=pm2_5';
-    } else {
-      targetUrl =
-        'https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&daily=weathercode,temperature_2m_max,temperature_2m_min,uv_index_max,sunset&hourly=weathercode&timezone=Asia%2FTokyo';
+    const type = url.searchParams.get('type') === 'air' ? 'air' : 'forecast';
+    const place = findPlace(url.searchParams.get('place') ?? DEFAULT_PLACE_ID);
+    if (!place) {
+      return new Response(JSON.stringify({ error: 'Unknown place' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
     }
 
-    const response = await fetch(targetUrl, {
+    const response = await fetch(getOpenMeteoUrl(type, place), {
       headers: {
         'User-Agent': 'Portfolio-WeatherProxy/1.0',
       },

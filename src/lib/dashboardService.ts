@@ -1,35 +1,28 @@
 // src/lib/dashboardService.ts
 import { getCalendarInfo } from '@/lib/dashboard';
-import fallbackData from '@/data/dashboard.json';
+import { getOpenMeteoUrl, type WeatherDataType } from '@/lib/openMeteo';
+import type { WeatherPlace, WeatherPlaceSelection } from '@/lib/weatherPlaces';
 
-export interface FullDashboardData {
-  // Layer A: 100%保証データ
-  dateStr: string;
-  month: number;
-  day: number;
-  weekday: string;
-  zodiac: string;
-  kanshi: string;
-  rokuyo: string;
-  nijushisekki: string;
-  shichijuniko: string;
-
-  // Layer B: 外部連携データ
-  weather: {
-    max: number;
-    min: number;
-    mornCond: string;
-    noonCond: string;
-    eveCond: string;
-    uvIndex: number;
-    uvLabel: string;
-  };
-  air: {
-    pm25: number;
-    pm25Label: string;
-  };
+interface Weather {
+  max: number;
+  min: number;
+  mornCond: string;
+  noonCond: string;
+  eveCond: string;
+  uvIndex: number;
+  uvLabel: string;
   sunset: string;
-  moonStr: string;
+}
+
+interface AirQuality {
+  pm25: number;
+  pm25Label: string;
+}
+
+export interface LocalWeather extends WeatherPlaceSelection {
+  /** 取得できなかったときは null */
+  weather: Weather | null;
+  air: AirQuality | null;
 }
 
 // WMOコード変換 (アイコン絵文字付き)
@@ -62,192 +55,98 @@ function getPm25Label(pm25: number): string {
   return '高い';
 }
 
-/**
- * Cloudflare Workers Weather Proxy 経由で大気質 (PM2.5) を取得
- */
-async function fetchAirQuality(): Promise<FullDashboardData['air']> {
+// サイトの API を優先し、失敗したら Open-Meteo から直接取る
+async function fetchWeatherData(type: WeatherDataType, place: WeatherPlace) {
+  const directUrl = getOpenMeteoUrl(type, place);
+  let res: Response;
   try {
-    const directUrl =
-      'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.6895&longitude=139.6917&current=pm2_5';
-    // プロキシ優先、失敗時はダイレクト通信
-    let res: Response;
-    try {
-      res = await fetch('/api/weather?type=air');
-      if (!res.ok) res = await fetch(directUrl);
-    } catch {
-      res = await fetch(directUrl);
-    }
+    res = await fetch(`/api/weather?type=${type}&place=${place.id}`);
+    if (!res.ok) res = await fetch(directUrl);
+  } catch {
+    res = await fetch(directUrl);
+  }
+  if (!res.ok) throw new Error(`Weather API status: ${res.status}`);
+  return res.json();
+}
 
-    if (!res.ok) throw new Error(`Air Quality API status: ${res.status}`);
-    const data = await res.json();
-
-    const pm25 = Math.round((data.current?.pm2_5 ?? fallbackData.air.pm25) * 10) / 10;
-    return {
-      pm25,
-      pm25Label: getPm25Label(pm25),
-    };
+async function fetchAirQuality(place: WeatherPlace): Promise<AirQuality | null> {
+  try {
+    const data = await fetchWeatherData('air', place);
+    const pm25 = Math.round(data.current.pm2_5 * 10) / 10;
+    return { pm25, pm25Label: getPm25Label(pm25) };
   } catch (err) {
     console.warn('Air Quality APIの取得に失敗しました:', err);
-    return {
-      pm25: fallbackData.air.pm25,
-      pm25Label: fallbackData.air.pm25Label,
-    };
+    return null;
   }
 }
 
-/**
- * Cloudflare Workers Weather Proxy 経由で天気予報・気温・UVインデックス・日没時刻を取得
- */
-async function fetchWeatherDetails() {
+async function fetchWeather(place: WeatherPlace): Promise<Weather | null> {
   try {
-    const directUrl =
-      'https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&daily=weathercode,temperature_2m_max,temperature_2m_min,uv_index_max,sunset&hourly=weathercode&timezone=Asia%2FTokyo';
-    let res: Response;
-    try {
-      res = await fetch('/api/weather?type=forecast');
-      if (!res.ok) res = await fetch(directUrl);
-    } catch {
-      res = await fetch(directUrl);
-    }
-
-    if (!res.ok) throw new Error(`Weather API status: ${res.status}`);
-    const data = await res.json();
-
-    const max = Math.round(data.daily?.temperature_2m_max?.[0] ?? fallbackData.weather.max);
-    const min = Math.round(data.daily?.temperature_2m_min?.[0] ?? fallbackData.weather.min);
-    const rawUv = data.daily?.uv_index_max?.[0] ?? fallbackData.weather.uvIndex;
-    const uvIndex = Math.round(rawUv * 100) / 100;
-
-    const hourlyCodes: number[] = data.hourly?.weathercode || [];
-    const mornCode = hourlyCodes[6] ?? 0;
-    const noonCode = hourlyCodes[12] ?? 0;
-    const eveCode = hourlyCodes[18] ?? 0;
-
-    let sunset = fallbackData.sunset;
-    const sunsetRaw = data.daily?.sunset?.[0];
-    if (sunsetRaw && typeof sunsetRaw === 'string') {
-      const parts = sunsetRaw.split('T');
-      if (parts[1]) {
-        sunset = parts[1].substring(0, 5);
-      }
-    }
-
+    const { daily, hourly } = await fetchWeatherData('forecast', place);
+    const uvIndex = Math.round(daily.uv_index_max[0] * 100) / 100;
     return {
-      max,
-      min,
-      mornCond: parseWmoCode(mornCode),
-      noonCond: parseWmoCode(noonCode),
-      eveCond: parseWmoCode(eveCode),
+      max: Math.round(daily.temperature_2m_max[0]),
+      min: Math.round(daily.temperature_2m_min[0]),
+      mornCond: parseWmoCode(hourly.weathercode[6]),
+      noonCond: parseWmoCode(hourly.weathercode[12]),
+      eveCond: parseWmoCode(hourly.weathercode[18]),
       uvIndex,
       uvLabel: getUvLabel(uvIndex),
-      sunset,
+      sunset: daily.sunset[0].split('T')[1].slice(0, 5),
     };
   } catch (err) {
     console.warn('Weather APIの取得に失敗しました:', err);
-    return {
-      max: fallbackData.weather.max,
-      min: fallbackData.weather.min,
-      mornCond: fallbackData.weather.mornCond,
-      noonCond: fallbackData.weather.noonCond,
-      eveCond: fallbackData.weather.eveCond,
-      uvIndex: fallbackData.weather.uvIndex,
-      uvLabel: fallbackData.weather.uvLabel,
-      sunset: fallbackData.sunset,
-    };
+    return null;
   }
 }
 
-/**
- * 2層構造ダッシュボード統合データ取得関数
- */
-export async function getFullDashboardData(): Promise<FullDashboardData> {
-  const cal = getCalendarInfo();
-  const todayKey = cal.dateStr;
+const CACHE_KEY = 'local_weather_cache_v1';
 
-  let layerBData: {
-    weather: FullDashboardData['weather'];
-    air: FullDashboardData['air'];
-    sunset: string;
-  } | null = null;
+function readCache(): LocalWeather | null {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
+    return cached?.dateKey === getCalendarInfo().dateStr ? cached.data : null;
+  } catch {
+    return null;
+  }
+}
 
-  if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-      const cachedStr = localStorage.getItem('dashboard_layer_b_cache_v4');
-      if (cachedStr) {
-        const cached = JSON.parse(cachedStr);
-        if (
-          cached &&
-          cached.dateKey === todayKey &&
-          cached.data?.weather?.uvIndex !== undefined &&
-          cached.data?.air?.pm25 !== undefined
-        ) {
-          layerBData = cached.data;
-        }
-      }
-    } catch {
-      // ignore
+async function loadWeather(selection: WeatherPlaceSelection): Promise<LocalWeather> {
+  const [weather, air] = await Promise.all([
+    fetchWeather(selection.place),
+    fetchAirQuality(selection.place),
+  ]);
+  const data = { ...selection, weather, air };
+
+  try {
+    // 取得に失敗した結果は残さず、次に見たときに取り直す
+    if (weather && air) {
+      const dateKey = getCalendarInfo().dateStr;
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ dateKey, data }));
+    } else {
+      localStorage.removeItem(CACHE_KEY);
     }
+  } catch {
+    // 保存できない設定のブラウザでは、毎回取得する
   }
 
-  if (!layerBData) {
-    const [weatherRes, airRes] = await Promise.all([
-      fetchWeatherDetails(),
-      fetchAirQuality(),
-    ]);
+  return data;
+}
 
-    layerBData = {
-      weather: {
-        max: weatherRes.max,
-        min: weatherRes.min,
-        mornCond: weatherRes.mornCond,
-        noonCond: weatherRes.noonCond,
-        eveCond: weatherRes.eveCond,
-        uvIndex: weatherRes.uvIndex ?? fallbackData.weather.uvIndex,
-        uvLabel: weatherRes.uvLabel ?? fallbackData.weather.uvLabel,
-      },
-      air: {
-        pm25: airRes.pm25 ?? fallbackData.air.pm25,
-        pm25Label: airRes.pm25Label ?? fallbackData.air.pm25Label,
-      },
-      sunset: weatherRes.sunset,
-    };
+async function requestPlace(init?: RequestInit): Promise<WeatherPlaceSelection> {
+  const res = await fetch('/api/weather-place', init);
+  if (!res.ok) throw new Error(`Weather place API status: ${res.status}`);
+  return res.json();
+}
 
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        localStorage.setItem(
-          'dashboard_layer_b_cache_v4',
-          JSON.stringify({ dateKey: todayKey, data: layerBData })
-        );
-      } catch {
-        // ignore
-      }
-    }
-  }
+/** 選んだ場所（選んでいなければアクセス元に近い場所）の天気。同じ日のうちは、一度取った値を使う */
+export async function getLocalWeather(): Promise<LocalWeather> {
+  return readCache() ?? loadWeather(await requestPlace());
+}
 
-  return {
-    dateStr: cal.dateStr,
-    month: cal.month,
-    day: cal.day,
-    weekday: cal.weekday,
-    zodiac: cal.zodiac,
-    kanshi: cal.kanshi,
-    rokuyo: cal.rokuyo,
-    nijushisekki: cal.nijushisekki,
-    shichijuniko: cal.shichijuniko,
-    weather: {
-      max: layerBData.weather?.max ?? fallbackData.weather.max,
-      min: layerBData.weather?.min ?? fallbackData.weather.min,
-      mornCond: layerBData.weather?.mornCond ?? fallbackData.weather.mornCond,
-      noonCond: layerBData.weather?.noonCond ?? fallbackData.weather.noonCond,
-      eveCond: layerBData.weather?.eveCond ?? fallbackData.weather.eveCond,
-      uvIndex: layerBData.weather?.uvIndex ?? fallbackData.weather.uvIndex,
-      uvLabel: layerBData.weather?.uvLabel ?? fallbackData.weather.uvLabel,
-    },
-    air: {
-      pm25: layerBData.air?.pm25 ?? fallbackData.air.pm25,
-      pm25Label: layerBData.air?.pm25Label ?? fallbackData.air.pm25Label,
-    },
-    sunset: layerBData.sunset ?? fallbackData.sunset,
-    moonStr: fallbackData.moonStr,
-  };
+/** 場所を選び直して、その天気を返す。空文字を渡すと、自動の判定に戻す */
+export async function selectWeatherPlace(placeId: string): Promise<LocalWeather> {
+  const body = new FormData();
+  body.set('place', placeId);
+  return loadWeather(await requestPlace({ method: 'POST', body }));
 }
