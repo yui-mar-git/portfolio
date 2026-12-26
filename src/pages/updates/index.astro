@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import UpdateList from '@/components/UpdateList.astro';
+import { getUpdates } from '@/lib/updates';
+
+const updates = await getUpdates();
+const years = [...new Set(updates.map(({ date }) => date.slice(0, 4)))];
+---
+
+<BaseLayout
+  title="Updates"
+  pageId="updates"
+  description="このサイトに追加したものや、直したところの一覧です。"
+>
+  <Header activeId="updates" />
+
+  <main class="container">
+    <article>
+      <Breadcrumb current="更新履歴" />
+      <span class="page-label">UPDATES</span>
+      <h1>更新履歴</h1>
+      {
+        years.map((year) => (
+          <section class="updates-by-year">
+            <h2>{year}年</h2>
+            <UpdateList updates={updates.filter(({ date }) => date.startsWith(year))} />
+          </section>
+        ))
+      }
+      {updates.length === 0 && <p class="empty-message">更新履歴はまだありません。</p>}
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .updates-by-year {
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+</style>

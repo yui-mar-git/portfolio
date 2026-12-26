@@ -1,0 +1,64 @@
+---
+import type { Update } from '@/lib/updates';
+
+interface Props {
+  updates: Update[];
+}
+
+const { updates } = Astro.props;
+---
+
+<ul class="update-list">
+  {
+    updates.map(({ date, content, url }) => (
+      <li>
+        <time datetime={date}>{date}</time>
+        {url ? <a href={url}>{content}</a> : <span>{content}</span>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .update-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+  }
+
+  .update-list li {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.85rem 0;
+    line-height: 1.6;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .update-list time {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: calc(1.6 / 0.9);
+  }
+
+  .update-list a {
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-weight: 600;
+  }
+
+  .update-list span {
+    color: var(--text-main);
+  }
+
+  @media (width <= 600px) {
+    .update-list li {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .update-list time {
+      font-size: 0.8rem;
+    }
+  }
+</style>
