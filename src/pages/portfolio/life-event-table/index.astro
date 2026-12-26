@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import ProductionNote from '@/components/ProductionNote.astro';
+import LifeEventTable from '@/components/portfolio/LifeEventTable.astro';
+import { fetchMicroCMS } from '@/lib/microcms';
+import { nl2br } from '@/lib/html';
+import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
+
+const { contents } = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio', {
+  limit: '100',
+});
+const work = contents.find(({ url }) => url?.includes('/life-event-table/'));
+const title = work?.title ?? 'ライフイベント表';
+const description =
+  work?.description ??
+  '家族の年齢と、結婚や入学、住宅の購入などの予定を、年ごとの表にするツールです。';
+
+const techStack = [
+  { category: '言語', items: 'TypeScript' },
+  { category: 'データの保存', items: 'localStorage（ブラウザの中）' },
+];
+---
+
+<BaseLayout title={title} pageId="life-event-table" description={description.replace(/\s+/g, ' ')}>
+  <Header activeId="portfolio" />
+
+  <main class="container">
+    <article>
+      <Breadcrumb parentId="portfolio" current={title} />
+      <span class="page-label">LIFE EVENT TABLE</span>
+      <h1>{title}</h1>
+      <p class="tool-page-description" set:html={nl2br(description)} />
+
+      <LifeEventTable />
+
+      <section class="project-details">
+        {work?.production_note && <ProductionNote html={work.production_note} />}
+        <h2>使用技術</h2>
+        <table class="tech-table">
+          <tbody>
+            {
+              techStack.map(({ category, items }) => (
+                <tr>
+                  <th>{category}</th>
+                  <td>{items}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .tool-page-description {
+    max-width: 45rem;
+    margin: 0 auto 2rem;
+    color: var(--text-muted);
+    text-align: center;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+</style>
