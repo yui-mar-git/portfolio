@@ -27,12 +27,29 @@ interface CashItem {
   endYear: number;
 }
 
+/** アセットアロケーションでの分け方。この順に並べる */
+export const assetClasses = [
+  { key: 'deposits', label: '預貯金' },
+  { key: 'domesticBonds', label: '国内債券' },
+  { key: 'domesticStocks', label: '国内株式' },
+  { key: 'foreignBonds', label: '外国債券' },
+  { key: 'foreignStocks', label: '外国株式' },
+  { key: 'others', label: 'その他（不動産・金など）' },
+] as const;
+
+type AssetClass = (typeof assetClasses)[number]['key'];
+
 /** 資産・負債 */
 interface BalanceItem {
   id: string;
   name: string;
   /** 万円 */
   amount: number;
+}
+
+interface Asset extends BalanceItem {
+  /** 空のときは、アセットアロケーションに入れない */
+  assetClass?: AssetClass | '';
 }
 
 export interface LifePlan {
@@ -46,8 +63,10 @@ export interface LifePlan {
   savings: number;
   /** 金融資産残高の変動率（%） */
   savingsRate: number;
-  assets: BalanceItem[];
+  assets: Asset[];
   debts: BalanceItem[];
+  /** 自分で決めた、資産の種類ごとの目標の割合（%） */
+  targets: Record<AssetClass, number>;
 }
 
 export type ListName = 'members' | 'events' | 'incomes' | 'expenses' | 'assets' | 'debts';
@@ -88,6 +107,10 @@ export function createSamplePlan(startYear: number): LifePlan {
     endYear: 0,
   });
   const createBalanceItem = (name: string, amount: number) => ({ id: createId(), name, amount });
+  const createAsset = (name: string, amount: number, assetClass: Asset['assetClass'] = '') => ({
+    ...createBalanceItem(name, amount),
+    assetClass,
+  });
 
   return {
     span: 10,
@@ -118,15 +141,23 @@ export function createSamplePlan(startYear: number): LifePlan {
     savings: 400,
     savingsRate: 1,
     assets: [
-      createBalanceItem('普通預金', 200),
-      createBalanceItem('定期預金', 100),
-      createBalanceItem('投資信託', 60),
-      createBalanceItem('上場株式', 40),
-      createBalanceItem('生命保険（解約返戻金相当額）', 30),
-      createBalanceItem('不動産', 0),
-      createBalanceItem('その他（動産など）', 70),
+      createAsset('普通預金', 200, 'deposits'),
+      createAsset('定期預金', 100, 'deposits'),
+      createAsset('投資信託（外国株式）', 60, 'foreignStocks'),
+      createAsset('上場株式', 40, 'domesticStocks'),
+      createAsset('生命保険（解約返戻金相当額）', 30),
+      createAsset('不動産', 0),
+      createAsset('その他（動産など）', 70),
     ],
     debts: [createBalanceItem('住宅ローン', 0), createBalanceItem('自動車ローン', 60)],
+    targets: {
+      deposits: 50,
+      domesticBonds: 10,
+      domesticStocks: 10,
+      foreignBonds: 10,
+      foreignStocks: 10,
+      others: 10,
+    },
   };
 }
 
@@ -140,6 +171,14 @@ export const createEmptyPlan = (span: number): LifePlan => ({
   savingsRate: 0,
   assets: [],
   debts: [],
+  targets: {
+    deposits: 0,
+    domesticBonds: 0,
+    domesticStocks: 0,
+    foreignBonds: 0,
+    foreignStocks: 0,
+    others: 0,
+  },
 });
 
 export function loadPlan(): Partial<LifePlan> | null {
@@ -268,4 +307,23 @@ export function getBalanceSheetRows({ assets, debts }: LifePlan): CellValue[][] 
     ]),
     ['資産合計', totalAssets, '負債・純資産合計', totalAssets],
   ];
+}
+
+const roundToTenth = (value: number) => Math.round(value * 10) / 10;
+
+/** 1行は［種類, 金額, 現在の割合, 目標の割合, 差（ポイント）］。最後の行は合計 */
+export function getAllocation({ assets, targets }: LifePlan) {
+  const classified = assets.filter(({ assetClass }) => assetClass);
+  const total = getTotalAmount(classified);
+  const targetTotal = roundToTenth(sum(assetClasses.map(({ key }) => targets[key])));
+
+  const rows: CellValue[][] = assetClasses.map(({ key, label }) => {
+    const amount = getTotalAmount(classified.filter(({ assetClass }) => assetClass === key));
+    const target = targets[key];
+    if (total === 0) return [label, amount, '－', `${target}%`, '－'];
+    const share = roundToTenth((amount / total) * 100);
+    return [label, amount, `${share}%`, `${target}%`, roundToTenth(share - target)];
+  });
+  rows.push(['合計', total, total === 0 ? '－' : '100%', `${targetTotal}%`, '']);
+  return { rows, total, targetTotal };
 }
