@@ -26,11 +26,10 @@ interface WorkTag {
   slug: string;
 }
 
-/** microCMS の「タグ」は1行の文字なので、「、」か「,」で区切ると複数付けられるようにする */
+/** microCMS の「タグ」は1行の文字なので、「、」「,」か空白で区切ると複数付けられるようにする */
 export const getWorkTags = ({ tags }: MicroCMSPortfolio): WorkTag[] =>
   (tags ?? '')
-    .split(/[、,]/)
-    .map((name) => name.trim())
+    .split(/[、,\s]+/)
     .filter(Boolean)
     .map((name) => ({
       name,
