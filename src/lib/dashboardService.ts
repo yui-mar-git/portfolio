@@ -21,7 +21,7 @@ interface AirQuality {
 /** Open-Meteo の応答のうち、使う項目。時刻はすべて、その場所の現地時刻 */
 interface Forecast {
   utc_offset_seconds: number;
-  hourly: { time: string[]; weathercode: number[] };
+  hourly: { time: string[]; weather_code: number[] };
   daily: {
     time: string[];
     temperature_2m_max: number[];
@@ -77,7 +77,7 @@ async function fetchWeatherData(type: WeatherDataType, place: WeatherPlace) {
   const directUrl = getOpenMeteoUrl(type, place);
   let res: Response;
   try {
-    res = await fetch(`/api/weather?type=${type}&place=${place.id}`);
+    res = await fetch(`/api/weather?place=${place.id}&type=${type}`);
     if (!res.ok) res = await fetch(directUrl);
   } catch {
     res = await fetch(directUrl);
@@ -118,7 +118,7 @@ function pickWeather({ utc_offset_seconds, hourly, daily }: Forecast): Weather {
 
   const getCondition = (time: number) => {
     const hour = `${toLocalTime(time).slice(0, 13)}:00`;
-    return parseWmoCode(hourly.weathercode[hourly.time.indexOf(hour)]);
+    return parseWmoCode(hourly.weather_code[hourly.time.indexOf(hour)]);
   };
   const lastSlot = Math.floor(localNow / FORECAST_INTERVAL) * FORECAST_INTERVAL;
   const upcoming = [1, 2, 3].map((step) => {
@@ -144,7 +144,7 @@ const toLocalWeather = ({ forecast, ...rest }: FetchedWeather): LocalWeather => 
   weather: forecast && pickWeather(forecast),
 });
 
-const CACHE_KEY = 'local_weather_cache_v2';
+const CACHE_KEY = 'local_weather_cache_v3';
 const CACHE_LIFETIME = 3 * HOUR;
 
 function readCache(): FetchedWeather | null {
