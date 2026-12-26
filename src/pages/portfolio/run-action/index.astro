@@ -1,6 +1,7 @@
 ---
 import GameLayout from '../../../layouts/GameLayout.astro';
 import RunActionUI from '../../../components/portfolio/RunActionUI.astro';
+import { gameTitles } from '../../../data/games';
 import { fetchMicroCMS } from '../../../lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/microcms';
 
@@ -16,37 +17,16 @@ const learningThemes = [
   'requestAnimationFrameによるメインループ',
   '物理演算（重力・ジャンプ）の基礎',
 ];
-
-const materialCategories = [
-  {
-    category: '画像素材',
-    items: [{ name: 'いらすとや', url: 'https://www.irasutoya.com/' }],
-  },
-  {
-    category: 'フォント',
-    items: [
-      { name: 'Google Fonts（SIL Open Font License 1.1）', url: 'https://fonts.google.com/' },
-    ],
-  },
-  {
-    category: 'SE・BGM',
-    items: [
-      { name: '魔王魂', url: 'https://maou.audio/' },
-      { name: '効果音ラボ', url: 'https://soundeffect-lab.info/' },
-    ],
-  },
-];
 ---
 
 <GameLayout
-  title={projectData?.title ?? '横スクロールアクション'}
+  title={projectData?.title ?? gameTitles['run-action']}
   pageId="run-action"
   pageLabel="ACTION GAME"
   projectData={projectData}
   descriptionFallback=""
   techStack={techStack}
   learningThemes={learningThemes}
-  materialCategories={materialCategories}
   hasRetire={true}
 >
   <RunActionUI gameTitle={projectData?.title} />

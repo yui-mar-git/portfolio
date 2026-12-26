@@ -866,6 +866,7 @@ footer p {
 }
 
 .tech-table th {
+  word-break: keep-all;
   width: 30%;
   font-weight: bold;
 }
@@ -879,13 +880,6 @@ footer p {
 }
 
 /* 1列目（素材名）の幅を調整 */
-
-.credits-empty td {
-  text-align: center;
-  padding: 2rem 1rem;
-  font-style: italic;
-  opacity: 0.6;
-}
 
 .credits-table tbody td {
   padding: 1rem;

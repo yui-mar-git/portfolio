@@ -3,118 +3,30 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
+import { gameTitles, type GameId } from '@/data/games';
+import { allMaterialGroups, type MaterialPlace } from '@/data/materials';
+import { fetchMicroCMS } from '@/lib/microcms';
+import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 
-const credits = [
-  {
-    name: '魔王魂',
-    author: '魔王魂',
-    url: 'https://maou.audio/',
-    usage: '制作物のゲーム各種',
-    license: '無料素材',
-    category: ['SE', 'SE・BGM'],
-  },
-  {
-    name: '効果音ラボ',
-    author: '効果音ラボ',
-    url: 'https://soundeffect-lab.info/',
-    usage: '制作物のゲーム各種',
-    license: '無料素材',
-    category: ['SE', 'SE・BGM'],
-  },
-  {
-    name: 'PANICPUMPKIN',
-    author: 'PANICPUMPKIN（ぱにぱむ）',
-    url: 'http://pansound.com/panicpumpkin/',
-    usage: 'スコアアタックミニゲーム（ステータス上昇・下降SE）',
-    license: '無料素材',
-    category: ['SE', 'SE・BGM'],
-  },
-  {
-    name: 'いらすとや',
-    author: 'いらすとや',
-    url: 'https://www.irasutoya.com/',
-    usage: '制作物のゲーム各種',
-    license: '無料素材',
-    category: ['画像', '画像・イラスト'],
-  },
-  {
-    name: 'Google Fonts',
-    author: 'Google Fonts',
-    url: 'https://fonts.google.com/',
-    usage: 'Webサイト全般',
-    license: 'SIL Open Font License 1.1',
-    category: ['フォント'],
-  },
-  {
-    name: 'Inter',
-    author: 'Google Fonts',
-    url: 'https://fonts.google.com/specimen/Inter',
-    usage: 'サイト全体',
-    license: 'SIL Open Font License',
-    category: ['フォント'],
-  },
-  {
-    name: 'Simple Icons',
-    author: 'Simple Icons',
-    url: 'https://simpleicons.org/',
-    usage: 'フッターのSNSアイコン',
-    license: 'CC0 1.0 Universal',
-    category: ['アイコン'],
-  },
-  // 備忘録ページの各サービスのロゴは Simple Icons ではなく各社の公式ロゴ
-  {
-    name: 'Zenn ロゴ',
-    author: '© Classmethod, Inc.',
-    usage: '備忘録ページ',
-    license: 'Classmethod, Inc. の商標',
-    category: ['アイコン'],
-  },
-  {
-    name: 'note ロゴ',
-    author: '© note inc.',
-    usage: '備忘録ページ',
-    license: 'note inc. の商標',
-    category: ['アイコン'],
-  },
-  {
-    name: 'Qiita ロゴ',
-    author: '© Qiita Inc.',
-    usage: '備忘録ページ',
-    license: 'Qiita Inc. の商標',
-    category: ['アイコン'],
-  },
-  {
-    name: 'Phaser 3',
-    author: '© Photon Storm Ltd.',
-    url: 'https://phaser.io/',
-    usage: 'タワーディフェンス・レトロシューティング',
-    license: 'MIT License',
-    category: ['ライブラリ'],
-  },
-];
+/** 使用箇所に並べる数の上限。超えた分は「ほか○件」とまとめる */
+const MAX_PLACES = 3;
 
-const categories = [
-  {
-    label: '画像',
-    fullLabel: '画像・イラスト',
-    emptyMsg: '現在、画像・イラストは使用していません。',
-  },
-  { label: 'フォント', fullLabel: 'フォント', emptyMsg: '現在、フォントは使用していません。' },
-  { label: 'SE', fullLabel: 'SE・BGM', emptyMsg: '現在、SE・BGMは使用していません。' },
-  { label: 'アイコン', fullLabel: 'アイコン', emptyMsg: '現在、アイコンは使用していません。' },
-  {
-    label: 'ライブラリ',
-    fullLabel: 'ライブラリ',
-    emptyMsg: '現在、外部ライブラリは使用していません。',
-  },
-];
+const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
 
-const getItemsByCategory = (label: string, fullLabel: string) => {
-  return credits.filter((item) =>
-    item.category.some(
-      (cat) => cat.includes(label) || fullLabel.includes(cat) || label.includes(cat),
-    ),
-  );
+const { contents: works } = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>(
+  'portfolio',
+  { limit: '100' },
+);
+
+const isGame = (place: MaterialPlace): place is GameId => place in gameTitles;
+
+const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
+  if (isGame(place)) {
+    const work = works.find(({ url }) => url?.includes(`/${place}/`));
+    return { label: work?.title ?? gameTitles[place], href: `${base}/portfolio/${place}/` };
+  }
+  if (place === 'notes') return { label: '備忘録', href: `${base}/notes/` };
+  return { label: place === 'footer' ? 'フッターのSNSアイコン' : 'サイト全体' };
 };
 ---
 
@@ -139,61 +51,58 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
       </section>
 
       {
-        categories.map((cat) => {
-          const items = getItemsByCategory(cat.label, cat.fullLabel);
-          return (
-            <section>
-              <h2>{cat.fullLabel}</h2>
-              <div
-                class="credits-table-container"
-                role="region"
-                aria-label={`${cat.fullLabel}の一覧`}
-                tabindex="0"
-              >
-                <table class="credits-table">
-                  <thead>
+        allMaterialGroups.map(({ category, items }) => (
+          <section>
+            <h2>{category}</h2>
+            <div
+              class="credits-table-container"
+              role="region"
+              aria-label={`${category}の一覧`}
+              tabindex="0"
+            >
+              <table class="credits-table">
+                <thead>
+                  <tr>
+                    <th>素材名</th>
+                    <th>提供元</th>
+                    <th>使用箇所</th>
+                    <th>ライセンス</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
                     <tr>
-                      <th>素材名</th>
-                      <th>提供元</th>
-                      <th>使用箇所</th>
-                      <th>ライセンス</th>
+                      <td>{item.name}</td>
+                      <td>
+                        {item.url ? (
+                          <a href={item.url} target="_blank" rel="noopener noreferrer">
+                            {item.author}
+                          </a>
+                        ) : (
+                          item.author
+                        )}
+                      </td>
+                      <td>
+                        <ul class="material-places">
+                          {item.usedIn
+                            .slice(0, MAX_PLACES)
+                            .map(getPlace)
+                            .map(({ label, href }) => (
+                              <li>{href ? <a href={href}>{label}</a> : label}</li>
+                            ))}
+                          {item.usedIn.length > MAX_PLACES && (
+                            <li>ほか{item.usedIn.length - MAX_PLACES}件</li>
+                          )}
+                        </ul>
+                      </td>
+                      <td>{item.license ?? '利用規約に準拠'}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {items.length > 0 ? (
-                      items.map((item) => (
-                        <tr>
-                          <td>{item.name || '-'}</td>
-                          <td>
-                            {item.author && item.url ? (
-                              <a href={item.url} target="_blank" rel="noopener noreferrer">
-                                {item.author}
-                              </a>
-                            ) : item.url ? (
-                              <a href={item.url} target="_blank" rel="noopener noreferrer">
-                                リンク
-                              </a>
-                            ) : (
-                              item.author || '-'
-                            )}
-                          </td>
-                          <td>{item.usage || '-'}</td>
-                          <td>{item.license || '-'}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr class="credits-empty">
-                        <td colspan="4" class="empty-td">
-                          {cat.emptyMsg}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          );
-        })
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))
       }
     </article>
   </main>
@@ -202,15 +111,19 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
 </BaseLayout>
 
 <style>
-  .empty-td {
-    text-align: center;
-    padding: 20px;
-    color: var(--text-muted);
-  }
-
   /* 共通の罫線は白の半透明で、明るい配色では見えないため、配色に合わせて切り替わる色にする */
   .credits-table thead th {
     border-bottom-color: var(--border-color);
+  }
+
+  .material-places {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .material-places li + li {
+    margin-top: 0.4rem;
   }
 
   /* 狭い画面では4列を押し込まず、表の幅を保って横にスライドさせる */
@@ -223,7 +136,7 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
   /* スマートフォンでは3列目の頭が画面の右端に見える幅にし、横に続きがあることを伝える */
   @media (width <= 600px) {
     .credits-table {
-      min-width: 630px;
+      min-width: 650px;
     }
 
     .credits-table th,
@@ -237,8 +150,9 @@ const getItemsByCategory = (label: string, fullLabel: string) => {
       min-width: 0;
     }
 
+    /* 12文字のゲーム名が1行に収まる幅 */
     .credits-table th:nth-child(3) {
-      width: 190px;
+      width: 210px;
     }
   }
 </style>

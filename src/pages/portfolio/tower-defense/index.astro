@@ -1,6 +1,7 @@
 ---
 import GameLayout from '../../../layouts/GameLayout.astro';
 import TowerDefenseUI from '../../../components/portfolio/TowerDefenseUI.astro';
+import { gameTitles } from '../../../data/games';
 import { fetchMicroCMS } from '../../../lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/microcms';
 
@@ -18,37 +19,16 @@ const learningThemes = [
   'Arcade Physics による衝突判定と状態管理',
   'WAVE進行とコスト・ゴールドの資源設計',
 ];
-
-const materialCategories = [
-  {
-    category: '画像素材',
-    items: [{ name: 'いらすとや', url: 'https://www.irasutoya.com/' }],
-  },
-  {
-    category: 'フォント',
-    items: [
-      { name: 'Google Fonts（SIL Open Font License 1.1）', url: 'https://fonts.google.com/' },
-    ],
-  },
-  {
-    category: 'SE・BGM',
-    items: [
-      { name: '魔王魂', url: 'https://maou.audio/' },
-      { name: '効果音ラボ', url: 'https://soundeffect-lab.info/' },
-    ],
-  },
-];
 ---
 
 <GameLayout
-  title={projectData?.title ?? 'タワーディフェンス'}
+  title={projectData?.title ?? gameTitles['tower-defense']}
   pageId="tower-defense"
   pageLabel="DEFENSE GAME"
   projectData={projectData}
   descriptionFallback=""
   techStack={techStack}
   learningThemes={learningThemes}
-  materialCategories={materialCategories}
   hasConfig={true}
   hasHowToPlay={true}
 >
