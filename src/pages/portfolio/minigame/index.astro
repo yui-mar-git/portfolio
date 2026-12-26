@@ -1,6 +1,7 @@
 ---
 import GameLayout from '@/layouts/GameLayout.astro';
 import MinigameUI from '@/components/portfolio/MinigameUI.astro';
+import { gameTitles } from '@/data/games';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 
@@ -13,34 +14,16 @@ const techStack = [
 ];
 
 const learningThemes = ['DOM操作とイベントリスナー', 'setIntervalによるタイマー処理'];
-
-const materialCategories = [
-  {
-    category: 'フォント',
-    items: [
-      { name: 'Google Fonts（SIL Open Font License 1.1）', url: 'https://fonts.google.com/' },
-    ],
-  },
-  {
-    category: 'SE・BGM',
-    items: [
-      { name: '魔王魂', url: 'https://maou.audio/' },
-      { name: '効果音ラボ', url: 'https://soundeffect-lab.info/' },
-      { name: 'PANICPUMPKIN', url: 'http://pansound.com/panicpumpkin/' },
-    ],
-  },
-];
 ---
 
 <GameLayout
-  title={projectData?.title ?? 'タップでスコアアタック！'}
+  title={projectData?.title ?? gameTitles.minigame}
   pageId="minigame"
   pageLabel="MINIGAME"
   projectData={projectData}
   descriptionFallback=""
   techStack={techStack}
   learningThemes={learningThemes}
-  materialCategories={materialCategories}
   hasRetire={true}
 >
   <MinigameUI gameTitle={projectData?.title} />

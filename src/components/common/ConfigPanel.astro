@@ -1,14 +1,13 @@
 ---
-// src/components/common/ConfigPanel.astro
+import MaterialLinks from '../MaterialLinks.astro';
+import type { MaterialGroup } from '../../data/materials';
+
 interface Props {
   hasHowToPlay?: boolean;
-  materialCategories?: Array<{
-    category: string;
-    items: Array<{ name: string; url: string }>;
-  }>;
+  materialGroups?: MaterialGroup[];
 }
 
-const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
+const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
 ---
 
 <div id="modal-overlay" class="modal-overlay"></div>
@@ -71,20 +70,12 @@ const { hasHowToPlay = true, materialCategories = [] } = Astro.props;
   <button class="modal-close-x-btn" id="close-credits-btn-x" aria-label="閉じる">&times;</button>
   <h3>クレジット・使用素材</h3>
   <div class="howto-content credits-content">
-    <p>本ゲームは、以下の素材をお借りして制作しています。</p>
+    <p>本ゲームは、以下の素材を、各提供元の利用規約に準拠して使用しています。</p>
     <ul class="credits-list">
       {
-        materialCategories.map((mat) => (
+        materialGroups.map(({ category, items }) => (
           <li>
-            <strong>{mat.category}:</strong>{' '}
-            {mat.items.map((item, index) => (
-              <span>
-                <a href={item.url} target="_blank" rel="noopener noreferrer">
-                  {item.name}
-                </a>
-                {index < mat.items.length - 1 ? ' / ' : ''}
-              </span>
-            ))}
+            <strong>{category}:</strong> <MaterialLinks items={items} />
           </li>
         ))
       }

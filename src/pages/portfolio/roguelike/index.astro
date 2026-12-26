@@ -2,6 +2,7 @@
 
 import GameLayout from '../../../layouts/GameLayout.astro';
 import RoguelikeUI from '../../../components/portfolio/RoguelikeUI.astro';
+import { gameTitles } from '../../../data/games';
 import { fetchMicroCMS } from '../../../lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/microcms';
 
@@ -18,29 +19,16 @@ const learningThemes = [
   '属性・耐性・状態異常を含むダメージ計算',
   'デッキ構築とランダム生成によるローグライク設計',
 ];
-
-const materialCategories = [
-  { category: '画像素材', items: [{ name: 'いらすとや', url: 'https://www.irasutoya.com/' }] },
-  { category: 'フォント', items: [{ name: 'Google Fonts（SIL Open Font License 1.1）', url: 'https://fonts.google.com/' }] },
-  {
-    category: 'SE・BGM',
-    items: [
-      { name: '魔王魂', url: 'https://maou.audio/' },
-      { name: '効果音ラボ', url: 'https://soundeffect-lab.info/' },
-    ],
-  },
-];
 ---
 
 <GameLayout
-  title={projectData?.title ?? 'ローグライクカードゲーム'}
+  title={projectData?.title ?? gameTitles.roguelike}
   pageId="roguelike"
   pageLabel="ROGUELIKE"
   projectData={projectData}
   descriptionFallback=""
   techStack={techStack}
   learningThemes={learningThemes}
-  materialCategories={materialCategories}
   hasConfig={true}
   hasHowToPlay={true}
 >

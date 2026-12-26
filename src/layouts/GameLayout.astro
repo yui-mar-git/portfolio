@@ -9,31 +9,23 @@ import GameContainer from '../components/common/GameContainer.astro';
 import ProductionNote from '../components/ProductionNote.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
 import { nl2br } from '../lib/html';
+import type { GameId } from '../data/games';
+import { getGameMaterialGroups } from '../data/materials';
+import MaterialLinks from '../components/MaterialLinks.astro';
 
 interface TechItem {
   category: string;
   items: string;
 }
 
-interface MaterialItem {
-  name: string;
-  url: string;
-}
-
-interface MaterialCategory {
-  category: string;
-  items: MaterialItem[];
-}
-
 interface Props {
   title: string;
-  pageId: string;
+  pageId: GameId;
   pageLabel: string;
   projectData?: MicroCMSPortfolio;
   descriptionFallback: string;
   techStack: TechItem[];
   learningThemes: string[];
-  materialCategories: MaterialCategory[];
   hasConfig?: boolean;
   hasHowToPlay?: boolean;
   hasRetire?: boolean;
@@ -46,7 +38,6 @@ const {
   descriptionFallback,
   techStack,
   learningThemes,
-  materialCategories,
   hasConfig = true,
   hasHowToPlay = true,
   hasRetire = false,
@@ -54,6 +45,8 @@ const {
 
 // microCMS の概要は改行を含むことがあるため、1行にまとめて使う
 const pageDescription = projectData?.description.replace(/\s+/g, ' ');
+
+const materialGroups = getGameMaterialGroups(pageId);
 ---
 
 <BaseLayout title={title} pageId={pageId} description={pageDescription}>
@@ -83,7 +76,7 @@ const pageDescription = projectData?.description.replace(/\s+/g, ' ');
           <!-- コンフィグ/クレジット モーダル -->
           {
             hasConfig && (
-              <ConfigPanel hasHowToPlay={hasHowToPlay} materialCategories={materialCategories}>
+              <ConfigPanel hasHowToPlay={hasHowToPlay} materialGroups={materialGroups}>
                 <slot name="config-extra" slot="config-extra" />
               </ConfigPanel>
             )
@@ -260,30 +253,24 @@ const pageDescription = projectData?.description.replace(/\s+/g, ' ');
         </p>
 
         {
-          materialCategories.length > 0 && (
+          materialGroups.length > 0 && (
             <>
               <h2>使用素材</h2>
               <div class="table-responsive">
                 <table class="tech-table">
                   <tbody>
-                    {materialCategories.map((mat) => (
+                    {materialGroups.map(({ category, items }) => (
                       <tr>
-                        <th>{mat.category}</th>
+                        <th>{category}</th>
                         <td>
-                          {mat.items.map((item, index) => (
-                            <span>
-                              <a href={item.url} target="_blank" rel="noopener noreferrer">
-                                {item.name}
-                              </a>
-                              {index < mat.items.length - 1 ? ' / ' : ''}{' '}
-                            </span>
-                          ))}
+                          <MaterialLinks items={items} />
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              <p class="tech-note">※ 各素材の利用規約に準拠しています。</p>
             </>
           )
         }

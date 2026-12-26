@@ -1,0 +1,43 @@
+---
+import type { MaterialGroup } from '@/data/materials';
+
+interface Props {
+  items: MaterialGroup['items'];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="material-links">
+  {
+    items.map(({ name, url, license }) => (
+      <li>
+        {url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {name}
+          </a>
+        ) : (
+          name
+        )}
+        {license && `（${license}）`}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .material-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .material-links li {
+    margin: 0;
+    word-break: auto-phrase;
+  }
+
+  .material-links li + li {
+    margin-top: 0.4rem;
+  }
+</style>
