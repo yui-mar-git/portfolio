@@ -3,11 +3,9 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
-import FilterButtons from '@/components/FilterButtons.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import { AUTHOR_NAME } from '@/lib/site';
-import { getWorkTags } from '@/lib/workTags';
 import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>(
@@ -24,15 +22,14 @@ const getCategory = (work: MicroCMSPortfolio) => {
 };
 const categoryDescriptions: Record<string, string> = {
   ゲーム:
-    'ブラウザで遊べるゲームです。1回のプレイ時間の目安を、「ミニゲーム」（数分）、「ミドルゲーム」（30分ほど）のようにタグで示しています。',
+    'ブラウザで遊べるゲームです。タグは1回のプレイ時間の目安で、「ミニゲーム」は数分、「ミドルゲーム」は30分ほどです。タグを押すと絞り込めます。',
 };
 const categorizedWorks = categories
   .map((name) => ({
     name,
     works: portfolioResponse.contents.filter((work) => getCategory(work) === name),
   }))
-  .filter(({ works }) => works.length > 0)
-  .map((category) => ({ ...category, tags: [...new Set(category.works.flatMap(getWorkTags))] }));
+  .filter(({ works }) => works.length > 0);
 ---
 
 <BaseLayout
@@ -48,13 +45,20 @@ const categorizedWorks = categories
       <span class="page-label">PORTFOLIO</span>
       <h1>制作物</h1>
       {
-        categorizedWorks.map(({ name, works, tags }) => (
-          <section>
+        categorizedWorks.map(({ name, works }) => (
+          <section class="work-category">
             <h2>{name}</h2>
             {categoryDescriptions[name] && (
               <p class="category-description">{categoryDescriptions[name]}</p>
             )}
-            {tags.length > 0 && <FilterButtons label={`${name}をタグで絞り込む`} options={tags} />}
+            <div role="status">
+              <div class="tag-filter" hidden>
+                <p class="tag-filter-text" />
+                <a href="./" class="tag-filter-clear">
+                  絞り込みを解除
+                </a>
+              </div>
+            </div>
             <div class="project-grid">
               {works.map((work) => (
                 <WorkCard work={work} />
@@ -79,4 +83,79 @@ const categorizedWorks = categories
     text-wrap: balance;
     word-break: auto-phrase;
   }
+
+  /* 絞り込んで上に戻ったとき、見出しがヘッダーに隠れないようにする */
+  .work-category {
+    scroll-margin-top: 5rem;
+  }
+
+  .tag-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .tag-filter[hidden] {
+    display: none;
+  }
+
+  .tag-filter-text {
+    margin: 0;
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  .tag-filter-clear {
+    padding: 0.6rem 0;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
 </style>
+
+<script>
+  const sections = document.querySelectorAll<HTMLElement>('.work-category');
+
+  /** URL の ?tag= に合わせて絞り込む。そのタグの制作物がないカテゴリは、すべて表示したままにする */
+  function applyFilter() {
+    const selectedTag = new URLSearchParams(location.search).get('tag');
+
+    sections.forEach((section) => {
+      const cards = [...section.querySelectorAll<HTMLElement>('.work-card')];
+      const matches = cards.filter((card) =>
+        card.dataset.tags?.split(',').some((tag) => tag === selectedTag),
+      );
+      const isFiltered = selectedTag !== null && matches.length > 0;
+
+      cards.forEach((card) => {
+        card.hidden = isFiltered && !matches.includes(card);
+      });
+      section.querySelectorAll<HTMLElement>('.work-card-tag').forEach((link) => {
+        link.ariaCurrent = String(isFiltered && link.dataset.tag === selectedTag);
+      });
+      section.querySelector<HTMLElement>('.tag-filter')!.hidden = !isFiltered;
+      section.querySelector('.tag-filter-text')!.textContent =
+        `「${selectedTag}」で絞り込み中（${matches.length}件）`;
+    });
+  }
+
+  // ページを読み込み直さずに絞り込む。URL も変えるので、ブラウザの「戻る」で元の表示に戻る
+  sections.forEach((section) => {
+    section.addEventListener('click', (event) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
+        '.work-card-tag, .tag-filter-clear',
+      );
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      history.pushState(null, '', link.href);
+      applyFilter();
+      // 上のカードが消えて、別の場所を見ている状態にならないようにする
+      section.scrollIntoView();
+    });
+  });
+  window.addEventListener('popstate', applyFilter);
+  applyFilter();
+</script>
