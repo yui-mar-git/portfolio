@@ -34,7 +34,8 @@
       <dd data-calendar="air"></dd>
     </dl>
     <p class="calendar-note">
-      天気と大気の値は、Open-Meteo の API から取得した東京の予報です。カードの×で消すと、ブラウザを終了するまで表示しません。
+      天気と大気の値は、Open-Meteo の API
+      から取得した東京の予報です。カードの×で消すと、ブラウザを終了するまで表示しません。画面上部の天気のボタンを押すと、また表示します。
     </p>
     <button type="button" class="calendar-detail-close">閉じる ▼</button>
   </div>
@@ -259,14 +260,44 @@
   import { getFullDashboardData } from '@/lib/dashboardService';
 
   const closedCookie = 'today_calendar_closed=1';
+  const cookieAttributes = 'path=/; SameSite=Lax; Secure';
   const calendar = document.querySelector<HTMLElement>('.today-calendar');
-  const isClosed = document.cookie.split('; ').includes(closedCookie);
+  const toggleButton = document.querySelector<HTMLButtonElement>('.calendar-toggle');
 
-  if (calendar && !isClosed) {
-    showCalendar(calendar);
+  if (calendar) {
+    let isReady = false;
+
+    const setCalendarShown = (isShown: boolean) => {
+      // 消している人には天気の取得が無駄になるため、最初に表示するときに準備する
+      if (isShown && !isReady) {
+        setUpCalendar(calendar, () => closeCalendar());
+        isReady = true;
+      }
+      calendar.hidden = !isShown;
+      toggleButton?.setAttribute('aria-pressed', String(isShown));
+    };
+
+    // 期限を付けない Cookie は同じブラウザの全タブで共有され、ブラウザの終了時に消える。
+    // sessionStorage はタブごとに分かれ、別のタブではまた表示されてしまうため使わない
+    const closeCalendar = () => {
+      document.cookie = `${closedCookie}; ${cookieAttributes}`;
+      setCalendarShown(false);
+      toggleButton?.focus({ preventScroll: true });
+    };
+
+    toggleButton?.addEventListener('click', () => {
+      if (!calendar.hidden) {
+        closeCalendar();
+        return;
+      }
+      document.cookie = `${closedCookie}; max-age=0; ${cookieAttributes}`;
+      setCalendarShown(true);
+    });
+
+    setCalendarShown(!document.cookie.split('; ').includes(closedCookie));
   }
 
-  function showCalendar(root: HTMLElement) {
+  function setUpCalendar(root: HTMLElement, onClose: () => void) {
     const pageButton = root.querySelector<HTMLButtonElement>('.calendar-page');
     const detail = root.querySelector<HTMLElement>('.calendar-detail');
     const closeButton = root.querySelector<HTMLButtonElement>('.calendar-close');
@@ -295,9 +326,6 @@
     setText('almanac', [today.kanshi, today.rokuyo].filter(Boolean).join('・'));
     setText('season', `${today.nijushisekki}・${today.shichijuniko}`);
 
-    // 日付はビルド時ではなく見た時点のものを出すため、値を入れ終えてから表示する
-    root.hidden = false;
-
     getFullDashboardData()
       .then(({ weather, air, sunset, moonStr }) => {
         setText('condition', weather.noonCond);
@@ -323,11 +351,6 @@
       if (event.key === 'Escape') setDetailOpen(false);
     });
 
-    // 期限を付けない Cookie は同じブラウザの全タブで共有され、ブラウザの終了時に消える。
-    // sessionStorage はタブごとに分かれ、別のタブではまた表示されてしまうため使わない
-    closeButton?.addEventListener('click', () => {
-      document.cookie = `${closedCookie}; path=/; SameSite=Lax; Secure`;
-      root.hidden = true;
-    });
+    closeButton?.addEventListener('click', onClose);
   }
 </script>
