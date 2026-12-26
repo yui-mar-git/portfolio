@@ -3,7 +3,7 @@ import path from 'path';
 
 // APIs to fetch
 const WEATHER_API =
-  'https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,weathercode&daily=temperature_2m_max,temperature_2m_min,weathercode,uv_index_max&hourly=weathercode&timezone=Asia%2FTokyo';
+  'https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,uv_index_max&hourly=weather_code&timezone=Asia%2FTokyo';
 const AIR_QUALITY_API =
   'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.6895&longitude=139.6917&current=pm2_5';
 const SUNSET_API = (y, m, d) =>
@@ -50,7 +50,7 @@ async function fetchWithRetry(url, retries = 3) {
 async function fetchWeather() {
   const data = await fetchWithRetry(WEATHER_API);
   const currentTemp = data.current.temperature_2m;
-  const currentCond = condMap[data.current.weathercode] || '不明';
+  const currentCond = condMap[data.current.weather_code] || '不明';
   const max = data.daily.temperature_2m_max[0];
   const min = data.daily.temperature_2m_min[0];
   const uvIndex = data.daily.uv_index_max[0];
@@ -69,9 +69,9 @@ async function fetchWeather() {
   const morn = hours.findIndex((t) => t.endsWith('T06:00'));
   const noon = hours.findIndex((t) => t.endsWith('T12:00'));
   const eve = hours.findIndex((t) => t.endsWith('T18:00'));
-  const mornCond = morn >= 0 ? condMap[data.hourly.weathercode[morn]] || '不明' : '';
-  const noonCond = noon >= 0 ? condMap[data.hourly.weathercode[noon]] || '不明' : '';
-  const eveCond = eve >= 0 ? condMap[data.hourly.weathercode[eve]] || '不明' : '';
+  const mornCond = morn >= 0 ? condMap[data.hourly.weather_code[morn]] || '不明' : '';
+  const noonCond = noon >= 0 ? condMap[data.hourly.weather_code[noon]] || '不明' : '';
+  const eveCond = eve >= 0 ? condMap[data.hourly.weather_code[eve]] || '不明' : '';
 
   return { currentTemp, currentCond, max, min, uvIndex, uvLabel, mornCond, noonCond, eveCond };
 }
