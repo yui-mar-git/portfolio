@@ -16,7 +16,7 @@ const work = contents.find(({ url }) => url?.includes('/law-article/'));
 const title = work?.title ?? 'ランダム条文';
 const description =
   work?.description ??
-  '法令の条文を1つずつランダムに出す、資格の勉強用のツールです。分野を選ぶこともできます。';
+  '法令の条文を日替わりで5つ出す、資格の勉強用のツールです。1週間前までさかのぼれます。';
 
 const techStack = [
   { category: '言語', items: 'TypeScript' },
