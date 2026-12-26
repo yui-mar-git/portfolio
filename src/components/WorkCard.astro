@@ -1,4 +1,5 @@
 ---
+import { getWorkTags } from '@/lib/workTags';
 import type { MicroCMSPortfolio } from '@/types/microcms';
 
 interface Props {
@@ -6,6 +7,7 @@ interface Props {
 }
 
 const { work } = Astro.props;
+const tags = getWorkTags(work);
 const isExternal = work.url?.startsWith('http');
 const Element = work.url ? 'a' : 'div';
 const linkProps = work.url
@@ -17,13 +19,15 @@ const linkProps = work.url
   : {};
 ---
 
-<Element class="project-card work-card" {...linkProps}>
+<Element class="project-card work-card" data-filter-values={tags.join(',')} {...linkProps}>
   {work.thumbnail && <img src={work.thumbnail.url} alt="" class="work-card-thumbnail" />}
   <h3 class="work-card-title">{work.title}</h3>
   {
-    work.tags && (
+    tags.length > 0 && (
       <div class="work-card-tags">
-        <span>{work.tags}</span>
+        {tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
       </div>
     )
   }
@@ -35,6 +39,10 @@ const linkProps = work.url
     display: block;
     color: inherit;
     text-decoration: none;
+  }
+
+  .work-card[hidden] {
+    display: none;
   }
 
   .work-card-thumbnail {

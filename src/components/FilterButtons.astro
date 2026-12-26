@@ -1,0 +1,76 @@
+---
+interface Props {
+  /** 何で絞り込むか。読み上げソフトに伝える */
+  label: string;
+  options: string[];
+}
+
+const { label, options } = Astro.props;
+---
+
+{
+  /* 同じ section の中にある、data-filter-values を持つ要素を絞り込む。値が複数あるときは「,」で区切る */
+}
+<div class="filter-buttons" role="group" aria-label={label}>
+  <button type="button" class="filter-button" aria-pressed="true">すべて</button>
+  {
+    options.map((option) => (
+      <button type="button" class="filter-button" data-filter={option} aria-pressed="false">
+        {option}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-button {
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .filter-button:hover {
+    background: rgb(99 102 241 / 20%);
+  }
+
+  .filter-button[aria-pressed='true'] {
+    color: #fff;
+    background: var(--primary);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.filter-buttons').forEach((group) => {
+    const buttons = group.querySelectorAll<HTMLButtonElement>('.filter-button');
+    const items = group.closest('section')?.querySelectorAll<HTMLElement>('[data-filter-values]');
+
+    buttons.forEach((selectedButton) => {
+      selectedButton.addEventListener('click', () => {
+        const { filter } = selectedButton.dataset;
+        buttons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button === selectedButton));
+        });
+        items?.forEach((item) => {
+          const values = item.dataset.filterValues?.split(',') ?? [];
+          item.hidden = filter !== undefined && !values.includes(filter);
+        });
+      });
+    });
+  });
+</script>
