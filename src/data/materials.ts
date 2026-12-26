@@ -58,7 +58,7 @@ const materials: Material[] = [
   {
     name: 'PANICPUMPKIN',
     author: 'PANICPUMPKIN（ぱにぱむ）',
-    url: 'http://pansound.com/panicpumpkin/',
+    url: 'https://pansound.com/panicpumpkin/',
     usedIn: ['minigame'],
     category: 'SE・BGM',
   },
