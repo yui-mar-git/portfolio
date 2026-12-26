@@ -1,0 +1,832 @@
+---
+const tabs = [
+  { name: 'events', label: 'ライフイベント表' },
+  { name: 'cash', label: 'キャッシュフロー表' },
+  { name: 'balance', label: '個人バランスシート' },
+];
+---
+
+<section class="life-plan" aria-label="ライフプランの表">
+  <p class="plan-note">
+    はじめは見本が入っています。書き換えると表に反映されます。入力した内容は、このブラウザの中だけに保存し、外へは送りません。見本の金額は仮の数字で、平均や目安ではありません。
+  </p>
+
+  <div class="plan-tabs" role="group" aria-label="表の種類">
+    {
+      tabs.map(({ name, label }, index) => (
+        <button
+          type="button"
+          class="plan-button plan-tab"
+          data-tab={name}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          {label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map(({ name, label }, index) => (
+      <div class="plan-group" data-panel={name} hidden={index > 0}>
+        <div class="plan-heading">
+          <h2>{label}</h2>
+          <p class="plan-unit">単位：万円</p>
+        </div>
+        {name !== 'balance' && (
+          <label class="plan-span">
+            表に出す期間
+            <select name="span">
+              <option value="10">10年</option>
+              <option value="20">20年</option>
+              <option value="30">30年</option>
+              <option value="50">50年</option>
+            </select>
+          </label>
+        )}
+        <div class="plan-table-frame">
+          <div class="plan-table-wrap" role="region" aria-label={label} tabindex="0">
+            <table class:list={['plan-table', { 'balance-table': name === 'balance' }]}>
+              <thead />
+              <tbody />
+            </table>
+          </div>
+        </div>
+        <p class="plan-result" role="status" />
+        <div class="plan-actions">
+          <button type="button" class="plan-button" data-action="save-csv">
+            CSVで保存
+          </button>
+          <button type="button" class="plan-button" data-action="copy">
+            スプレッドシート用にコピー
+          </button>
+        </div>
+        <p class="plan-export-status plan-note" role="status" />
+      </div>
+    ))
+  }
+
+  <div class="plan-group" data-inputs="events">
+    <h3>家族</h3>
+    <ul class="plan-list" data-list="members"></ul>
+    <button type="button" class="plan-button" data-add="members">家族を追加</button>
+
+    <h3>ライフイベント</h3>
+    <ul class="plan-list" data-list="events"></ul>
+    <button type="button" class="plan-button" data-add="events">予定を追加</button>
+  </div>
+
+  <div class="plan-group" data-inputs="cash" hidden>
+    <p class="plan-note">
+      家族の年齢・ライフイベント・一時的支出は、「ライフイベント表」に入れた内容から自動で入ります。
+    </p>
+
+    <h3>収入</h3>
+    <p class="plan-note">税金や社会保険料を引いたあとの手取り（可処分所得）を入れます。</p>
+    <ul class="plan-list" data-list="incomes"></ul>
+    <button type="button" class="plan-button" data-add="incomes">収入を追加</button>
+
+    <h3>支出</h3>
+    <ul class="plan-list" data-list="expenses"></ul>
+    <button type="button" class="plan-button" data-add="expenses">支出を追加</button>
+
+    <h3>金融資産残高</h3>
+    <div class="plan-item">
+      <label
+        >今年の末の残高（万円）<input
+          type="number"
+          name="savings"
+          inputmode="numeric"
+          data-setting
+        /></label
+      >
+      <label
+        >変動率（%）<input
+          type="number"
+          name="savingsRate"
+          min="-10"
+          max="20"
+          step="0.1"
+          data-setting
+        /></label
+      >
+    </div>
+
+    <h3>計算のしかた</h3>
+    <ul class="plan-formulas">
+      <li>n年後の金額 ＝ 今年の金額 ×（1＋変動率）のn乗</li>
+      <li>年間収支 ＝ 収入合計 − 支出合計</li>
+      <li>金融資産残高 ＝ 前の年の残高 ×（1＋変動率）＋ その年の年間収支</li>
+      <li>1万円未満は四捨五入し、▲はマイナスを表します。</li>
+    </ul>
+  </div>
+
+  <div class="plan-group" data-inputs="balance" hidden>
+    <p class="plan-note">
+      資産は買ったときの値段ではなく、今売ったときの値段（時価）を入れます。純資産は、資産合計から負債合計を引いた金額です。
+    </p>
+
+    <h3>資産</h3>
+    <ul class="plan-list" data-list="assets"></ul>
+    <button type="button" class="plan-button" data-add="assets">資産を追加</button>
+
+    <h3>負債</h3>
+    <ul class="plan-list" data-list="debts"></ul>
+    <button type="button" class="plan-button" data-add="debts">負債を追加</button>
+  </div>
+
+  <div class="plan-reset">
+    <button type="button" class="plan-button" data-reset="sample">3つの表を見本に戻す</button>
+    <button type="button" class="plan-button" data-reset="empty">3つの表をすべて消す</button>
+  </div>
+
+  <template data-template="member">
+    <li class="plan-item">
+      <label>続柄・名前<input type="text" name="name" maxlength="20" autocomplete="off" /></label>
+      <label
+        >生まれた年<input
+          type="number"
+          name="birthYear"
+          min="1900"
+          max="2100"
+          inputmode="numeric"
+        /></label
+      >
+      <button type="button" class="plan-button plan-remove">削除</button>
+    </li>
+  </template>
+
+  <template data-template="event">
+    <li class="plan-item">
+      <label>年<input type="number" name="year" min="1900" max="2100" inputmode="numeric" /></label>
+      <label>だれの<select name="memberId"></select></label>
+      <label class="plan-item-wide"
+        >できごと<input type="text" name="name" maxlength="30" autocomplete="off" /></label
+      >
+      <label
+        >費用（万円）<input
+          type="number"
+          name="cost"
+          min="0"
+          max="100000"
+          inputmode="numeric"
+        /></label
+      >
+      <button type="button" class="plan-button plan-remove">削除</button>
+    </li>
+  </template>
+
+  <template data-template="cash">
+    <li class="plan-item">
+      <label class="plan-item-wide"
+        >項目<input type="text" name="name" maxlength="30" autocomplete="off" /></label
+      >
+      <label
+        >1年の金額（万円）<input
+          type="number"
+          name="amount"
+          min="0"
+          max="100000"
+          inputmode="numeric"
+        /></label
+      >
+      <label>変動率（%）<input type="number" name="rate" min="-10" max="20" step="0.1" /></label>
+      <label
+        >始まる年<input
+          type="number"
+          name="startYear"
+          min="1900"
+          max="2100"
+          inputmode="numeric"
+          placeholder="今年"
+        /></label
+      >
+      <label
+        >終わる年<input
+          type="number"
+          name="endYear"
+          min="1900"
+          max="2100"
+          inputmode="numeric"
+          placeholder="ずっと"
+        /></label
+      >
+      <button type="button" class="plan-button plan-remove">削除</button>
+    </li>
+  </template>
+
+  <template data-template="balance">
+    <li class="plan-item">
+      <label class="plan-item-wide"
+        >項目<input type="text" name="name" maxlength="30" autocomplete="off" /></label
+      >
+      <label
+        >金額（万円）<input
+          type="number"
+          name="amount"
+          min="0"
+          max="1000000"
+          inputmode="numeric"
+        /></label
+      >
+      <button type="button" class="plan-button plan-remove">削除</button>
+    </li>
+  </template>
+</section>
+
+<style>
+  .life-plan {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .plan-group {
+    margin-top: 2.5rem;
+  }
+
+  .plan-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .plan-heading h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: left;
+  }
+
+  .plan-unit {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .plan-group h3 {
+    margin: 2.5rem 0 1rem;
+    font-size: 1.1rem;
+    text-align: left;
+  }
+
+  .plan-note {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  .plan-group h3 + .plan-note {
+    margin: 0 0 1rem;
+  }
+
+  .plan-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 行は script で作るが、template の中にあるため Astro の目印が付く */
+  .plan-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+  }
+
+  .plan-item label {
+    display: grid;
+    flex: 1 1 8rem;
+    gap: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .plan-item .plan-item-wide {
+    flex-grow: 2;
+    flex-basis: 12rem;
+  }
+
+  .life-plan input,
+  .life-plan select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    color: var(--text-main);
+
+    /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する */
+    font: inherit;
+    font-size: 1rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+  }
+
+  .plan-span {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .plan-span select {
+    width: auto;
+  }
+
+  .plan-button {
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .plan-button[aria-pressed='true'] {
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .plan-item .plan-remove {
+    border-color: var(--border-color);
+  }
+
+  .plan-tabs,
+  .plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .plan-tabs {
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .plan-formulas {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  /* スクロールバーが角の丸みや下の線を隠さないよう、枠は外側に付け、送る範囲はその内側に分ける */
+  .plan-table-frame {
+    overflow: hidden;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+  }
+
+  .plan-table-wrap {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) rgb(99 102 241 / 10%);
+  }
+
+  .plan-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-size: 0.9rem;
+  }
+
+  /* 中のマスは script で作るため、Astro の目印がない */
+  .plan-table :global(th),
+  .plan-table :global(td) {
+    min-width: 5rem;
+    max-width: 9rem;
+    padding: 0.6rem 0.75rem;
+    text-align: center;
+    vertical-align: top;
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .plan-table :global(tbody th) {
+    text-align: left;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--primary) 8%, var(--bg-color));
+  }
+
+  .plan-table :global(thead th) {
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--primary) 18%, var(--bg-color));
+  }
+
+  .plan-table :global(td) {
+    line-height: 1.6;
+    white-space: pre-line;
+    word-break: auto-phrase;
+  }
+
+  .plan-table :global(.plan-number) {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan-table :global(.plan-total-row > *) {
+    font-weight: 700;
+    background: color-mix(in srgb, var(--primary) 18%, var(--bg-color));
+  }
+
+  /* 横に送っても、何の行かが分かるようにする */
+  .plan-table :global(.plan-row-title) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: none;
+  }
+
+  /* 試験の表と同じく縦書きにし、狭い画面でも数字の列を広く取る */
+  .plan-table :global(.plan-category) {
+    min-width: 0;
+    padding: 0.5rem 0.35rem;
+    text-align: center;
+    vertical-align: middle;
+    writing-mode: vertical-rl;
+  }
+
+  .plan-table :global(tr > :last-child) {
+    border-right: 0;
+  }
+
+  .plan-table.balance-table {
+    width: 100%;
+  }
+
+  .balance-table :global(th),
+  .balance-table :global(td) {
+    min-width: 0;
+  }
+
+  .balance-table :global(td:nth-child(odd)) {
+    text-align: left;
+  }
+
+  .plan-result {
+    margin: 1rem 0 0;
+    font-weight: 700;
+  }
+
+  .plan-reset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  .life-plan button:focus-visible,
+  .life-plan input:focus-visible,
+  .life-plan select:focus-visible,
+  .plan-table-wrap:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+
+  /* 外側の枠からはみ出す線は切れて見えないため、内側に引く */
+  .plan-table-wrap:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (width <= 600px) {
+    /* 資産と負債を見比べられるよう、横に送らずに4列を収める */
+    .plan-table.balance-table {
+      table-layout: fixed;
+      font-size: 0.85rem;
+    }
+
+    .balance-table :global(tr > *) {
+      padding-inline: 0.5rem;
+      white-space: normal;
+    }
+
+    .balance-table :global(thead th) {
+      white-space: normal;
+    }
+
+    .balance-table :global(tr > :nth-child(odd)) {
+      width: 30%;
+    }
+
+    .plan-item .plan-item-wide {
+      flex-basis: 100%;
+    }
+  }
+</style>
+
+<script>
+  import {
+    clearPlan,
+    createEmptyPlan,
+    createId,
+    createSamplePlan,
+    getBalanceSheetRows,
+    getCashFlowRows,
+    getLifeEventRows,
+    loadPlan,
+    savePlan,
+    type LifePlan,
+    type ListName,
+    type PlanRow,
+  } from '@/lib/lifePlan';
+  import { copyForSpreadsheet, downloadCsv } from '@/lib/tableExport';
+
+  const root = document.querySelector<HTMLElement>('.life-plan')!;
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const findAll = <T extends HTMLElement>(selector: string) => [
+    ...root.querySelectorAll<T>(selector),
+  ];
+  const startYear = new Date().getFullYear();
+
+  const templates: Record<ListName, string> = {
+    members: 'member',
+    events: 'event',
+    incomes: 'cash',
+    expenses: 'cash',
+    assets: 'balance',
+    debts: 'balance',
+  };
+
+  // 前に保存した内容に足りない項目があっても開けるよう、見本で補う
+  let plan: LifePlan = { ...createSamplePlan(startYear), ...loadPlan() };
+
+  type Table = (string | number)[][];
+  /** CSV とコピーに使う、今の表の中身 */
+  const tables: Record<string, Table> = {};
+
+  const formatNumber = (value: number) =>
+    `${value < 0 ? '▲' : ''}${Math.abs(value).toLocaleString()}`;
+  const formatRate = (rate: number) => (rate ? `${rate}%` : '－');
+
+  function createCell(tag: 'th' | 'td', value: string | number, attributes = {}) {
+    const cell = document.createElement(tag);
+    cell.textContent = typeof value === 'number' ? formatNumber(value) : value;
+    if (typeof value === 'number') cell.className = 'plan-number';
+    return Object.assign(cell, attributes);
+  }
+
+  function createTableRow(cells: HTMLElement[], className = '') {
+    const row = document.createElement('tr');
+    row.className = className;
+    row.append(...cells);
+    return row;
+  }
+
+  function fillTable(name: string, head: HTMLElement[], body: HTMLElement[]) {
+    const table = find(`[data-panel="${name}"] .plan-table`);
+    table.querySelector('thead')?.replaceChildren(...head);
+    table.querySelector('tbody')?.replaceChildren(...body);
+  }
+
+  function renderYearTable(name: string, years: number[], rows: PlanRow[]) {
+    const hasRate = rows.some(({ rate }) => rate !== undefined);
+    const elapsedLabels = years.map((_, index) => (index === 0 ? '基準年' : `${index}年`));
+    const yearLabels = years.map((year) => `${year}年`);
+    const rateCell = hasRate ? [createCell('th', '変動率', { rowSpan: 2, scope: 'col' })] : [];
+
+    const head = [
+      createTableRow([
+        createCell('th', '', { className: 'plan-category', rowSpan: 2 }),
+        createCell('th', '経過年数', { className: 'plan-row-title', scope: 'row' }),
+        ...rateCell,
+        ...elapsedLabels.map((label) => createCell('th', label, { scope: 'col' })),
+      ]),
+      createTableRow([
+        createCell('th', '西暦', { className: 'plan-row-title', scope: 'row' }),
+        ...yearLabels.map((label) => createCell('th', label, { scope: 'col' })),
+      ]),
+    ];
+    const body = rows.map(({ category, title, rate, values, isTotal }, index) => {
+      const isFirst = category !== rows[index - 1]?.category;
+      const categoryCell = category
+        ? [
+            createCell('th', category, {
+              className: 'plan-category',
+              rowSpan: rows.filter((row) => row.category === category).length,
+              scope: 'rowgroup',
+            }),
+          ]
+        : [createCell('th', '', { className: 'plan-category' })];
+      return createTableRow(
+        [
+          ...(isFirst || !category ? categoryCell : []),
+          createCell('th', title, { className: 'plan-row-title', scope: 'row' }),
+          ...(rate === undefined ? [] : [createCell('td', formatRate(rate))]),
+          ...values.map((value) => createCell('td', value)),
+        ],
+        isTotal ? 'plan-total-row' : '',
+      );
+    });
+    fillTable(name, head, body);
+
+    tables[name] = [
+      ['', '経過年数', ...(hasRate ? ['変動率'] : []), ...elapsedLabels],
+      ['', '西暦', ...(hasRate ? [''] : []), ...yearLabels],
+      ...rows.map(({ category = '', title, rate, values }) => [
+        category,
+        title,
+        ...(rate === undefined ? [] : [formatRate(rate)]),
+        ...values,
+      ]),
+    ];
+  }
+
+  function renderBalanceSheet() {
+    const labels = ['［資産］', '金額', '［負債］', '金額'];
+    const rows = getBalanceSheetRows(plan);
+    fillTable(
+      'balance',
+      [createTableRow(labels.map((label) => createCell('th', label, { scope: 'col' })))],
+      rows.map((row, index) =>
+        createTableRow(
+          row.map((value) => createCell('td', value)),
+          index === rows.length - 1 ? 'plan-total-row' : '',
+        ),
+      ),
+    );
+    tables.balance = [labels, ...rows];
+  }
+
+  function setResult(name: string, text: string) {
+    find(`[data-panel="${name}"] .plan-result`).textContent = text;
+  }
+
+  function renderTables() {
+    const years = Array.from({ length: plan.span + 1 }, (_, index) => startYear + index);
+    const eventRows = getLifeEventRows(plan, years);
+    renderYearTable('events', years, eventRows);
+    const totalCost = eventRows
+      .at(-1)!
+      .values.reduce<number>((total, cost) => total + Number(cost), 0);
+    setResult('events', `${plan.span}年後までの費用の合計：${formatNumber(totalCost)}万円`);
+
+    const cashRows = getCashFlowRows(plan, years);
+    renderYearTable('cash', years, cashRows);
+    const savings = cashRows.at(-1)!.values.map(Number);
+    const shortageIndex = savings.findIndex((value) => value < 0);
+    setResult(
+      'cash',
+      `${plan.span}年後の金融資産残高：${formatNumber(savings.at(-1)!)}万円` +
+        (shortageIndex < 0 ? '' : `（${years[shortageIndex]}年にマイナスになります）`),
+    );
+
+    renderBalanceSheet();
+  }
+
+  /** 入力欄を作り直す。打っている途中で作り直すと入力が途切れるため、行を増減したときだけ呼ぶ */
+  function renderInputs() {
+    findAll('[data-list]').forEach((list) => {
+      const listName = list.dataset.list as ListName;
+      const template = find<HTMLTemplateElement>(`[data-template="${templates[listName]}"]`);
+      list.replaceChildren(
+        ...plan[listName].map(({ id, ...values }) => {
+          const item = (template.content.cloneNode(true) as DocumentFragment)
+            .firstElementChild as HTMLElement;
+          item.dataset.id = id;
+          item
+            .querySelector('select')
+            ?.append(...plan.members.map((member) => new Option(member.name, member.id)));
+          Object.entries(values).forEach(([name, value]) => {
+            const field = item.querySelector<HTMLInputElement>(`[name="${name}"]`);
+            // 期間の 0 は「決めていない」の意味なので、空欄にして説明の文字を見せる
+            const isBlank = value === 0 && Boolean(field?.placeholder);
+            if (field) field.value = isBlank ? '' : String(value);
+          });
+          return item;
+        }),
+      );
+    });
+    findAll<HTMLSelectElement>('[name="span"]').forEach((select) => {
+      select.value = String(plan.span);
+    });
+    find<HTMLInputElement>('[name="savings"]').value = String(plan.savings);
+    find<HTMLInputElement>('[name="savingsRate"]').value = String(plan.savingsRate);
+  }
+
+  root.addEventListener('input', (event) => {
+    const field = event.target as HTMLInputElement;
+    const listName = field.closest<HTMLElement>('[data-list]')?.dataset.list as
+      ListName | undefined;
+    const value = field.type === 'number' ? Number(field.value) : field.value;
+
+    if (listName) {
+      const id = field.closest<HTMLElement>('.plan-item')?.dataset.id;
+      const item = plan[listName].find((candidate) => candidate.id === id);
+      if (item) Object.assign(item, { [field.name]: value });
+      if (listName === 'members' && field.name === 'name') {
+        findAll<HTMLOptionElement>(`option[value="${id}"]`).forEach((option) => {
+          option.textContent = field.value;
+        });
+      }
+    } else if (field.name === 'span') {
+      plan.span = Number(field.value);
+      findAll<HTMLSelectElement>('[name="span"]').forEach((select) => {
+        select.value = field.value;
+      });
+    } else {
+      Object.assign(plan, { [field.name]: value });
+    }
+    savePlan(plan);
+    renderTables();
+  });
+
+  function addItem(listName: ListName) {
+    const id = createId();
+    const cashItem = { id, name: '', amount: 0, rate: 0, startYear: 0, endYear: 0 };
+    const memberId = plan.members[0]?.id ?? '';
+    const newItems = {
+      members: { id, name: '', birthYear: startYear },
+      events: { id, year: startYear, memberId, name: '', cost: 0 },
+      incomes: cashItem,
+      expenses: cashItem,
+      assets: { id, name: '', amount: 0 },
+      debts: { id, name: '', amount: 0 },
+    };
+    Object.assign(plan, { [listName]: [...plan[listName], newItems[listName]] });
+    refresh();
+    find(`[data-id="${id}"] input`).focus();
+  }
+
+  function refresh() {
+    savePlan(plan);
+    renderInputs();
+    renderTables();
+  }
+
+  function showTab(name: string) {
+    findAll('[data-tab]').forEach((tab) => {
+      tab.setAttribute('aria-pressed', String(tab.dataset.tab === name));
+    });
+    findAll('[data-panel], [data-inputs]').forEach((panel) => {
+      panel.hidden = (panel.dataset.panel ?? panel.dataset.inputs) !== name;
+    });
+  }
+
+  async function exportTable(panel: HTMLElement, action: string) {
+    const name = panel.dataset.panel!;
+    const title = panel.querySelector('h2')!.textContent;
+    const status = panel.querySelector('.plan-export-status')!;
+    if (action === 'save-csv') {
+      downloadCsv(tables[name], `${title}_${startYear}`);
+      status.textContent = 'CSV を保存しました。Excel や Google スプレッドシートで開けます。';
+      return;
+    }
+    try {
+      await copyForSpreadsheet(tables[name]);
+      const link = Object.assign(document.createElement('a'), {
+        href: 'https://sheets.new',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        textContent: '新しいスプレッドシート（Google）',
+      });
+      status.replaceChildren('コピーしました。', link, 'を開き、A1 のマスに貼り付けてください。');
+    } catch {
+      status.textContent = 'コピーできませんでした。「CSVで保存」を使ってください。';
+    }
+  }
+
+  root.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest('button');
+    if (!button) return;
+    const { tab, add, reset, action } = button.dataset;
+    const panel = button.closest<HTMLElement>('[data-panel]');
+
+    if (tab) showTab(tab);
+    if (add) addItem(add as ListName);
+    if (action && panel) void exportTable(panel, action);
+    if (button.matches('.plan-remove')) {
+      const id = button.closest<HTMLElement>('.plan-item')?.dataset.id;
+      const listName = button.closest<HTMLElement>('[data-list]')?.dataset.list as ListName;
+      Object.assign(plan, { [listName]: plan[listName].filter((item) => item.id !== id) });
+      refresh();
+    }
+    if (reset && confirm('3つの表の入力内容は消えます。よろしいですか？')) {
+      plan = reset === 'sample' ? createSamplePlan(startYear) : createEmptyPlan(plan.span);
+      refresh();
+      if (reset === 'sample') clearPlan();
+    }
+  });
+
+  renderInputs();
+  renderTables();
+</script>
