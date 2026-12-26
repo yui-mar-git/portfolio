@@ -6,30 +6,14 @@ interface Props {
 }
 
 const { updates } = Astro.props;
-
-/** 内容を、リンクを付ける言葉とその前後に分ける。リンクがなければ、すべて前の文になる */
-function splitByLink({ content, url, linkText }: Update) {
-  const index = url && linkText ? content.indexOf(linkText) : -1;
-  if (index === -1 || !linkText) return { before: content, link: '', after: '' };
-  return {
-    before: content.slice(0, index),
-    link: linkText,
-    after: content.slice(index + linkText.length),
-  };
-}
-const items = updates.map((update) => ({ ...update, ...splitByLink(update) }));
 ---
 
 <ul class="update-list">
   {
-    items.map(({ date, url, before, link, after }) => (
+    updates.map(({ date, content }) => (
       <li data-year={date.slice(0, 4)}>
         <time datetime={date}>{date}</time>
-        <span>
-          {before}
-          {link && <a href={url}>{link}</a>}
-          {after}
-        </span>
+        <span>{content.map(({ text, href }) => (href ? <a href={href}>{text}</a> : text))}</span>
       </li>
     ))
   }

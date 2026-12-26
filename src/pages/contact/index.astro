@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
+import { pageNames } from '@/lib/navigation';
 
 // ローカル開発環境(npm run dev)でのレートリミットテスト用インメモリキャッシュ
 declare global {
@@ -155,9 +156,9 @@ if (Astro.request.method === 'POST') {
 
   <main class="container">
     <article>
-      <Breadcrumb current="お問い合わせ" />
+      <Breadcrumb current={pageNames.contact} />
       <span class="page-label">CONTACT</span>
-      <h1>お問い合わせ</h1>
+      <h1>{pageNames.contact}</h1>
       <section class="hero">
         <p>
           このページは、お問い合わせフォームのデモです（実際には送信されません）。<br />

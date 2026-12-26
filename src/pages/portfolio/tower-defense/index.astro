@@ -7,6 +7,7 @@ import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/mic
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
 const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/tower-defense/'));
+const title = projectData?.title ?? gameTitles['tower-defense'];
 
 const techStack = [
   { category: '言語', items: 'JavaScript, TypeScript' },
@@ -22,7 +23,7 @@ const learningThemes = [
 ---
 
 <GameLayout
-  title={projectData?.title ?? gameTitles['tower-defense']}
+  title={title}
   pageId="tower-defense"
   pageLabel="DEFENSE GAME"
   projectData={projectData}
@@ -33,7 +34,7 @@ const learningThemes = [
   hasHowToPlay={true}
 >
   <div class="game-container" id="game-container">
-    <TowerDefenseUI gameTitle={projectData?.title} />
+    <TowerDefenseUI gameTitle={title} />
   </div>
   <div slot="howto-content">
     <div class="howto-page">

@@ -1359,7 +1359,8 @@ document.getElementById('btn-title').addEventListener('click', () => {
 });
 
 document.getElementById('btn-share').addEventListener('click', () => {
-  const text = encodeURIComponent('タワーディフェンスで遊びました！\n#ミニゲーム #ポートフォリオ');
+  const gameTitle = document.querySelector('#start-screen .title-main').textContent;
+  const text = encodeURIComponent(`${gameTitle}で遊びました！\n#ミニゲーム #ポートフォリオ`);
   const url = encodeURIComponent(window.location.href);
   window.open('https://twitter.com/intent/tweet?text=' + text + '&url=' + url, '_blank');
 });

@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import TechArticles from '@/components/TechArticles.astro';
+import { pageNames } from '@/lib/navigation';
 ---
 
 <BaseLayout
@@ -15,16 +16,16 @@ import TechArticles from '@/components/TechArticles.astro';
 
   <main class="container">
     <article>
-      <Breadcrumb current="備忘録" />
+      <Breadcrumb current={pageNames.notes} />
       <span class="page-label">NOTES</span>
-      <h1>備忘録</h1>
+      <h1>{pageNames.notes}</h1>
       <section class="hero">
         <p>
           外部ブログに投稿した技術記事や備忘録の一覧です。
         </p>
       </section>
 
-      <TechArticles title="" limit={30} />
+      <TechArticles limit={30} />
     </article>
   </main>
 

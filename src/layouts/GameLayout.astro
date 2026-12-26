@@ -9,6 +9,7 @@ import GameContainer from '../components/common/GameContainer.astro';
 import ProductionNote from '../components/ProductionNote.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
 import { nl2br } from '../lib/html';
+import { pageNames } from '../lib/navigation';
 import type { GameId } from '../data/games';
 import { getGameMaterialGroups } from '../data/materials';
 import MaterialLinks from '../components/MaterialLinks.astro';
@@ -249,7 +250,7 @@ const materialGroups = getGameMaterialGroups(pageId);
           </table>
         </div>
         <p class="tech-note">
-          ※ サイト全体の構成（Astro・microCMS・Cloudflare Workers など）は<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/`}>自己紹介</a>のスキルセットに記載しています。
+          ※ サイト全体の構成（Astro・microCMS・Cloudflare Workers など）は<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/`}>{pageNames.profile}</a>のスキルセットに記載しています。
         </p>
 
         {

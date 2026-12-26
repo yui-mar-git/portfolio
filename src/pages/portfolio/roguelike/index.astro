@@ -8,6 +8,7 @@ import type { MicroCMSListResponse, MicroCMSPortfolio } from '../../../types/mic
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
 const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/roguelike/'));
+const title = projectData?.title ?? gameTitles.roguelike;
 
 const techStack = [
   { category: '言語', items: 'HTML, CSS, JavaScript, TypeScript' },
@@ -22,7 +23,7 @@ const learningThemes = [
 ---
 
 <GameLayout
-  title={projectData?.title ?? gameTitles.roguelike}
+  title={title}
   pageId="roguelike"
   pageLabel="ROGUELIKE"
   projectData={projectData}
@@ -53,5 +54,5 @@ const learningThemes = [
       <p>図鑑のコンプリートも目指してみてください。</p>
     </div>
   </div>
-  <RoguelikeUI projectData={projectData} />
+  <RoguelikeUI gameTitle={title} />
 </GameLayout>

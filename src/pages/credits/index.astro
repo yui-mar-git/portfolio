@@ -3,8 +3,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
-import { gameTitles, type GameId } from '@/data/games';
+import { gameTitles } from '@/data/games';
+import { toolTitles } from '@/data/tools';
 import { allMaterialGroups, type MaterialPlace } from '@/data/materials';
+import { pageNames } from '@/lib/navigation';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 
@@ -18,17 +20,14 @@ const { contents: works } = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPor
   { limit: '100' },
 );
 
-const isGame = (place: MaterialPlace): place is GameId => place in gameTitles;
+const workTitles: Record<string, string> = { ...gameTitles, ...toolTitles };
 
 const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
-  if (isGame(place)) {
+  if (place in workTitles) {
     const work = works.find(({ url }) => url?.includes(`/${place}/`));
-    return { label: work?.title ?? gameTitles[place], href: `${base}/portfolio/${place}/` };
+    return { label: work?.title ?? workTitles[place], href: `${base}/portfolio/${place}/` };
   }
-  if (place === 'notes') return { label: '備忘録', href: `${base}/notes/` };
-  if (place === 'law-article') {
-    return { label: 'ランダム条文', href: `${base}/portfolio/law-article/` };
-  }
+  if (place === 'notes') return { label: pageNames.notes, href: `${base}/notes/` };
   if (place === 'calendar') return { label: '今日の暦と天気' };
   return { label: place === 'footer' ? 'フッターのSNSアイコン' : 'サイト全体' };
 };
@@ -43,9 +42,9 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
 
   <main class="container">
     <article>
-      <Breadcrumb current="使用素材" />
+      <Breadcrumb current={pageNames.credits} />
       <span class="page-label">CREDITS</span>
-      <h1>使用素材</h1>
+      <h1>{pageNames.credits}</h1>
       <section class="hero">
         <p>
           当サイトで使用している素材の一覧です。<br />

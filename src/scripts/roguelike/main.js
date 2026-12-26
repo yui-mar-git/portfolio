@@ -4072,9 +4072,10 @@ if (btnShare) {
             ? '魔法使い'
             : '格闘家';
     const isClear = resultTitle && resultTitle.textContent.includes('全面クリア');
+    const gameTitle = document.querySelector('.game-main-title').textContent;
     const shareText = isClear
-      ? `【ローグライクカードRPG】職業「${clsName}」で魔王を撃破し全面クリア達成！(所持金: ${player.gold}G, レリック: ${player.relics.length}個)`
-      : `【ローグライクカードRPG】職業「${clsName}」でエリア${currentArea}-${currentFloor}層まで到達！`;
+      ? `【${gameTitle}】職業「${clsName}」で魔王を撃破し全面クリア達成！(所持金: ${player.gold}G, レリック: ${player.relics.length}個)`
+      : `【${gameTitle}】職業「${clsName}」でエリア${currentArea}-${currentFloor}層まで到達！`;
     const shareUrl = window.location.href;
     const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
     window.open(twitterUrl, '_blank', 'noopener,noreferrer');

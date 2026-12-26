@@ -1,6 +1,7 @@
 ---
 import WorkCard from '@/components/WorkCard.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
+import { homeSectionNames, pageNames } from '@/lib/navigation';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 
 const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
@@ -24,14 +25,14 @@ try {
 {
   pickupWorks.length > 0 && (
     <section id="pickup" class="pickup-works">
-      <h2>ピックアップ</h2>
+      <h2>{homeSectionNames.pickup}</h2>
       <div class="pickup-works-list">
         {pickupWorks.map((work) => (
           <WorkCard work={work} />
         ))}
       </div>
       <a href={`${base}/portfolio/`} class="all-works-link">
-        制作物をすべて見る →
+        {pageNames.portfolio}をすべて見る →
       </a>
     </section>
   )

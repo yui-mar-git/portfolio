@@ -7,6 +7,7 @@ import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
 const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/minigame/'));
+const title = projectData?.title ?? gameTitles.minigame;
 
 const techStack = [
   { category: '言語', items: 'HTML, CSS, JavaScript' },
@@ -17,7 +18,7 @@ const learningThemes = ['DOM操作とイベントリスナー', 'setIntervalに�
 ---
 
 <GameLayout
-  title={projectData?.title ?? gameTitles.minigame}
+  title={title}
   pageId="minigame"
   pageLabel="MINIGAME"
   projectData={projectData}
@@ -26,7 +27,7 @@ const learningThemes = ['DOM操作とイベントリスナー', 'setIntervalに�
   learningThemes={learningThemes}
   hasRetire={true}
 >
-  <MinigameUI gameTitle={projectData?.title} />
+  <MinigameUI gameTitle={title} />
   <div slot="howto-content">
     <div class="howto-page howto-page-minigame">
       <p class="howto-lead">時間内にターゲットをタップしてスコアを稼ごう！</p>

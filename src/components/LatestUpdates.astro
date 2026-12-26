@@ -1,5 +1,6 @@
 ---
 import UpdateList from '@/components/UpdateList.astro';
+import { pageNames } from '@/lib/navigation';
 import { getUpdates, type Update } from '@/lib/updates';
 
 const MAX_ITEMS = 10;
@@ -17,10 +18,10 @@ try {
 {
   updates.length > 0 && (
     <section class="latest-updates">
-      <h2>更新履歴</h2>
+      <h2>{pageNames.updates}</h2>
       <UpdateList updates={updates} />
       <a href={`${base}/updates/`} class="all-updates-link">
-        更新履歴をすべて見る →
+        {pageNames.updates}をすべて見る →
       </a>
     </section>
   )
