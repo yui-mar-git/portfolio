@@ -8,7 +8,7 @@ import PageLinks from '@/components/PageLinks.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import { AUTHOR_NAME } from '@/lib/site';
 import { getCategorizedWorks } from '@/lib/workCategories';
-import { gameLengths, getWorkTags } from '@/lib/workTags';
+import { getTagDescription, getWorkTags } from '@/lib/workTags';
 
 export async function getStaticPaths() {
   const categorizedWorks = await getCategorizedWorks();
@@ -23,7 +23,7 @@ const tags = [...new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.
   ([tagSlug, tagName]) => ({
     tagSlug,
     tagName,
-    playTime: gameLengths.find(({ tag }) => tag === tagName)?.playTime,
+    tagDescription: getTagDescription(tagName, name),
   }),
 );
 ---
@@ -46,7 +46,7 @@ const tags = [...new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.
         </div>
         <div role="status">
           {
-            tags.map(({ tagSlug, tagName, playTime }) => (
+            tags.map(({ tagSlug, tagName, tagDescription }) => (
               <div class="selected-tag" data-slug={tagSlug} hidden>
                 <h2>
                   <span class="selected-tag-name">
@@ -63,7 +63,7 @@ const tags = [...new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.
                   </span>
                   <span>の{name}を表示しています</span>
                 </h2>
-                {playTime && <p>1回のプレイ時間の目安が{playTime}のゲームです。</p>}
+                {tagDescription && <p>{tagDescription}</p>}
               </div>
             ))
           }

@@ -7,18 +7,33 @@ export const gameLengths = [
   { tag: '本格ゲーム', slug: 'longgame', playTime: '1時間以上' },
 ];
 
+/** 対応している端末を示すタグ。カードに短く出すため、タグ名は略し、説明で補う */
+export const devices = [
+  { tag: 'PC対応', slug: 'pc', device: 'パソコン' },
+  { tag: 'SP対応', slug: 'sp', device: 'スマートフォン' },
+];
+
+/** タグで絞り込んだときに、見出しの下へ出す説明。決めていないタグでは出さない */
+export function getTagDescription(tagName: string, categoryName: string): string | undefined {
+  const playTime = gameLengths.find(({ tag }) => tag === tagName)?.playTime;
+  if (playTime) return `1回のプレイ時間の目安が${playTime}のゲームです。`;
+  const device = devices.find(({ tag }) => tag === tagName)?.device;
+  return device && `${device}の画面と操作に対応した${categoryName}です。`;
+}
+
 interface WorkTag {
   name: string;
   slug: string;
 }
 
-/** microCMS の「タグ」は1行の文字なので、「、」か「,」で区切ると複数付けられるようにする */
+/** microCMS の「タグ」は1行の文字なので、「、」「,」か空白で区切ると複数付けられるようにする */
 export const getWorkTags = ({ tags }: MicroCMSPortfolio): WorkTag[] =>
   (tags ?? '')
-    .split(/[、,]/)
-    .map((name) => name.trim())
+    .split(/[、,\s]+/)
     .filter(Boolean)
     .map((name) => ({
       name,
-      slug: gameLengths.find(({ tag }) => tag === name)?.slug ?? encodeURIComponent(name),
+      slug:
+        [...gameLengths, ...devices].find(({ tag }) => tag === name)?.slug ??
+        encodeURIComponent(name),
     }));
