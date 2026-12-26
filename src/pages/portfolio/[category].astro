@@ -6,10 +6,9 @@ import Breadcrumb from '@/components/Breadcrumb.astro';
 import CategoryDescription from '@/components/CategoryDescription.astro';
 import PageLinks from '@/components/PageLinks.astro';
 import WorkCard from '@/components/WorkCard.astro';
-import WorkTag from '@/components/WorkTag.astro';
 import { AUTHOR_NAME } from '@/lib/site';
 import { getCategorizedWorks } from '@/lib/workCategories';
-import { getWorkTags } from '@/lib/workTags';
+import { gameLengths, getWorkTags } from '@/lib/workTags';
 
 export async function getStaticPaths() {
   const categorizedWorks = await getCategorizedWorks();
@@ -20,7 +19,13 @@ export async function getStaticPaths() {
 }
 
 const { name, slug, href, works } = Astro.props;
-const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name]));
+const tags = [...new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name]))].map(
+  ([tagSlug, tagName]) => ({
+    tagSlug,
+    tagName,
+    playTime: gameLengths.find(({ tag }) => tag === tagName)?.playTime,
+  }),
+);
 ---
 
 <BaseLayout
@@ -31,19 +36,35 @@ const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name
   <Header activeId="portfolio" />
 
   <main class="container">
-    <article>
+    <article class="category-page">
       <Breadcrumb parentId="portfolio" current={name} />
       <span class="page-label">{slug.toUpperCase()}</span>
-      <h1>{name}</h1>
+      <h1 class="category-overview">{name}</h1>
       <section class="work-list">
-        <CategoryDescription category={slug} />
+        <div class="category-overview">
+          <CategoryDescription category={slug} />
+        </div>
         <div role="status">
           {
-            [...tags].map(([tagSlug, tagName]) => (
-              <p class="selected-tag" data-slug={tagSlug} hidden>
-                <WorkTag name={tagName} slug={tagSlug} categoryHref={href} /> の{name}
-                を表示しています
-              </p>
+            tags.map(({ tagSlug, tagName, playTime }) => (
+              <div class="selected-tag" data-slug={tagSlug} hidden>
+                <h2>
+                  <span class="selected-tag-name">
+                    <a
+                      href={href}
+                      class="clear-tag-button"
+                      aria-label={`${tagName}の絞り込みを解除`}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 7 L17 17 M17 7 L7 17" />
+                      </svg>
+                    </a>
+                    {tagName}
+                  </span>
+                  <span>の{name}を表示しています</span>
+                </h2>
+                {playTime && <p>1回のプレイ時間の目安が{playTime}のゲームです。</p>}
+              </div>
             ))
           }
         </div>
@@ -60,38 +81,104 @@ const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name
 
 <style>
   /* タグやページを切り替えて上に戻ったとき、先頭がヘッダーに隠れないようにする */
-  .work-list {
-    padding-top: 1rem;
+  .category-page {
     scroll-margin-top: 5rem;
   }
 
+  .work-list {
+    padding-top: 1rem;
+  }
+
   .selected-tag {
-    margin: 0 0 1.5rem;
-    color: var(--text-main);
+    margin-bottom: 2rem;
     text-align: center;
+  }
+
+  .selected-tag h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+  }
+
+  .selected-tag p {
+    margin: 0;
+    color: var(--text-muted);
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  .selected-tag-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 1.1rem 0.35rem 0.5rem;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    background: rgb(99 102 241 / 12%);
+    border: 1px solid rgb(99 102 241 / 30%);
+    border-radius: 2rem;
+  }
+
+  .clear-tag-button {
+    position: relative;
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    color: var(--primary);
+    background: var(--bg-color);
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+  }
+
+  /* 見た目は小さいまま、指で押せる範囲を広げる */
+  .clear-tag-button::after {
+    position: absolute;
+    inset: -0.4rem;
+    content: '';
+  }
+
+  .clear-tag-button svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .clear-tag-button:hover {
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .clear-tag-button:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
   }
 </style>
 
 <script>
   import { getHashHref, setUpHashPagination } from '@/lib/hashPagination';
 
-  const list = document.querySelector<HTMLElement>('.work-list')!;
+  const page = document.querySelector<HTMLElement>('.category-page')!;
 
   setUpHashPagination({
-    root: list,
-    items: [...list.querySelectorAll<HTMLElement>('.work-card')],
+    root: page,
+    items: [...page.querySelectorAll<HTMLElement>('.work-card')],
     itemsPerPage: 12,
     getFilters: (card) => card.dataset.tags?.split(' ').filter(Boolean) ?? [],
+    // 絞り込んだときは、カテゴリの見出しと説明の代わりに、選んだタグの見出しと説明を出す
     onFilterChange: (tag) => {
-      list.querySelectorAll<HTMLElement>('.selected-tag').forEach((text) => {
-        text.hidden = text.dataset.slug !== tag;
+      page.querySelectorAll<HTMLElement>('.category-overview').forEach((element) => {
+        element.hidden = tag !== '';
       });
-      // 選んだタグは「×」を付け、もう一度押すと絞り込みが解けるようにする
-      list.querySelectorAll<HTMLAnchorElement>('.work-tag').forEach((link) => {
-        const isSelected = link.dataset.slug === tag;
-        link.ariaCurrent = String(isSelected);
-        link.ariaLabel = isSelected ? `${link.textContent}の絞り込みを解除` : null;
-        link.href = getHashHref(isSelected ? '1' : link.dataset.slug!);
+      page.querySelectorAll<HTMLElement>('.selected-tag').forEach((element) => {
+        element.hidden = element.dataset.slug !== tag;
+      });
+      // 「#」のない場所へのリンクだとページを読み込み直すため、1ページ目を指すようにする
+      page.querySelectorAll<HTMLAnchorElement>('.clear-tag-button').forEach((link) => {
+        link.href = getHashHref('1');
       });
     },
   });
