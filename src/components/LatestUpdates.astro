@@ -1,0 +1,58 @@
+---
+import UpdateList from '@/components/UpdateList.astro';
+import { getUpdates, type Update } from '@/lib/updates';
+
+const MAX_ITEMS = 10;
+const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL;
+
+let updates: Update[] = [];
+
+try {
+  updates = (await getUpdates()).slice(0, MAX_ITEMS);
+} catch (e) {
+  console.error('Error in LatestUpdates component:', e);
+}
+---
+
+{
+  updates.length > 0 && (
+    <section class="latest-updates">
+      <h2>更新履歴</h2>
+      <UpdateList updates={updates} />
+      <a href={`${base}/updates/`} class="all-updates-link">
+        更新履歴をすべて見る →
+      </a>
+    </section>
+  )
+}
+
+<style>
+  .latest-updates {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 45rem;
+    margin: 2rem auto;
+  }
+
+  .all-updates-link {
+    align-self: flex-end;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .all-updates-link:hover {
+    text-decoration: underline;
+  }
+
+  /* 縦に長くなるスマートフォンでは、5件までにする */
+  @media (width <= 600px) {
+    .latest-updates :global(li:nth-child(n + 6)) {
+      display: none;
+    }
+  }
+</style>

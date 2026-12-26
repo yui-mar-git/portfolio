@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import LatestUpdates from '@/components/LatestUpdates.astro';
 import PickupWorks from '@/components/PickupWorks.astro';
 import TechArticles from '@/components/TechArticles.astro';
 import { AUTHOR_NAME } from '@/lib/site';
@@ -31,6 +32,7 @@ import { AUTHOR_NAME } from '@/lib/site';
 
       <PickupWorks />
       <TechArticles title="新着記事" variant="latest" limit={6} />
+      <LatestUpdates />
 
       <style>
         .hero {

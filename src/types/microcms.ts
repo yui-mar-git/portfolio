@@ -24,3 +24,11 @@ export interface MicroCMSPortfolio {
   /** リッチエディタで書いた HTML */
   production_note?: string;
 }
+
+export interface MicroCMSUpdate {
+  id: string;
+  date: string;
+  content: string;
+  /** 直したページの場所。ない場合もある */
+  url?: string;
+}
