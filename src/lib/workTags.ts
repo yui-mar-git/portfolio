@@ -2,9 +2,10 @@ import type { MicroCMSPortfolio } from '@/types/microcms';
 
 /** ゲームの長さを示すタグと、その基準。slug は、絞り込んだときの URL に使う（/portfolio/games/#minigame） */
 export const gameLengths = [
-  { tag: 'ミニゲーム', slug: 'minigame', playTime: '数分' },
-  { tag: 'ミドルゲーム', slug: 'middlegame', playTime: '30分ほど' },
-  { tag: '本格ゲーム', slug: 'longgame', playTime: '1時間以上' },
+  { tag: 'ミニゲーム', slug: 'minigame', playTime: '10分以内' },
+  { tag: 'ライトゲーム', slug: 'lightgame', playTime: '10〜30分' },
+  { tag: 'ミドルゲーム', slug: 'middlegame', playTime: '30分〜1時間' },
+  { tag: 'ヘビーゲーム', slug: 'heavygame', playTime: '1時間以上' },
 ];
 
 /** 対応している端末を示すタグ。カードに短く出すため、タグ名は略し、説明で補う */
