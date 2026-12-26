@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import BackToTop from '@/components/BackToTop.astro';
 import TodayCalendar from '@/components/TodayCalendar.astro';
 import { AUTHOR_NAME } from '@/lib/site';
 
@@ -21,8 +22,8 @@ const siteTitle = `${title} - My Portfolio`;
 const GTM_CONTAINER_ID = 'GTM-PSDTM9VX';
 // 開発中のアクセスで計測データを汚さないよう、本番ビルドのときだけ読み込む
 const isAnalyticsEnabled = import.meta.env.PROD;
-// ゲームでは誤って押しやすく、お問い合わせでは入力の邪魔になるため、読み物のページだけに出す
-const isCalendarShown = ['home', 'profile', 'portfolio', 'notes', 'credits'].includes(pageId ?? '');
+// 画面に重ねる日めくりと「先頭へ戻る」ボタンは、ゲームでは誤って押しやすく、お問い合わせでは入力の邪魔になるため、読み物のページだけに出す
+const hasFloatingParts = ['home', 'profile', 'portfolio', 'notes', 'credits'].includes(pageId ?? '');
 ---
 
 <!doctype html>
@@ -91,7 +92,14 @@ const isCalendarShown = ['home', 'profile', 'portfolio', 'notes', 'credits'].inc
   </head>
   <body id={pageId}>
     <slot />
-    {isCalendarShown && <TodayCalendar />}
+    {
+      hasFloatingParts && (
+        <>
+          <TodayCalendar />
+          <BackToTop />
+        </>
+      )
+    }
     <slot name="body-end" />
     <script
       is:inline

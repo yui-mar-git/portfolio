@@ -1,0 +1,69 @@
+<a href="#" class="back-to-top" aria-label="ページの先頭へ戻る">▲</a>
+
+<style>
+  /* 日めくりカレンダーの真下に、右端をそろえて置く */
+  .back-to-top {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    text-decoration: none;
+    visibility: hidden;
+    background: color-mix(in srgb, var(--primary) 13%, var(--bg-color));
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 35%);
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+
+  .back-to-top.is-visible {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .back-to-top:hover {
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .back-to-top:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+
+  @media (width <= 600px) {
+    .back-to-top {
+      right: 1.25rem;
+      bottom: 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  const backToTop = document.querySelector<HTMLAnchorElement>('.back-to-top');
+
+  if (backToTop) {
+    const updateVisibility = () => {
+      backToTop.classList.toggle('is-visible', scrollY > innerHeight / 2);
+    };
+    addEventListener('scroll', updateVisibility, { passive: true });
+    updateVisibility();
+
+    // href="#" のままだと一瞬で移動して、どこへ飛んだか分かりにくいため、なめらかに戻す
+    backToTop.addEventListener('click', (event) => {
+      event.preventDefault();
+      const isMotionReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({ top: 0, behavior: isMotionReduced ? 'auto' : 'smooth' });
+    });
+  }
+</script>

@@ -55,7 +55,9 @@
 
     position: fixed;
     right: 1.5rem;
-    bottom: 1.5rem;
+
+    /* 下に「ページの先頭へ戻る」ボタン（44px）が入る分を空ける */
+    bottom: calc(1.5rem + 44px + 0.75rem);
 
     /* ヘッダーとスマートフォンのメニュー（1000）より下に置く */
     z-index: 900;
@@ -277,7 +279,7 @@
   @media (width <= 600px) {
     .today-calendar {
       right: 1.25rem;
-      bottom: 1.25rem;
+      bottom: calc(1.25rem + 44px + 0.75rem);
       width: 100px;
     }
 
