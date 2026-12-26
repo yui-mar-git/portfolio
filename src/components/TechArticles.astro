@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import FilterButtons from '@/components/FilterButtons.astro';
 import { getTechArticles, profileUrls, type TechArticle } from '@/lib/notes';
 import zennIcon from '@/assets/icons/brands/zenn.svg';
 import qiitaIcon from '@/assets/icons/brands/qiita-icon.png';
@@ -52,21 +53,7 @@ const availableSources = sourceOrder.filter((source) =>
 
   {
     !isLatest && availableSources.length > 1 && (
-      <div class="source-filter" role="group" aria-label="掲載先で絞り込む">
-        <button type="button" class="source-filter-button" data-article-filter="all" aria-pressed="true">
-          すべて
-        </button>
-        {availableSources.map((source) => (
-          <button
-            type="button"
-            class="source-filter-button"
-            data-article-filter={source}
-            aria-pressed="false"
-          >
-            {source}
-          </button>
-        ))}
-      </div>
+      <FilterButtons label="掲載先で絞り込む" options={availableSources} />
     )
   }
 
@@ -74,7 +61,7 @@ const availableSources = sourceOrder.filter((source) =>
     articles.length > 0 ? (
       <div class="tech-articles-grid">
         {articles.map((item) => (
-          <article class="tech-article-card" data-article-source={item.source}>
+          <article class="tech-article-card" data-filter-values={item.source}>
             <div class="tech-article-eyecatch">
               {item.thumbnail ? (
                 <img src={item.thumbnail} alt="" class="eyecatch-img" loading="lazy" />
@@ -142,37 +129,6 @@ const availableSources = sourceOrder.filter((source) =>
   .tech-articles-section {
     width: 100%;
     margin: 2rem 0;
-  }
-
-  .source-filter {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .source-filter-button {
-    min-height: 44px;
-    padding: 0.5rem 1.1rem;
-    color: var(--text-main);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    background: rgb(99 102 241 / 10%);
-    border: 1px solid var(--primary);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-  }
-
-  .source-filter-button:hover {
-    background: rgb(99 102 241 / 20%);
-  }
-
-  .source-filter-button[aria-pressed='true'] {
-    color: #fff;
-    background: var(--primary);
   }
 
   .tech-articles-grid {
@@ -458,21 +414,3 @@ const availableSources = sourceOrder.filter((source) =>
     }
   }
 </style>
-
-<script>
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-article-filter]');
-  const articleCards = document.querySelectorAll<HTMLElement>('[data-article-source]');
-
-  filterButtons.forEach((selectedButton) => {
-    selectedButton.addEventListener('click', () => {
-      const selectedSource = selectedButton.dataset.articleFilter;
-
-      filterButtons.forEach((button) => {
-        button.setAttribute('aria-pressed', String(button === selectedButton));
-      });
-      articleCards.forEach((card) => {
-        card.hidden = selectedSource !== 'all' && card.dataset.articleSource !== selectedSource;
-      });
-    });
-  });
-</script>

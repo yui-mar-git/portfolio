@@ -3,9 +3,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
+import FilterButtons from '@/components/FilterButtons.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import { fetchMicroCMS } from '@/lib/microcms';
 import { AUTHOR_NAME } from '@/lib/site';
+import { getWorkTags } from '@/lib/workTags';
 import type { MicroCMSPortfolio, MicroCMSListResponse } from '@/types/microcms';
 
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>(
@@ -20,12 +22,17 @@ const getCategory = (work: MicroCMSPortfolio) => {
   const category = work.category?.[0];
   return category && categories.includes(category) ? category : FALLBACK_CATEGORY;
 };
+const categoryDescriptions: Record<string, string> = {
+  ゲーム:
+    'ブラウザで遊べるゲームです。1回のプレイ時間の目安を、「ミニゲーム」（数分）、「ミドルゲーム」（30分ほど）のようにタグで示しています。',
+};
 const categorizedWorks = categories
   .map((name) => ({
     name,
     works: portfolioResponse.contents.filter((work) => getCategory(work) === name),
   }))
-  .filter(({ works }) => works.length > 0);
+  .filter(({ works }) => works.length > 0)
+  .map((category) => ({ ...category, tags: [...new Set(category.works.flatMap(getWorkTags))] }));
 ---
 
 <BaseLayout
@@ -41,9 +48,13 @@ const categorizedWorks = categories
       <span class="page-label">PORTFOLIO</span>
       <h1>制作物</h1>
       {
-        categorizedWorks.map(({ name, works }) => (
+        categorizedWorks.map(({ name, works, tags }) => (
           <section>
             <h2>{name}</h2>
+            {categoryDescriptions[name] && (
+              <p class="category-description">{categoryDescriptions[name]}</p>
+            )}
+            {tags.length > 0 && <FilterButtons label={`${name}をタグで絞り込む`} options={tags} />}
             <div class="project-grid">
               {works.map((work) => (
                 <WorkCard work={work} />
@@ -58,3 +69,14 @@ const categorizedWorks = categories
 
   <Footer />
 </BaseLayout>
+
+<style>
+  .category-description {
+    max-width: 45rem;
+    margin: 0 auto 1.25rem;
+    color: var(--text-muted);
+    text-align: center;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+</style>
