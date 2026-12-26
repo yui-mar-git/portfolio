@@ -12,7 +12,20 @@ const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortf
   'portfolio',
   { limit: '100' },
 );
-const projects = portfolioResponse.contents;
+
+// 見出しを並べる順。カテゴリを選び忘れた制作物も消えないよう、「その他」に入れる
+const FALLBACK_CATEGORY = 'その他';
+const categories = ['ゲーム', 'ツール', FALLBACK_CATEGORY];
+const getCategory = (work: MicroCMSPortfolio) => {
+  const category = work.category?.[0];
+  return category && categories.includes(category) ? category : FALLBACK_CATEGORY;
+};
+const categorizedWorks = categories
+  .map((name) => ({
+    name,
+    works: portfolioResponse.contents.filter((work) => getCategory(work) === name),
+  }))
+  .filter(({ works }) => works.length > 0);
 ---
 
 <BaseLayout
@@ -27,17 +40,19 @@ const projects = portfolioResponse.contents;
       <Breadcrumb current="制作物" />
       <span class="page-label">PORTFOLIO</span>
       <h1>制作物</h1>
-      <section>
-        <div class="project-grid" id="project-grid">
-          {
-            projects.length > 0 ? (
-              projects.map((project) => <WorkCard work={project} headingLevel="h2" />)
-            ) : (
-              <p class="empty-message">鋭意制作中です。</p>
-            )
-          }
-        </div>
-      </section>
+      {
+        categorizedWorks.map(({ name, works }) => (
+          <section>
+            <h2>{name}</h2>
+            <div class="project-grid">
+              {works.map((work) => (
+                <WorkCard work={work} />
+              ))}
+            </div>
+          </section>
+        ))
+      }
+      {categorizedWorks.length === 0 && <p class="empty-message">鋭意制作中です。</p>}
     </article>
   </main>
 

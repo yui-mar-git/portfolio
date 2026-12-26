@@ -19,6 +19,8 @@ export interface MicroCMSPortfolio {
   tags?: string;
   url?: string;
   pickup_order?: number;
+  /** 「ゲーム」「ツール」「その他」のどれか。microCMS のセレクトは、1つだけ選ぶ設定でも配列で返る */
+  category?: string[];
   /** リッチエディタで書いた HTML */
   production_note?: string;
 }

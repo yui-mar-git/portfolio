@@ -3,11 +3,9 @@ import type { MicroCMSPortfolio } from '@/types/microcms';
 
 interface Props {
   work: MicroCMSPortfolio;
-  /** 置く場所の見出しに続く段階を渡す */
-  headingLevel: 'h2' | 'h3';
 }
 
-const { work, headingLevel: Heading } = Astro.props;
+const { work } = Astro.props;
 const isExternal = work.url?.startsWith('http');
 const Element = work.url ? 'a' : 'div';
 const linkProps = work.url
@@ -21,7 +19,7 @@ const linkProps = work.url
 
 <Element class="project-card work-card" {...linkProps}>
   {work.thumbnail && <img src={work.thumbnail.url} alt="" class="work-card-thumbnail" />}
-  <Heading class="work-card-title">{work.title}</Heading>
+  <h3 class="work-card-title">{work.title}</h3>
   {
     work.tags && (
       <div class="work-card-tags">
