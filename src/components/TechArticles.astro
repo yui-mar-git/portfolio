@@ -48,7 +48,7 @@ const availableSources = sourceOrder.filter((source) =>
   class:list={['tech-articles-section', { 'is-latest': isLatest }]}
   hidden={isLatest && articles.length === 0}
 >
-  {title && <h2 class="tech-articles-heading">{title}</h2>}
+  {title && <h2>{title}</h2>}
 
   {
     !isLatest && availableSources.length > 1 && (
@@ -135,13 +135,6 @@ const availableSources = sourceOrder.filter((source) =>
   .tech-articles-section {
     width: 100%;
     margin: 2rem 0;
-  }
-
-  .tech-articles-heading {
-    font-size: clamp(1.5rem, 2.8vw, 1.8rem);
-    font-weight: 700;
-    color: var(--text-main);
-    margin-bottom: 1.25rem;
   }
 
   .source-filter {

@@ -24,7 +24,7 @@ try {
 {
   pickupWorks.length > 0 && (
     <section class="pickup-works">
-      <h2 class="pickup-works-heading">ピックアップ</h2>
+      <h2>ピックアップ</h2>
       <div class="pickup-works-list">
         {pickupWorks.map((work) => (
           <WorkCard work={work} headingLevel="h3" />
@@ -44,13 +44,6 @@ try {
     align-items: center;
     width: 100%;
     margin: 2rem 0;
-  }
-
-  .pickup-works-heading {
-    margin-bottom: 1.25rem;
-    color: var(--text-main);
-    font-size: clamp(1.5rem, 2.8vw, 1.8rem);
-    font-weight: 700;
   }
 
   .pickup-works-list {
