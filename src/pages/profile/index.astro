@@ -33,7 +33,7 @@ const skillCategories = [
       <section id="intro-section" class="profile-intro">
         <p>Web制作・運用（アシスタントディレクター・コーダー）</p>
         <h2>{AUTHOR_NAME}</h2>
-        <p>約4年間、オウンドメディアやLPのコーディングと保守運用を担当してきました。</p>
+        <p>Webメディアの会社に勤めて6年。情報システム部門にいた1年を除き、自社CMSやオウンドメディアの制作・運用に携わってきました。</p>
       </section>
 
       <!-- 保有資格 -->
@@ -349,9 +349,13 @@ const skillCategories = [
     color: var(--text-muted);
     font-weight: 600;
     font-size: 1.1rem;
-    text-align: left;
     display: inline-block;
     margin-top: 1rem;
+
+    /* 単語の途中で折り返さず、行の長さもそろえる */
+    text-align: center;
+    text-wrap: balance;
+    word-break: auto-phrase;
   }
 
   .skill-section {
@@ -616,13 +620,15 @@ const skillCategories = [
   /* いちばん長い分類名が1行で入らない幅では、「・」の後で2行に分ける */
   @media (700px <= width < 1200px) {
     .skill-folder-tabs .skill-folder-tab {
-      height: 50px;
-      font-size: 0.85rem;
+      height: 62px;
+      padding-top: 9px;
+      font-size: clamp(0.8rem, 1.75vw, 0.85rem);
       line-height: 1.35;
     }
 
     .skill-folder-tabs .skill-folder-tab[aria-selected='true'] {
-      height: 58px;
+      height: 70px;
+      padding-top: 12px;
     }
 
     .skill-folder-tab-part {
