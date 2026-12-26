@@ -114,10 +114,10 @@ const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name
   const pageLinks = list.querySelector<HTMLElement>('.page-links')!;
   const getTags = (card: HTMLElement) => card.dataset.tags?.split(' ') ?? [];
 
-  /** 「#2」は2ページ目、「#minigame」はタグ、「#minigame-2」はタグで絞り込んだ2ページ目を表す */
+  /** 「#2」は2ページ目、「#minigame」はタグ、「#minigame/2」はタグで絞り込んだ2ページ目を表す */
   function parseHash() {
     const hash = location.hash.slice(1);
-    const [, tag = '', page] = /^(?:(.+)-)?(\d+)$/.exec(hash) ?? [undefined, hash, '1'];
+    const [, tag = '', page] = /^(?:(.+)\/)?(\d+)$/.exec(hash) ?? [undefined, hash, '1'];
     return { tag, page: Number(page) };
   }
 
@@ -126,7 +126,7 @@ const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name
 
   function createPageLink(page: number, tag: string, isCurrent: boolean) {
     const link = document.createElement('a');
-    link.href = getHref(tag ? `${tag}-${page}` : String(page));
+    link.href = getHref(tag ? `${tag}/${page}` : String(page));
     link.textContent = String(page);
     if (isCurrent) link.ariaCurrent = 'page';
     return link;
