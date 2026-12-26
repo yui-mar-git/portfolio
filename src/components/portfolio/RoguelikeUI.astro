@@ -7,7 +7,7 @@ import hotelImg from '../../assets/games/roguelike/images/map/building_hotel_pet
 import noImageImg from '../../assets/games/roguelike/images/icons/no_image_square.jpg';
 import kingImg from '../../assets/games/roguelike/images/characters/royal_king.png';
 
-const { projectData } = Astro.props;
+const { gameTitle } = Astro.props;
 ---
 
 <div class="game-container" id="game-container">
@@ -79,7 +79,7 @@ const { projectData } = Astro.props;
 
   <!-- スタート画面 -->
   <div id="start-screen" class="start-screen-custom">
-    <h2 class="game-main-title">{projectData ? projectData.title : 'ローグライクカードゲーム'}</h2>
+    <h2 class="game-main-title">{gameTitle}</h2>
     <p class="game-main-desc">
       職業・属性・状態異常・ゴールドを駆使する本格ローグライク<br />※スタートするとBGMが鳴ります
     </p>

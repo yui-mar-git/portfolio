@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import PageLinks from '@/components/PageLinks.astro';
 import UpdateList from '@/components/UpdateList.astro';
+import { pageNames } from '@/lib/navigation';
 import { getUpdates } from '@/lib/updates';
 
 const updates = await getUpdates();
@@ -16,9 +17,9 @@ const years = [...new Set(updates.map(({ date }) => date.slice(0, 4)))];
 
   <main class="container">
     <article>
-      <Breadcrumb current="更新履歴" />
+      <Breadcrumb current={pageNames.updates} />
       <span class="page-label">UPDATES</span>
-      <h1>更新履歴</h1>
+      <h1>{pageNames.updates}</h1>
       <section class="update-history">
         {
           years.length > 1 && (

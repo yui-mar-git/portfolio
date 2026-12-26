@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import CategoryDescription from '@/components/CategoryDescription.astro';
 import WorkCard from '@/components/WorkCard.astro';
+import { pageNames } from '@/lib/navigation';
 import { AUTHOR_NAME } from '@/lib/site';
 import { getCategorizedWorks } from '@/lib/workCategories';
 
@@ -15,15 +16,15 @@ const categorizedWorks = await getCategorizedWorks();
 <BaseLayout
   title="Portfolio"
   pageId="portfolio"
-  description={`${AUTHOR_NAME}が業務外で作った制作物の一覧です。タワーディフェンスやローグライクカードゲームなど、ブラウザで遊べるゲームを載せています。`}
+  description={`${AUTHOR_NAME}が業務外で作った制作物の一覧です。ブラウザで遊べるゲームと、勉強のためのツールを載せています。`}
 >
   <Header activeId="portfolio" />
 
   <main class="container">
     <article>
-      <Breadcrumb current="制作物" />
+      <Breadcrumb current={pageNames.portfolio} />
       <span class="page-label">PORTFOLIO</span>
-      <h1>制作物</h1>
+      <h1>{pageNames.portfolio}</h1>
       {
         categorizedWorks.map(({ name, slug, href, works }) => (
           <section class="work-category">

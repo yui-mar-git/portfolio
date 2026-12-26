@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import LatestUpdates from '@/components/LatestUpdates.astro';
 import PickupWorks from '@/components/PickupWorks.astro';
 import TechArticles from '@/components/TechArticles.astro';
+import { homeSectionNames } from '@/lib/navigation';
 import { AUTHOR_NAME } from '@/lib/site';
 ---
 
@@ -31,7 +32,7 @@ import { AUTHOR_NAME } from '@/lib/site';
       </section>
 
       <PickupWorks />
-      <TechArticles title="新着記事" variant="latest" limit={3} />
+      <TechArticles title={homeSectionNames['latest-articles']} variant="latest" limit={3} />
 
       <LatestUpdates />
 

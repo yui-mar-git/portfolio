@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import ProductionNote from '@/components/ProductionNote.astro';
 import LawArticleTool from '@/components/portfolio/LawArticleTool.astro';
+import { toolTitles } from '@/data/tools';
 import { fetchMicroCMS } from '@/lib/microcms';
 import { nl2br } from '@/lib/html';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
@@ -13,7 +14,7 @@ const { contents } = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>
   limit: '100',
 });
 const work = contents.find(({ url }) => url?.includes('/law-article/'));
-const title = work?.title ?? 'ランダム条文';
+const title = work?.title ?? toolTitles['law-article'];
 const description =
   work?.description ??
   '法令の条文を日替わりで5つ出す、資格の勉強用のツールです。1週間前までさかのぼれます。';

@@ -28,9 +28,6 @@ export interface MicroCMSPortfolio {
 export interface MicroCMSUpdate {
   id: string;
   date: string;
+  /** 「{{/profile/}}」のように場所を書いた部分は、そのページの名前とリンクになる */
   content: string;
-  /** 追加した機能があるページの場所。ない場合もある */
-  url?: string;
-  /** 内容のうち、リンクを付ける言葉 */
-  link_text?: string;
 }

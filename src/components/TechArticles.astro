@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import FilterButtons from '@/components/FilterButtons.astro';
+import { pageNames } from '@/lib/navigation';
 import { getTechArticles, profileUrls, type TechArticle } from '@/lib/notes';
 import zennIcon from '@/assets/icons/brands/zenn.svg';
 import qiitaIcon from '@/assets/icons/brands/qiita-icon.png';
@@ -12,7 +13,7 @@ interface Props {
   variant?: 'list' | 'latest';
 }
 
-const { title = '最新技術記事・備忘録', limit = 6, variant = 'list' } = Astro.props;
+const { title = '', limit = 6, variant = 'list' } = Astro.props;
 const isLatest = variant === 'latest';
 // 一覧に見出しがないページでは、カードの題名を h1 の次の段階にする
 const CardHeading = title ? 'h3' : 'h2';
@@ -120,7 +121,7 @@ const availableSources = sourceOrder.filter((source) =>
   {
     isLatest && (
       <a href={`${base}/notes/`} class="all-articles-link">
-        備忘録をすべて見る →
+        {pageNames.notes}をすべて見る →
       </a>
     )
   }

@@ -5,6 +5,7 @@ import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import CertTree from '@/components/CertTree.astro';
 import { certificationSystems } from '@/data/certifications';
+import { pageNames } from '@/lib/navigation';
 import { AUTHOR_NAME } from '@/lib/site';
 
 const skillCategories = [
@@ -26,9 +27,9 @@ const skillCategories = [
 
   <main class="container">
     <article>
-      <Breadcrumb current="自己紹介" />
+      <Breadcrumb current={pageNames.profile} />
       <span class="page-label">PROFILE</span>
-      <h1>自己紹介</h1>
+      <h1>{pageNames.profile}</h1>
 
       <section id="intro-section" class="profile-intro">
         <p>Webディレクター&amp;エンジニア</p>
