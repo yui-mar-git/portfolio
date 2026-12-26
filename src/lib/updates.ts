@@ -6,6 +6,8 @@ export interface Update {
   date: string;
   content: string;
   url?: string;
+  /** 内容のうち、リンクを付ける言葉 */
+  linkText?: string;
 }
 
 const MAX_PER_REQUEST = 100;
@@ -24,11 +26,12 @@ export async function getUpdates(): Promise<Update[]> {
   } while (contents.length < totalCount);
 
   return contents
-    .map(({ date, content, url }) => ({
+    .map(({ date, content, url, link_text }) => ({
       // 日付は UTC で届き、日本時間の0時が前の日になるため、日本時間に直す
       date: new Date(date).toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }),
       content,
       url,
+      linkText: link_text,
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }

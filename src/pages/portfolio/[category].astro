@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import CategoryDescription from '@/components/CategoryDescription.astro';
+import PageLinks from '@/components/PageLinks.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import WorkTag from '@/components/WorkTag.astro';
 import { AUTHOR_NAME } from '@/lib/site';
@@ -49,7 +50,7 @@ const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name
         <div class="project-grid">
           {works.map((work) => <WorkCard work={work} headingLevel="h2" />)}
         </div>
-        <nav class="page-links" aria-label="ページ" hidden></nav>
+        <PageLinks />
       </section>
     </article>
   </main>
@@ -69,104 +70,29 @@ const tags = new Map(works.flatMap(getWorkTags).map((tag) => [tag.slug, tag.name
     color: var(--text-main);
     text-align: center;
   }
-
-  .page-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 2rem;
-  }
-
-  .page-links[hidden] {
-    display: none;
-  }
-
-  /* リンクは script で作るため、Astro が付ける目印がない */
-  .page-links :global(a) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    color: var(--text-main);
-    font-weight: 600;
-    text-decoration: none;
-    background: rgb(99 102 241 / 10%);
-    border: 1px solid var(--primary);
-    border-radius: var(--radius-md);
-  }
-
-  .page-links :global(a:hover) {
-    background: rgb(99 102 241 / 20%);
-  }
-
-  .page-links :global(a[aria-current='page']) {
-    color: #fff;
-    background: var(--primary);
-  }
 </style>
 
 <script>
-  const WORKS_PER_PAGE = 12;
+  import { getHashHref, setUpHashPagination } from '@/lib/hashPagination';
+
   const list = document.querySelector<HTMLElement>('.work-list')!;
-  const cards = [...list.querySelectorAll<HTMLElement>('.work-card')];
-  const pageLinks = list.querySelector<HTMLElement>('.page-links')!;
-  const getTags = (card: HTMLElement) => card.dataset.tags?.split(' ') ?? [];
 
-  /** 「#2」は2ページ目、「#minigame」はタグ、「#minigame/2」はタグで絞り込んだ2ページ目を表す */
-  function parseHash() {
-    const hash = location.hash.slice(1);
-    const [, tag = '', page] = /^(?:(.+)\/)?(\d+)$/.exec(hash) ?? [undefined, hash, '1'];
-    return { tag, page: Number(page) };
-  }
-
-  // 「#」から始まるリンクは、共通の public/script.js がページ内の移動として扱うため、場所から書く
-  const getHref = (hash: string) => `${location.pathname}#${hash}`;
-
-  function createPageLink(page: number, tag: string, isCurrent: boolean) {
-    const link = document.createElement('a');
-    link.href = getHref(tag ? `${tag}/${page}` : String(page));
-    link.textContent = String(page);
-    if (isCurrent) link.ariaCurrent = 'page';
-    return link;
-  }
-
-  function showWorks() {
-    const { tag, page } = parseHash();
-    const isFiltered = cards.some((card) => getTags(card).includes(tag));
-    const matches = isFiltered ? cards.filter((card) => getTags(card).includes(tag)) : cards;
-    const pageCount = Math.ceil(matches.length / WORKS_PER_PAGE);
-    const currentPage = Math.min(Math.max(page, 1), pageCount);
-    const visibleCards = matches.slice(
-      (currentPage - 1) * WORKS_PER_PAGE,
-      currentPage * WORKS_PER_PAGE,
-    );
-
-    cards.forEach((card) => {
-      card.hidden = !visibleCards.includes(card);
-    });
-    list.querySelectorAll<HTMLElement>('.selected-tag').forEach((text) => {
-      text.hidden = text.dataset.slug !== tag;
-    });
-    // 選んだタグは「×」を付け、もう一度押すと絞り込みが解けるようにする
-    list.querySelectorAll<HTMLAnchorElement>('.work-tag').forEach((link) => {
-      const isSelected = link.dataset.slug === tag;
-      link.ariaCurrent = String(isSelected);
-      link.ariaLabel = isSelected ? `${link.textContent}の絞り込みを解除` : null;
-      link.href = getHref(isSelected ? '1' : link.dataset.slug!);
-    });
-    pageLinks.hidden = pageCount <= 1;
-    pageLinks.replaceChildren(
-      ...Array.from({ length: pageCount }, (_, index) =>
-        createPageLink(index + 1, isFiltered ? tag : '', index + 1 === currentPage),
-      ),
-    );
-  }
-
-  window.addEventListener('hashchange', () => {
-    showWorks();
-    list.scrollIntoView();
+  setUpHashPagination({
+    root: list,
+    items: [...list.querySelectorAll<HTMLElement>('.work-card')],
+    itemsPerPage: 12,
+    getFilters: (card) => card.dataset.tags?.split(' ').filter(Boolean) ?? [],
+    onFilterChange: (tag) => {
+      list.querySelectorAll<HTMLElement>('.selected-tag').forEach((text) => {
+        text.hidden = text.dataset.slug !== tag;
+      });
+      // 選んだタグは「×」を付け、もう一度押すと絞り込みが解けるようにする
+      list.querySelectorAll<HTMLAnchorElement>('.work-tag').forEach((link) => {
+        const isSelected = link.dataset.slug === tag;
+        link.ariaCurrent = String(isSelected);
+        link.ariaLabel = isSelected ? `${link.textContent}の絞り込みを解除` : null;
+        link.href = getHashHref(isSelected ? '1' : link.dataset.slug!);
+      });
+    },
   });
-  showWorks();
 </script>

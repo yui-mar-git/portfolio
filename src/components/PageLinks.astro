@@ -1,0 +1,40 @@
+{/* 中のリンクは、src/lib/hashPagination.ts が作る */}
+<nav class="page-links" aria-label="ページ" hidden></nav>
+
+<style>
+  .page-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .page-links[hidden] {
+    display: none;
+  }
+
+  /* リンクは script で作るため、Astro が付ける目印がない */
+  .page-links :global(a) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: none;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+  }
+
+  .page-links :global(a:hover) {
+    background: rgb(99 102 241 / 20%);
+  }
+
+  .page-links :global(a[aria-current='page']) {
+    color: #fff;
+    background: var(--primary);
+  }
+</style>
