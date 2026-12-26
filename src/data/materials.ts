@@ -10,8 +10,8 @@ const materialCategories = [
   'データ',
 ] as const;
 
-/** 素材を使う場所。ゲームのほかに、site（サイト全体）・footer・notes（備忘録）・calendar（日めくりカレンダー）がある */
-export type MaterialPlace = GameId | 'site' | 'footer' | 'notes' | 'calendar';
+/** 素材を使う場所。ゲームのほかに、site（サイト全体）・footer・notes（備忘録）・calendar（日めくりカレンダー）・law-article（ランダム条文）がある */
+export type MaterialPlace = GameId | 'site' | 'footer' | 'notes' | 'calendar' | 'law-article';
 
 interface Material {
   name: string;
@@ -115,6 +115,13 @@ const materials: Material[] = [
     url: 'https://www.geonames.org/',
     usedIn: ['calendar'],
     license: 'CC BY 4.0',
+    category: 'データ',
+  },
+  {
+    name: '法令の条文',
+    author: 'e-Gov法令検索（デジタル庁）',
+    url: 'https://laws.e-gov.go.jp/',
+    usedIn: ['law-article'],
     category: 'データ',
   },
 ];

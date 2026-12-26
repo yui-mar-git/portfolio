@@ -1,0 +1,257 @@
+---
+import { lawFields } from '@/lib/lawArticle';
+
+const fieldOptions = [{ id: 'all', name: 'すべて' }, ...lawFields];
+---
+
+<section class="law-tool" aria-label="ランダム条文">
+  <fieldset class="law-fields">
+    <legend>分野</legend>
+    {
+      fieldOptions.map(({ id, name }, index) => (
+        <label class="law-field">
+          <input type="radio" name="law-field" value={id} checked={index === 0} />
+          <span>{name}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <button type="button" class="law-draw-button">別の条文を出す</button>
+
+  <div class="law-card" aria-live="polite" aria-busy="true">
+    <p class="law-status">条文を取得しています。</p>
+    <div class="law-article" hidden>
+      <h2 class="law-article-title"></h2>
+      <p class="law-article-caption"></p>
+      <div class="law-article-lines"></div>
+      <p class="law-omission">この条文には表や図があります。続きは原文をご覧ください。</p>
+      <a class="law-source-link" target="_blank" rel="noopener noreferrer"
+        >原文を e-Gov法令検索で見る</a
+      >
+    </div>
+  </div>
+
+  <p class="law-note">
+    ※
+    出典：e-Gov法令検索（デジタル庁）。学習用のため、正確な内容や最新の改正は、原文で確かめてください。
+  </p>
+</section>
+
+<style>
+  .law-tool {
+    max-width: 45rem;
+    margin-inline: auto;
+    padding-top: 0;
+  }
+
+  .law-fields {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .law-fields legend {
+    margin-inline: auto;
+    padding: 0 0 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .law-field input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .law-field span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.25rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .law-field input:checked + span {
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .law-draw-button {
+    display: block;
+    min-height: 48px;
+    margin: 1.25rem auto;
+    padding: 0.5rem 2rem;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    background: var(--primary);
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .law-draw-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .law-card {
+    min-height: 16rem;
+    padding: 1.5rem;
+    background: rgb(99 102 241 / 10%);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+  }
+
+  .law-status {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .law-article-title {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: left;
+  }
+
+  .law-article-caption {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+  }
+
+  .law-article-lines {
+    margin-top: 1rem;
+    line-height: 1.9;
+  }
+
+  /* 行は script で作るため、Astro が付ける目印がない */
+  .law-article-lines :global(.law-line) {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+    padding-left: calc(var(--law-depth) * 1.25rem);
+  }
+
+  .law-article-lines :global(.law-line + .law-line) {
+    margin-top: 0.5rem;
+  }
+
+  .law-article-lines :global(.law-line-label) {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .law-article-lines :global(.law-line-text) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .law-omission {
+    margin: 1rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .law-source-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .law-note {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  .law-field input:focus-visible + span,
+  .law-draw-button:focus-visible,
+  .law-source-link:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+
+  @media (width <= 600px) {
+    .law-card {
+      padding: 1.1rem;
+    }
+  }
+</style>
+
+<script>
+  import { drawArticle, type LawArticle, type LawLine } from '@/lib/lawArticle';
+
+  const tool = document.querySelector<HTMLElement>('.law-tool');
+  if (tool) setUpTool(tool);
+
+  function createLine({ label, text, depth }: LawLine): HTMLElement {
+    const line = document.createElement('p');
+    line.className = 'law-line';
+    line.style.setProperty('--law-depth', String(depth));
+    for (const [name, content] of [
+      ['label', label],
+      ['text', text],
+    ]) {
+      if (!content) continue;
+      const part = document.createElement('span');
+      part.className = `law-line-${name}`;
+      part.textContent = content;
+      line.append(part);
+    }
+    return line;
+  }
+
+  function setUpTool(root: HTMLElement) {
+    const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const drawButton = find<HTMLButtonElement>('.law-draw-button');
+    const card = find('.law-card');
+    const status = find('.law-status');
+    const articleArea = find('.law-article');
+
+    function showArticle(article: LawArticle) {
+      find('.law-article-title').textContent = `${article.lawName} ${article.title}`;
+      find('.law-article-caption').textContent = article.caption;
+      find('.law-article-lines').replaceChildren(...article.lines.map(createLine));
+      find('.law-omission').hidden = !article.hasOmission;
+      find<HTMLAnchorElement>('.law-source-link').href = article.sourceUrl;
+      articleArea.hidden = false;
+      status.hidden = true;
+    }
+
+    async function draw() {
+      const fieldId = find<HTMLInputElement>('[name="law-field"]:checked').value;
+      drawButton.disabled = true;
+      card.setAttribute('aria-busy', 'true');
+      try {
+        showArticle(await drawArticle(fieldId));
+      } catch (error) {
+        console.warn('Law fetch notice:', error);
+        articleArea.hidden = true;
+        status.hidden = false;
+        status.textContent = '条文を取得できませんでした。少し待ってから、もう一度押してください。';
+      } finally {
+        drawButton.disabled = false;
+        card.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    drawButton.addEventListener('click', draw);
+    root.querySelectorAll('[name="law-field"]').forEach((input) => {
+      input.addEventListener('change', draw);
+    });
+    void draw();
+  }
+</script>
