@@ -10,6 +10,13 @@ const QIITA_USER_ID = 'yui-mar';
 const ZENN_USER_ID = 'yui_mar';
 const NOTE_USER_ID = 'yui_mar';
 
+/** 掲載先ごとの、自分のページ */
+export const profileUrls: Record<TechArticle['source'], string> = {
+  Qiita: `https://qiita.com/${QIITA_USER_ID}`,
+  Zenn: `https://zenn.dev/${ZENN_USER_ID}`,
+  note: `https://note.com/${NOTE_USER_ID}`,
+};
+
 function extractThumbnailFromXml(block: string): string | undefined {
   // 1. Check <media:thumbnail>http...</media:thumbnail> or <media:thumbnail url="...">
   const mediaThumbMatch =
