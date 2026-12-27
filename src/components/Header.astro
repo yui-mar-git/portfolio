@@ -152,12 +152,14 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    min-height: 44px;
     padding: 1.5rem 2rem;
   }
 
   .logo {
     font-size: 1.5rem;
     font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   nav ul {
@@ -167,14 +169,14 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
   }
 
   nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--text-main);
     font-weight: 600;
   }
 
-  nav a:hover {
-    color: var(--primary);
-  }
-
+  nav a:hover,
   nav a.active {
     color: var(--primary);
   }
@@ -184,7 +186,8 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     order: 2;
   }
 
-  .calendar-toggle {
+  .calendar-toggle,
+  .theme-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -196,7 +199,8 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     transition: transform 0.3s ease;
   }
 
-  .calendar-toggle:hover {
+  .calendar-toggle:hover,
+  .theme-toggle:hover {
     color: var(--primary);
     transform: scale(1.1);
   }
@@ -205,16 +209,29 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     color: var(--primary);
   }
 
+  .sun-icon,
+  :global([data-theme='light']) .moon-icon {
+    display: none;
+  }
+
+  :global([data-theme='light']) .sun-icon {
+    display: block;
+  }
+
   /* Hamburger Button */
   .hamburger {
     display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0.5rem;
     z-index: 1001;
-    flex-direction: column;
-    gap: 5px;
   }
 
   .hamburger-line {
@@ -249,6 +266,13 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
 
     .hamburger {
       display: flex;
+      margin-right: 0.5rem;
+    }
+
+    .logo {
+      flex: 1;
+      order: 1;
+      text-align: center;
     }
 
     .header-actions {
@@ -291,6 +315,18 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
       display: block;
       padding: 1.2rem 0;
       font-size: 1.1rem;
+    }
+  }
+
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 </style>
