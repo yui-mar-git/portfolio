@@ -11,6 +11,14 @@ const defineIcons = <Name extends string>(icons: Record<Name, FirstViewIcon>) =>
 
 /** ページの FV に並べる図案。座標は Figma「ポートフォリオ FV」の部品と同じ */
 export const firstViewIcons = defineIcons({
+  // トップページ（制作物・備忘録・使用素材は、下にある play・write・shapes を使う）
+  card: {
+    box: 'outline',
+    line: 'M53 34H73M53 46H73M25 65H73',
+    face: 'M26 39a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z',
+  },
+  envelope: { box: 'outline', line: 'M14 27L48 55L82 27' },
+  clock: { box: 'outline', line: 'M27 48a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM48 35V48H59' },
   // 自己紹介
   scope: {
     line: 'M11 29V11H29M67 11H85V29M85 67V85H67M29 85H11V67',
