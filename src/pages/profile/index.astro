@@ -50,23 +50,6 @@ const skillCategories = [
         </p>
       </section>
 
-      <!-- 保有資格 -->
-      <section id="certification-section">
-        <h2>保有資格</h2>
-        <div class="cert-tree-container">
-          <div class="cert-tree" id="cert-tree-root">
-            <ul>
-              <li>
-                <div class="cert-node root">資格</div>
-                <ul>
-                  {certificationSystems.map((items) => <CertTree items={items} />)}
-                </ul>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
       <!-- スキルセット -->
       <section id="skill-section" class="skill-section">
         <h2>スキルセット</h2>
@@ -330,6 +313,23 @@ const skillCategories = [
           ※太字は当サイトの構築に使用している技術です。<br />
           [独学] は業務外でのみ使用、[業務で一部対応] は業務で一部の対応に関わった技術です
         </p>
+      </section>
+
+      <!-- 保有資格 -->
+      <section id="certification-section">
+        <h2>保有資格</h2>
+        <div class="cert-tree-container">
+          <div class="cert-tree" id="cert-tree-root">
+            <ul>
+              <li>
+                <div class="cert-node root">資格</div>
+                <ul>
+                  {certificationSystems.map((items) => <CertTree items={items} />)}
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
       </section>
     </article>
   </main>
