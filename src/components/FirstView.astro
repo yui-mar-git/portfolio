@@ -134,12 +134,16 @@ const { label, title, titleId, hasBreadcrumb = true, message, steps } = Astro.pr
 
   /* 押せる図案だけ、名前に下線を付けて見分けられるようにする */
   .step-link .step-name {
-    text-decoration: underline;
+    text-decoration: underline 1px var(--text-muted);
     text-underline-offset: 0.3em;
   }
 
   .step-link:hover {
     color: var(--primary);
+  }
+
+  .step-link:hover .step-name {
+    text-decoration-color: currentcolor;
   }
 
   /* 画面の端に寄りすぎないよう、等分した列の中央に置く */
