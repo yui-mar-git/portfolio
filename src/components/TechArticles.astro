@@ -170,14 +170,17 @@ const availableSources = sourceOrder.filter((source) =>
     width: 100%;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background: var(--bg-color);
+
+    /* 横長のアイキャッチの上下にできる余白。画像がない記事の背景と同じ色にする */
+    background: #fff;
     border-radius: var(--radius-md);
   }
 
+  /* 題名の端が切れないよう、画像の全体を収める */
   .eyecatch-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform 0.3s ease;
   }
 
@@ -191,7 +194,6 @@ const availableSources = sourceOrder.filter((source) =>
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #fff;
   }
 
   .default-brand-icon {

@@ -36,13 +36,6 @@
   --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-/* 3列のままカードが細くなり、制作物のタグが2段になる幅 */
-@media (900px < width <= 1150px) {
-  :root {
-    --card-body-min-height: 11.5rem;
-  }
-}
-
 [data-theme='light'] {
   --bg-color: #f8fafc;
   --surface: #fff;

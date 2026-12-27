@@ -35,15 +35,13 @@ const { href: categoryHref } = getWorkCategory(work);
         )
       }
     </Heading>
-    {
-      tags.length > 0 && (
-        <div class="work-card-tags">
-          {tags.map(({ name, slug }) => (
-            <WorkTag name={name} slug={slug} categoryHref={categoryHref} />
-          ))}
-        </div>
-      )
-    }
+    <div class="work-card-tags">
+      {
+        tags.map(({ name, slug }) => (
+          <WorkTag name={name} slug={slug} categoryHref={categoryHref} />
+        ))
+      }
+    </div>
     <p>{work.description}</p>
   </div>
 </article>
@@ -79,9 +77,9 @@ const { href: categoryHref } = getWorkCategory(work);
 
   .work-card-title {
     margin: 0 0 1rem;
-    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
-    font-weight: 800;
-    line-height: 1.3;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.6;
     letter-spacing: -0.02em;
   }
 
@@ -115,6 +113,9 @@ const { href: categoryHref } = getWorkCategory(work);
     flex-wrap: wrap;
     gap: 0.5rem;
     width: fit-content;
+
+    /* タグがない制作物でも説明文の位置がそろうよう、タグ1段分（文字 1.2rem・余白 0.5rem・枠線 2px）を空ける */
+    min-height: calc(1.7rem + 2px);
     margin-bottom: 1rem;
   }
 </style>
