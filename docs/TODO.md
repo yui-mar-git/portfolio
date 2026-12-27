@@ -134,6 +134,7 @@
 
 - [x] YouTube のリンクを付ける
 - [x] LinkedIn のリンクを付ける
+- [x] Instagram のリンクを付ける
 - [ ] LinkedIn の登録メールアドレスを、今使っているものに変更する（2026-12-28 16:20 以降）
   - 新しいアドレスは、閉じた別のアカウントで使っていたため、48時間たつまで追加できない（[公式の案内](https://www.linkedin.com/help/linkedin/answer/a1337200/merge-or-close-duplicate-accounts)）
   - 新しいアドレスの確認が済んでから、古いアドレスを外す
