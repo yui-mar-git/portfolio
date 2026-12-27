@@ -79,7 +79,9 @@ const { label, title, message, steps } = Astro.props;
   .step-list {
     display: flex;
     justify-content: space-between;
-    padding: 0;
+
+    /* 両端の図案を画面の端から離し、中央に寄せる */
+    padding: 0 4rem;
     list-style: none;
 
     /* 線を図案の後ろに置くための重なりを、この一覧の中だけに閉じる */
@@ -128,17 +130,20 @@ const { label, title, message, steps } = Astro.props;
 
   /* 押せる図案だけ、名前に下線を付けて見分けられるようにする */
   .step-link .step-name {
-    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
 
-  .step-link:hover .step-icon {
+  .step-link:hover {
     color: var(--primary);
   }
 
   /* 画面の端に寄りすぎないよう、等分した列の中央に置く */
   @media (width <= 1024px) {
+    .step-list {
+      padding: 0 1rem;
+    }
+
     .step {
       flex: 1;
       width: auto;
@@ -166,6 +171,7 @@ const { label, title, message, steps } = Astro.props;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       row-gap: 1.25rem;
+      padding: 0;
     }
 
     .step-content {
