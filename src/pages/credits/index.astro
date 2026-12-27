@@ -2,13 +2,28 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import Breadcrumb from '@/components/Breadcrumb.astro';
+import FirstView from '@/components/FirstView.astro';
 import { gameTitles } from '@/data/games';
 import { toolTitles } from '@/data/tools';
-import { allMaterialGroups, type MaterialPlace } from '@/data/materials';
+import type { FirstViewIconName } from '@/data/firstViewIcons';
+import {
+  allMaterialGroups,
+  type MaterialCategory,
+  type MaterialPlace,
+} from '@/data/materials';
 import { pageNames } from '@/lib/navigation';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
+
+/** 分類ごとの、見出しの id と FV の図案 */
+const categoryViews: Record<MaterialCategory, { id: string; icon: FirstViewIconName }> = {
+  '画像・イラスト': { id: 'images', icon: 'image' },
+  フォント: { id: 'fonts', icon: 'letter' },
+  'SE・BGM': { id: 'sounds', icon: 'sound' },
+  アイコン: { id: 'icons', icon: 'shapes' },
+  ライブラリ: { id: 'libraries', icon: 'books' },
+  データ: { id: 'data', icon: 'table' },
+};
 
 /** 使用箇所に並べる数の上限。超えた分は「ほか○件」とまとめる */
 const MAX_PLACES = 3;
@@ -40,11 +55,18 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
 >
   <Header activeId="credits" />
 
-  <main class="container">
-    <article>
-      <Breadcrumb current={pageNames.credits} />
-      <span class="page-label">CREDITS</span>
-      <h1>{pageNames.credits}</h1>
+  <main>
+    <FirstView
+      label="CREDITS"
+      title={pageNames.credits}
+      message={['借りたものは、', '出どころまで。']}
+      steps={allMaterialGroups.map(({ category }) => ({
+        name: category,
+        icon: categoryViews[category].icon,
+        href: `#${categoryViews[category].id}`,
+      }))}
+    />
+    <article class="container">
       <section class="hero">
         <p>
           当サイトで使用している素材の一覧です。<br />
@@ -55,7 +77,7 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
 
       {
         allMaterialGroups.map(({ category, items }) => (
-          <section>
+          <section id={categoryViews[category].id} class="material-group">
             <h2>{category}</h2>
             <div
               class="credits-table-container"
@@ -116,6 +138,11 @@ const getPlace = (place: MaterialPlace): { label: string; href?: string } => {
 </BaseLayout>
 
 <style>
+  /* 固定ヘッダーに見出しが隠れないようにする */
+  .material-group {
+    scroll-margin-top: 4rem;
+  }
+
   /* 共通の罫線は白の半透明で、明るい配色では見えないため、配色に合わせて切り替わる色にする */
   .credits-table thead th {
     border-bottom-color: var(--border-color);

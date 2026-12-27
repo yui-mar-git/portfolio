@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import Breadcrumb from '@/components/Breadcrumb.astro';
+import FirstView from '@/components/FirstView.astro';
 import CertTree from '@/components/CertTree.astro';
 import { certificationSystems } from '@/data/certifications';
 import { pageNames } from '@/lib/navigation';
@@ -25,11 +25,21 @@ const skillCategories = [
 >
   <Header activeId="profile" />
 
-  <main class="container">
-    <article>
-      <Breadcrumb current={pageNames.profile} />
-      <span class="page-label">PROFILE</span>
-      <h1>{pageNames.profile}</h1>
+  <main>
+    <FirstView
+      label="PROFILE"
+      title={pageNames.profile}
+      message={['要件定義から、', '運用まで。']}
+      steps={[
+        { name: '要件定義', icon: 'scope' },
+        { name: '設計', icon: 'structure' },
+        { name: 'デザイン', icon: 'design' },
+        { name: '実装', icon: 'code' },
+        { name: 'テスト', icon: 'check' },
+        { name: '運用', icon: 'operation' },
+      ]}
+    />
+    <article class="container">
 
       <section id="intro-section" class="profile-intro">
         <p>Webディレクター&amp;エンジニア</p>

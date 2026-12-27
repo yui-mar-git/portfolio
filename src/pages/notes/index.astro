@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import Breadcrumb from '@/components/Breadcrumb.astro';
+import FirstView from '@/components/FirstView.astro';
 import TechArticles from '@/components/TechArticles.astro';
 import { pageNames } from '@/lib/navigation';
 ---
@@ -14,11 +14,18 @@ import { pageNames } from '@/lib/navigation';
 >
   <Header activeId="notes" />
 
-  <main class="container">
-    <article>
-      <Breadcrumb current={pageNames.notes} />
-      <span class="page-label">NOTES</span>
-      <h1>{pageNames.notes}</h1>
+  <main>
+    <FirstView
+      label="NOTES"
+      title={pageNames.notes}
+      message={['学んで、', '書いて、', '残す。']}
+      steps={[
+        { name: '学ぶ', icon: 'read' },
+        { name: '書く', icon: 'write' },
+        { name: '残す', icon: 'bookmark' },
+      ]}
+    />
+    <article class="container">
       <section class="hero">
         <p>
           外部ブログに投稿した技術記事や備忘録の一覧です。

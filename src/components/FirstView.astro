@@ -1,0 +1,184 @@
+---
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import FirstViewIcon from '@/components/FirstViewIcon.astro';
+import type { FirstViewIconName } from '@/data/firstViewIcons';
+
+interface Props {
+  label: string;
+  title: string;
+  /** ページで伝えることを表す短い一文。折り返してよい位置で分ける */
+  message: string[];
+  /**
+   * 線でつなぐ図案。スマホで3つずつ並べるため、3つか6つにする。
+   * href は、図案と同じ内容の見出しがページの中にあるときだけ付ける
+   */
+  steps: { name: string; icon: FirstViewIconName; href?: string }[];
+}
+
+const { label, title, message, steps } = Astro.props;
+---
+
+<div class="first-view">
+  <div class="container">
+    <Breadcrumb current={title} />
+    <span class="page-label">{label}</span>
+    <h1>{title}</h1>
+    <p class="first-view-message">
+      {message.map((phrase) => <span class="message-phrase">{phrase}</span>)}
+    </p>
+    <ol class="step-list">
+      {
+        steps.map(({ name, icon, href }) => {
+          // href がないときは、押せない要素として出す
+          const Content = href ? 'a' : 'div';
+          return (
+            <li class="step">
+              <Content class:list={['step-content', { 'step-link': href }]} href={href}>
+                <span class="step-icon">
+                  <FirstViewIcon name={icon} />
+                </span>
+                <span class="step-name">{name}</span>
+              </Content>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</div>
+
+<style>
+  .first-view {
+    --icon-size: 80px;
+    --line-width: 6px;
+
+    padding-bottom: 3rem;
+
+    /* 通しの線を画面の端まで伸ばし、はみ出した分を切る */
+    overflow: hidden;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+
+  .first-view-message {
+    margin: 0.75rem 0 3.5rem;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  .message-phrase {
+    display: inline-block;
+  }
+
+  .step-list {
+    display: flex;
+    justify-content: space-between;
+    padding: 0;
+    list-style: none;
+
+    /* 線を図案の後ろに置くための重なりを、この一覧の中だけに閉じる */
+    isolation: isolate;
+  }
+
+  .step {
+    position: relative;
+    width: var(--icon-size);
+  }
+
+  .step-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text-main);
+  }
+
+  .step::before {
+    position: absolute;
+    z-index: -1;
+    top: calc((var(--icon-size) - var(--line-width)) / 2);
+    left: -100vw;
+    width: 200vw;
+    height: var(--line-width);
+    background-color: var(--text-main);
+  }
+
+  /* 画面の幅いっぱいの線を、各段の先頭から1本だけ引く */
+  .step:first-child::before {
+    content: '';
+  }
+
+  .step-icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .step-name {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  /* 押せる図案だけ、名前に下線を付けて見分けられるようにする */
+  .step-link .step-name {
+    color: color-mix(in srgb, var(--primary) 75%, var(--text-main));
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .step-link:hover .step-icon {
+    color: var(--primary);
+  }
+
+  /* 画面の端に寄りすぎないよう、等分した列の中央に置く */
+  @media (width <= 1024px) {
+    .step {
+      flex: 1;
+      width: auto;
+    }
+  }
+
+  @media (width <= 640px) {
+    .first-view {
+      --icon-size: 60px;
+      --line-width: 4px;
+
+      padding-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+    }
+
+    .first-view-message {
+      margin: 0.5rem 0 2rem;
+      font-size: 1rem;
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 1.25rem;
+    }
+
+    .step-content {
+      gap: 0.5rem;
+    }
+
+    /* 3つずつの2段になるので、2段目の先頭からも引く */
+    .step:nth-child(4)::before {
+      content: '';
+    }
+
+    .step-name {
+      font-size: 0.875rem;
+    }
+  }
+</style>
