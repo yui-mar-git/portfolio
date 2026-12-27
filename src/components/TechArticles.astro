@@ -208,6 +208,7 @@ const availableSources = sourceOrder.filter((source) =>
   .tech-article-body {
     display: flex;
     flex-direction: column;
+    min-height: var(--card-body-min-height);
     gap: 1.25rem;
   }
 
@@ -389,6 +390,7 @@ const availableSources = sourceOrder.filter((source) =>
         gap: 0.4rem;
         justify-content: center;
         min-width: 0;
+        min-height: 0;
       }
 
       .tech-article-title {

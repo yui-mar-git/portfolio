@@ -28,9 +28,19 @@
   --radius-lg: 16px;
   --radius-bento: 24px;
 
+  /* 制作物と記事のカードの高さをそろえるための、画像より下の部分の高さ */
+  --card-body-min-height: 9.5rem;
+
   /* Micro-interaction Animation Easings */
   --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* 3列のままカードが細くなり、制作物のタグが2段になる幅 */
+@media (900px < width <= 1150px) {
+  :root {
+    --card-body-min-height: 11.5rem;
+  }
 }
 
 [data-theme='light'] {
@@ -346,15 +356,29 @@ footer p {
 .project-grid {
   display: grid;
 
-  /* 1つしかないカテゴリでも、カードが横いっぱいに広がらないようにする */
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 2rem;
+  /* 列の数と間隔は、記事のカード（TechArticles.astro）とそろえる */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+@media (width <= 900px) {
+  .project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width <= 600px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
 }
 
 .project-card {
   background: rgb(99 102 241 / 10%);
   border-radius: 1rem;
-  padding: 2rem;
+  box-sizing: border-box;
+  padding: 1.25rem;
   transition:
     transform 0.3s ease,
     box-shadow 0.3s ease,
@@ -1044,10 +1068,6 @@ footer {
     padding: 1.2rem 0;
     font-size: 1.1rem;
   }
-
-  .project-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @keyframes slide-down {
@@ -1124,7 +1144,6 @@ footer {
 
 .project-card p {
   color: var(--text-muted);
-  margin-bottom: 1.5rem;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;

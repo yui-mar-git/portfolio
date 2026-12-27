@@ -18,32 +18,34 @@ const { href: categoryHref } = getWorkCategory(work);
 
 <article class="project-card work-card" data-tags={tags.map(({ slug }) => slug).join(' ')}>
   {work.thumbnail && <img src={work.thumbnail.url} alt="" class="work-card-thumbnail" />}
-  <Heading class="work-card-title">
+  <div class="work-card-body">
+    <Heading class="work-card-title">
+      {
+        work.url ? (
+          <a
+            href={work.url}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            class="work-card-link"
+          >
+            {work.title}
+          </a>
+        ) : (
+          work.title
+        )
+      }
+    </Heading>
     {
-      work.url ? (
-        <a
-          href={work.url}
-          target={isExternal ? '_blank' : undefined}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          class="work-card-link"
-        >
-          {work.title}
-        </a>
-      ) : (
-        work.title
+      tags.length > 0 && (
+        <div class="work-card-tags">
+          {tags.map(({ name, slug }) => (
+            <WorkTag name={name} slug={slug} categoryHref={categoryHref} />
+          ))}
+        </div>
       )
     }
-  </Heading>
-  {
-    tags.length > 0 && (
-      <div class="work-card-tags">
-        {tags.map(({ name, slug }) => (
-          <WorkTag name={name} slug={slug} categoryHref={categoryHref} />
-        ))}
-      </div>
-    )
-  }
-  <p>{work.description}</p>
+    <p>{work.description}</p>
+  </div>
 </article>
 
 <style>
@@ -69,6 +71,10 @@ const { href: categoryHref } = getWorkCategory(work);
 
   .work-card:hover .work-card-thumbnail {
     transform: scale(1.02);
+  }
+
+  .work-card-body {
+    min-height: var(--card-body-min-height);
   }
 
   .work-card-title {
