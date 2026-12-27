@@ -1,0 +1,50 @@
+---
+import { firstViewIcons, type FirstViewIconName } from '@/data/firstViewIcons';
+
+interface Props {
+  name: FirstViewIconName;
+}
+
+const { box, line, face } = firstViewIcons[Astro.props.name];
+---
+
+{
+  /* 図案は 96 の正方形に描いてある。そのうち、四角の外側 80 だけを表示する。width と height は、CSS が読み込まれないときに大きくなりすぎないための値 */
+}
+<svg
+  class:list={['first-view-icon', box]}
+  viewBox="8 8 80 80"
+  width="80"
+  height="80"
+  aria-hidden="true"
+>
+  {box === 'outline' && <rect class="icon-line" x="11" y="11" width="74" height="74" />}
+  {line && <path class="icon-line" d={line} />}
+  {face && <path class="icon-face" d={face} />}
+</svg>
+
+<style>
+  .first-view-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    /* 後ろを通る線を隠す。図案が出ないときは線がつながって見えるよう、枠ではなく図案に付ける */
+    background-color: var(--bg-color);
+  }
+
+  .filled {
+    color: var(--bg-color);
+    background-color: var(--primary);
+  }
+
+  .icon-line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 6;
+  }
+
+  .icon-face {
+    fill: currentcolor;
+  }
+</style>

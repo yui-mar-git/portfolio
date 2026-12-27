@@ -10,6 +10,8 @@ const materialCategories = [
   'データ',
 ] as const;
 
+export type MaterialCategory = (typeof materialCategories)[number];
+
 /** 素材を使う場所。ゲームのほかに、site（サイト全体）・footer・notes（備忘録）・calendar（日めくりカレンダー）・law-article（ランダム条文）がある */
 export type MaterialPlace = GameId | 'site' | 'footer' | 'notes' | 'calendar' | 'law-article';
 
@@ -22,7 +24,7 @@ interface Material {
   usedIn: MaterialPlace[];
   /** 決まったライセンス名がある素材だけに書く。ないものは、提供元の利用規約に準拠して使う */
   license?: string;
-  category: (typeof materialCategories)[number];
+  category: MaterialCategory;
 }
 
 /** サイトとゲームで使う素材。名前や URL を直すときは、ここだけを直す */
@@ -127,7 +129,7 @@ const materials: Material[] = [
 ];
 
 export interface MaterialGroup {
-  category: string;
+  category: MaterialCategory;
   items: Material[];
 }
 
