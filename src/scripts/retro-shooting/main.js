@@ -153,7 +153,7 @@ class MainScene extends Phaser.Scene {
     this.has3WayShot = false;
     this.lastFireTime = 0;
     this.lastEnemyFireTime = 0;
-    this.lastUfoTime = 0;
+    this.timeSinceUfo = 0;
     this.invaderDir = 1; // 1: right, -1: left
     this.invaderSpeedX = 40;
 
@@ -401,7 +401,6 @@ class MainScene extends Phaser.Scene {
     this.enemies.clear(true, true);
     this.playerBullets.clear(true, true);
     this.enemyBullets.clear(true, true);
-    this.ufos.clear(true, true);
     this.items.clear(true, true);
 
     this.invaderDir = 1;
@@ -435,7 +434,6 @@ class MainScene extends Phaser.Scene {
       if (this.time) {
         this.lastFireTime = this.time.now;
         this.lastEnemyFireTime = this.time.now;
-        this.lastUfoTime = this.time.now;
       }
     });
   }
@@ -514,8 +512,10 @@ class MainScene extends Phaser.Scene {
     });
 
     // UFO Spawn & Movement Logic (Every 15s)
-    if (time - this.lastUfoTime > 15000) {
-      this.lastUfoTime = time;
+    // WAVE ごとに数え直すと、早く全滅させる人ほど UFO に会えないため、WAVE をまたいで数える
+    this.timeSinceUfo += delta;
+    if (this.timeSinceUfo > 15000) {
+      this.timeSinceUfo = 0;
       if (this.ufos.countActive() === 0) {
         const spawnFromRight = Math.random() < 0.5;
         const startX = spawnFromRight ? 840 : -40;
