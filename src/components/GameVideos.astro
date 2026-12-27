@@ -1,0 +1,220 @@
+---
+import { getYouTubeId } from '../lib/youtube';
+
+interface Props {
+  gameTitle: string;
+  introUrl?: string;
+  playUrl?: string;
+}
+
+const { gameTitle, introUrl, playUrl } = Astro.props;
+
+const videos = [
+  {
+    label: '紹介動画',
+    url: introUrl,
+    note: '遊び方と見どころ、作り方、これからの課題を紹介しています。',
+  },
+  {
+    label: 'プレイ動画',
+    url: playUrl,
+    note: 'ゲームの画面と一緒に、区間ごとの記録と、今やっていることを見られます。',
+  },
+].flatMap(({ label, url, note }) => {
+  const id = getYouTubeId(url?.trim());
+  if (url && !id) console.error(`${gameTitle}の${label}のURLを読み取れません: ${url}`);
+  return id ? [{ label, note, id }] : [];
+});
+---
+
+<h2>動画</h2>
+{
+  videos.length === 0 ? (
+    <p class="videos-preparing">現在、準備中</p>
+  ) : (
+    <div class="game-videos">
+      <ul class="video-carousel" tabindex="0" aria-label={`${gameTitle}の動画`}>
+        {videos.map(({ label, note, id }) => (
+          <li class="video-card">
+            <h3>{label}</h3>
+            {/* 再生を押すまで YouTube を読み込まない。JavaScript が動かないときは YouTube で開く */}
+            <a
+              class="video-frame"
+              href={`https://youtu.be/${id}`}
+              data-video-id={id}
+              data-video-title={`${gameTitle}の${label}`}
+            >
+              <img
+                src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+                alt=""
+                width="480"
+                height="360"
+                loading="lazy"
+              />
+              <span class="video-play">{label}を再生する</span>
+            </a>
+            <p>{note}</p>
+          </li>
+        ))}
+      </ul>
+      {videos.length > 1 && (
+        <div class="video-switch">
+          {videos.map(({ label }, index) => (
+            <button
+              type="button"
+              class="video-switch-button"
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('.game-videos').forEach((section) => {
+    const carousel = section.querySelector<HTMLElement>('.video-carousel');
+    const cards = [...section.querySelectorAll<HTMLElement>('.video-card')];
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>('.video-switch-button')];
+    if (!carousel) return;
+
+    section.querySelectorAll<HTMLAnchorElement>('.video-frame').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const { videoId, videoTitle } = link.dataset;
+        if (!videoId || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        const player = document.createElement('iframe');
+        player.className = 'video-player';
+        player.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+        player.title = videoTitle ?? '';
+        player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        player.allowFullscreen = true;
+        link.replaceWith(player);
+        player.focus();
+      });
+    });
+
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => {
+        const card = cards[index];
+        const first = cards[0];
+        if (card && first) carousel.scrollTo({ left: card.offsetLeft - first.offsetLeft });
+      });
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          buttons.forEach((button, index) => {
+            button.setAttribute('aria-pressed', String(cards[index] === target));
+          });
+        });
+      },
+      { root: carousel, threshold: 0.75 },
+    );
+    if (buttons.length) cards.forEach((card) => observer.observe(card));
+  });
+</script>
+
+<style>
+  .videos-preparing {
+    color: var(--text-muted);
+  }
+
+  /* 次の動画の端を見せて、横に送れることを伝える */
+  .video-carousel {
+    display: flex;
+    gap: 1.25rem;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+
+  .video-card {
+    flex: 0 0 min(86%, 45rem);
+    scroll-snap-align: start;
+  }
+
+  .video-card:only-child {
+    flex-basis: 100%;
+  }
+
+  .video-card h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  .video-card p {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .video-frame,
+  .video-card :global(.video-player) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .video-frame {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .video-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-play {
+    position: absolute;
+    inset: 0;
+    width: max-content;
+    height: max-content;
+    margin: auto;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    background: var(--primary-hover);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .video-switch {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 1.25rem;
+  }
+
+  .video-switch-button {
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-main);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .video-switch-button[aria-pressed='true'] {
+    background: var(--primary-hover);
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .video-carousel {
+      scroll-behavior: auto;
+    }
+  }
+</style>

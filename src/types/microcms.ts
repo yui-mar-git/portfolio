@@ -23,6 +23,9 @@ export interface MicroCMSPortfolio {
   category?: string[];
   /** リッチエディタで書いた HTML */
   production_note?: string;
+  /** YouTube の URL。空のときは、ゲームのページに「現在、準備中」と出る */
+  intro_video_url?: string;
+  play_video_url?: string;
 }
 
 export interface MicroCMSUpdate {

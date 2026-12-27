@@ -6,6 +6,7 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import HowToPlayModal from '../components/common/HowToPlayModal.astro';
 import ConfigPanel from '../components/common/ConfigPanel.astro';
 import GameContainer from '../components/common/GameContainer.astro';
+import GameVideos from '../components/GameVideos.astro';
 import ProductionNote from '../components/ProductionNote.astro';
 import type { MicroCMSPortfolio } from '../types/microcms';
 import { nl2br } from '../lib/html';
@@ -216,14 +217,17 @@ const materialGroups = getGameMaterialGroups(pageId);
         <h2>概要</h2>
         {
           projectData?.description ? (
-            <p
-              class="description"
-              set:html={nl2br(projectData.description)}
-            />
+            <p class="description" set:html={nl2br(projectData.description)} />
           ) : (
             <p class="description">{descriptionFallback}</p>
           )
         }
+
+        <GameVideos
+          gameTitle={title}
+          introUrl={projectData?.intro_video_url}
+          playUrl={projectData?.play_video_url}
+        />
 
         {projectData?.production_note && <ProductionNote html={projectData.production_note} />}
 
@@ -250,7 +254,9 @@ const materialGroups = getGameMaterialGroups(pageId);
           </table>
         </div>
         <p class="tech-note">
-          ※ サイト全体の構成（Astro・microCMS・Cloudflare Workers など）は<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/`}>{pageNames.profile}</a>のスキルセットに記載しています。
+          ※ サイト全体の構成（Astro・microCMS・Cloudflare Workers など）は<a
+            href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/`}>{pageNames.profile}</a
+          >のスキルセットに記載しています。
         </p>
 
         {
