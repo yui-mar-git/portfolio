@@ -156,9 +156,6 @@ header {
   font-size: 1.6rem;
   font-weight: 900;
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #818cf8, #c084fc);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 ul {
@@ -661,7 +658,7 @@ footer p {
   content: '✓';
   position: absolute;
   left: 0;
-  color: var(--primary-color, #e94560);
+  color: var(--primary);
 }
 
 .cert-tree > ul > li::before,
