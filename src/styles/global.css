@@ -262,6 +262,21 @@ section p {
   border-color: var(--primary);
 }
 
+/* 制作物（WorkCard.astro）と動画（GameVideos.astro）のカードで共通の、画像と見出し */
+.project-card-media {
+  display: block;
+  width: 100%;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-md);
+}
+
+.project-card-title {
+  color: var(--text-main);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 /* Profile Page Styles */
 .profile-intro {
   text-align: center;

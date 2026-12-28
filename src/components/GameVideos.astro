@@ -37,7 +37,7 @@ const videos = [
         <li class="project-card video-card">
           {/* 再生を押すまで YouTube を読み込まない。JavaScript が動かないときは YouTube で開く */}
           <a
-            class="video-frame"
+            class="project-card-media video-frame"
             href={`https://youtu.be/${id}`}
             data-video-id={id}
             data-video-title={`${gameTitle}の${label}`}
@@ -52,7 +52,7 @@ const videos = [
             />
             <span class="video-play">ここで再生</span>
           </a>
-          <h3>{label}</h3>
+          <h3 class="project-card-title video-card-title">{label}</h3>
           <p>{note}</p>
         </li>
       ))}
@@ -67,7 +67,7 @@ const videos = [
       if (!videoId || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       const player = document.createElement('iframe');
-      player.className = 'video-player';
+      player.className = 'project-card-media video-player';
       player.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
       player.title = videoTitle ?? '';
       player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -90,12 +90,8 @@ const videos = [
 
   .video-frame,
   .video-card :global(.video-player) {
-    display: block;
-    width: 100%;
     aspect-ratio: 16 / 9;
-    margin-bottom: 1.25rem;
     border: 0;
-    border-radius: var(--radius-md);
     background: var(--surface);
   }
 
@@ -123,10 +119,8 @@ const videos = [
     font-weight: 700;
   }
 
-  .video-card h3 {
+  .video-card-title {
     margin: 0 0 0.5rem;
-    color: var(--text-main);
-    font-size: 1.25rem;
   }
 
   /* 一覧のカードは説明を2行で切るが、ここは最後まで見せる */
