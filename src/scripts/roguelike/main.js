@@ -19,9 +19,9 @@ import { MAP_EVENTS } from '../../data/roguelike/events';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 import {
   showCardImpact,
-  showEnemyMotion,
-  showPlayerDamage,
+  showEnemyImpact,
   startCardEffect,
+  startEnemyEffect,
 } from './card-effects.js';
 
 // ===================================================
@@ -3156,10 +3156,11 @@ function enemyTurn() {
     if (cardIdToUnlock && CARD_DB[cardIdToUnlock]) {
       unlockCard(cardIdToUnlock);
     }
-    showEnemyMotion();
+    const effectDelay = startEnemyEffect(enemy.intent.type);
 
     setTimeout(() => {
       const playerHpBefore = player.hp;
+      const enemyHpBefore = enemy.hp;
 
       if (enemy.intent.type === 'ankoku_ken') {
         playSE('boss_attack');
@@ -3263,7 +3264,10 @@ function enemyTurn() {
           logMessage('プレイヤーに ' + calculatedDmg + ' のダメージ！', 'log-damage');
         }
       }
-      showPlayerDamage(playerHpBefore - player.hp);
+      showEnemyImpact(enemy.intent, {
+        damage: playerHpBefore - player.hp,
+        heal: enemy.hp - enemyHpBefore,
+      });
       if (player.hp <= 0) {
         handleGameOver();
       } else {
@@ -3271,7 +3275,7 @@ function enemyTurn() {
         setTimeout(startTurn, 600);
       }
       updateUI();
-    }, 500);
+    }, effectDelay);
   }
 }
 
