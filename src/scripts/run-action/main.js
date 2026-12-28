@@ -1284,8 +1284,13 @@ import {
     // 次のステージ解放
     if (currentStageId <= 3 && saveData.unlockedStages <= currentStageId) {
       saveData.unlockedStages = currentStageId + 1;
-      saveSaveData();
     }
+
+    const { clearCoins } = STAGE_CONFIG.find((s) => s.id === currentStageId);
+    sessionCoins += clearCoins;
+    saveData.coins += clearCoins;
+    updateCoinsDisplay();
+    saveSaveData();
 
     const resTitle = document.getElementById('result-title');
     const resCoins = document.getElementById('result-coins-earned');

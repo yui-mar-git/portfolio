@@ -913,6 +913,12 @@ function showKingEvent() {
 
 // --- 6. 職業選択画面制御 ---
 let selectedClass = 'yuusya';
+const CLASS_INFO = {
+  yuusya: { hp: 20, mp: 10, effect: '開始時に王様からレリックを2つ貰える' },
+  kenshi: { hp: 20, mp: 8, effect: '毎ターン開始時にHPが1回復する' },
+  mahoutsukai: { hp: 15, mp: 10, effect: '毎ターン開始時にMPが1回復する' },
+  butouka: { hp: 15, mp: 6, effect: '毎ターンの行動回数が+1' },
+};
 const CLASS_NAMES = {
   yuusya: '勇者',
   kenshi: '戦士',
@@ -947,13 +953,7 @@ function setupClassSelection() {
       selectedClass = card.dataset.class;
       let initialCards = INITIAL_DECKS[selectedClass].map((id) => CARD_DB[id]);
 
-      const classInfo = {
-        yuusya: { hp: 12, mp: 8, effect: '開始時に王様からレリックを2つ貰える' },
-        kenshi: { hp: 14, mp: 6, effect: '毎ターン開始時にHPが1回復する' },
-        mahoutsukai: { hp: 10, mp: 10, effect: '毎ターン開始時にMPが1回復する' },
-        butouka: { hp: 10, mp: 6, effect: '毎ターンの行動回数が+1' },
-      };
-      const info = classInfo[selectedClass];
+      const info = CLASS_INFO[selectedClass];
       const confirmMessage = `初期HP: ${info.hp} / 初期MP: ${info.mp}<br><span class="hero-effect-text">【特殊効果】 ${info.effect}</span>`;
 
       showGameConfirm(
@@ -996,19 +996,8 @@ function initGame() {
   currentFloor = 0;
   currentRow = 0;
 
-  if (player.class === 'yuusya') {
-    player.maxHp = 12;
-    player.maxMp = 8;
-  } else if (player.class === 'kenshi') {
-    player.maxHp = 14;
-    player.maxMp = 6;
-  } else if (player.class === 'mahoutsukai') {
-    player.maxHp = 10;
-    player.maxMp = 10;
-  } else if (player.class === 'butouka') {
-    player.maxHp = 10;
-    player.maxMp = 6;
-  }
+  player.maxHp = CLASS_INFO[player.class].hp;
+  player.maxMp = CLASS_INFO[player.class].mp;
   player.hp = player.maxHp;
   player.mp = player.maxMp;
 
@@ -2282,7 +2271,8 @@ function proceedNextFloor() {
     if (currentPathType === 'boss') {
       currentArea++;
       currentFloor = 0;
-      player.hp = Math.min(player.maxHp, player.hp + Math.floor(player.maxHp / 2));
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
       generateAreaMap();
 
       // ===== エリア開始カットシーン =====
@@ -2309,7 +2299,7 @@ function proceedNextFloor() {
         ];
         showMapScreen();
         showCutscene(scenes, () => {
-          showGameAlert('エリア2へ', `エリア 2 に到達しました！<br>HPが最大値の半分回復しました。`);
+          showGameAlert('エリア2へ', `エリア 2 に到達しました！<br>HPとMPが全回復しました。`);
         });
       } else if (currentArea === 3) {
         const scenes = [
@@ -2361,13 +2351,13 @@ function proceedNextFloor() {
         ];
         showMapScreen();
         showCutscene(scenes, () => {
-          showGameAlert('エリア3へ', `エリア 3 に到達しました！<br>HPが最大値の半分回復しました。`);
+          showGameAlert('エリア3へ', `エリア 3 に到達しました！<br>HPとMPが全回復しました。`);
         });
       } else {
         showMapScreen();
         showGameAlert(
           'エリアクリア！',
-          `次のエリア ${currentArea} に到達しました！<br>HPが最大値の半分回復しました。`,
+          `次のエリア ${currentArea} に到達しました！<br>HPとMPが全回復しました。`,
         );
       }
     }
@@ -2750,6 +2740,13 @@ function buildCardSubTexts(card) {
 
 let turnInCurrentBattle = 0;
 
+// 戦闘のバランスを決める値
+const VICTORY_HEAL = 2; // 勝つたびに回復するHPとMP
+const PARALYZE_CHANCE = 0.3; // 雷撃で麻痺させる確率
+const DAZZLE_MISS_CHANCE = 0.5; // 幻惑のとき、物理カードが外れる確率
+const ENEMY_HEAL = 3; // 敵の「快癒」で回復するHP
+const MAOU_METEOR_DAMAGE = 4; // 魔王の「流星群+」の1回分
+
 // --- 15. バトルシステム & ダメージ計算 ---
 function setEnemyIntent() {
   if (!enemy || enemy.hp <= 0) return;
@@ -2769,7 +2766,7 @@ function setEnemyIntent() {
     }
     if (enemy.hp <= Math.floor(enemy.maxHp * 0.5) && !enemy.usedMeteor) {
       enemy.usedMeteor = true;
-      enemy.intent = { type: 'meteor_plus', damage: 8, hits: 4, desc: '流星群+' };
+      enemy.intent = { type: 'meteor_plus', damage: MAOU_METEOR_DAMAGE, hits: 4, desc: '流星群+' };
       return;
     }
     if (enemy.hp <= Math.floor(enemy.maxHp * 0.25) && !enemy.usedAnkoku25) {
@@ -3018,9 +3015,6 @@ function startTurn() {
   player.actions = player.class === 'butouka' ? 2 : 1;
   if (player.relics.includes('shoes_sneaker')) player.actions += 1;
 
-  if (player.dazzle > 0) player.dazzle -= 1;
-  if (player.silence > 0) player.silence -= 1;
-
   if (player.paralyze > 0) {
     player.paralyze -= 1;
     logMessage('あなたは麻痺で動けない！ターンが強制終了します。', 'log-poison');
@@ -3085,6 +3079,9 @@ function endTurn() {
     player.mp = Math.min(player.maxMp, player.mp + player.actions);
     logMessage('様子見を行い、MPが ' + player.actions + ' 回復した！', 'log-heal');
   }
+
+  if (player.dazzle > 0) player.dazzle -= 1;
+  if (player.silence > 0) player.silence -= 1;
 
   player.discard.push(...player.hand);
   player.hand = [];
@@ -3166,14 +3163,14 @@ function enemyTurn() {
         playSE('ice');
         player.buffUp = 0;
         player.paralyze = 1;
-        const calculatedDmg = calculateDamage(dmg + 3, 'ice', false);
+        const calculatedDmg = calculateDamage(dmg, 'ice', false);
         if (calculatedDmg > 0) {
           player.hp = Math.max(0, player.hp - calculatedDmg);
           logMessage(`${enemy.name} の「大海嘯」！バフが解除され、1ターン行動不能！${calculatedDmg} ダメージ！`, 'log-damage');
         }
       } else if (enemy.intent.type === 'drain') {
         playSE('enemy_attack');
-        const calculatedDmg = calculateDamage(dmg + 2, 'none', false);
+        const calculatedDmg = calculateDamage(dmg, 'none', false);
         if (calculatedDmg > 0) {
           player.hp = Math.max(0, player.hp - calculatedDmg);
           enemy.hp = Math.min(enemy.maxHp, enemy.hp + calculatedDmg);
@@ -3181,8 +3178,8 @@ function enemyTurn() {
         }
       } else if (enemy.intent.type === 'heal') {
         playSE('heal');
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + 5);
-        logMessage(`${enemy.name} はHPを 5 回復した！`, 'log-heal');
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + ENEMY_HEAL);
+        logMessage(`${enemy.name} はHPを ${ENEMY_HEAL} 回復した！`, 'log-heal');
       } else if (enemy.intent.type === 'kakusei_plus') {
         playSE('buff_up');
         enemy.buffUp = 5;
@@ -3221,7 +3218,7 @@ function enemyTurn() {
           else if (elem === 'wind') playSE('wind');
           else if (elem === 'stone') playSE('stone');
 
-          const d = calculateDamage(8, elem, false);
+          const d = calculateDamage(dmg, elem, false);
           if (d > 0) {
             player.hp = Math.max(0, player.hp - d);
             logMessage(`【${elemNames[elem]}属性】プレイヤーに ${d} ダメージ！`, 'log-damage');
@@ -3252,8 +3249,8 @@ function enemyTurn() {
                 : enemy.intent.type === 'stone_attack'
                   ? 'stone'
                   : 'none';
-        const calculatedDmg = calculateDamage(dmg, element, false);
-        if (calculatedDmg > 0) {
+        for (let i = 0; i < (enemy.intent.hits || 1); i++) {
+          const calculatedDmg = calculateDamage(dmg, element, false);
           player.hp = Math.max(0, player.hp - calculatedDmg);
           logMessage('プレイヤーに ' + calculatedDmg + ' のダメージ！', 'log-damage');
         }
@@ -3275,6 +3272,10 @@ function playCard(index) {
   const cardCost = getCardCost(card);
   const isSpellCard = card.category === 'spell';
 
+  if (isSpellCard && player.silence > 0) {
+    logMessage('沈黙していて、呪文が使えません！', 'log-system');
+    return;
+  }
   if (player.mp < cardCost) {
     logMessage('MPが足りません！', 'log-system');
     return;
@@ -3311,7 +3312,12 @@ function playCard(index) {
   else if (card.healSelf) playSE('heal');
   else if (card.type === 'attack') playSE('strike');
 
-  if (card.type === 'attack') {
+  const isMissed =
+    card.category === 'physical' && player.dazzle > 0 && Math.random() < DAZZLE_MISS_CHANCE;
+
+  if (isMissed) {
+    logMessage(`${card.name}！ 幻惑のせいで、攻撃が外れた…`, 'log-poison');
+  } else if (card.type === 'attack') {
     const hits = card.hits || 1;
     let total = 0;
     for (let i = 0; i < hits; i++) {
@@ -3331,47 +3337,52 @@ function playCard(index) {
     if (card.poison && card.poison > 0) {
       applyEnemyStatus('poison', card.poison);
     }
-    if (card.cleanse) {
-      player.poison = 0;
-      player.paralyze = 0;
-      player.dazzle = 0;
-      player.silence = 0;
-      player.buffDown = 0;
-      logMessage(`${card.name}！ 状態異常とデバフをすべて解除した！`, 'log-heal');
+    if (card.paralyze && Math.random() < PARALYZE_CHANCE) {
+      applyEnemyStatus('paralyze', 1);
     }
-    if (card.fullHeal) {
-      player.hp = player.maxHp;
-      logMessage(`${card.name}！ HPが全回復した！`, 'log-heal');
-    }
-    if (card.regenHp) {
-      player.regenHp = (player.regenHp || 0) + card.regenHp;
-      logMessage(`${card.name}！ 毎ターンHPが ${card.regenHp} 回復するようになった！`, 'log-heal');
-    }
-    if (card.regenMp) {
-      player.regenMp = (player.regenMp || 0) + card.regenMp;
-      logMessage(`${card.name}！ 毎ターンMPが ${card.regenMp} 回復するようになった！`, 'log-heal');
-    }
-    if (card.draw) {
-      drawCards(card.draw);
-      player.actions++;
-      logMessage(card.name + '！ カードを' + card.draw + '枚引く！');
-    }
-    if (card.healPercent) {
-      const healAmount = Math.max(1, Math.floor(player.maxHp * card.healPercent));
-      player.hp = Math.min(player.maxHp, player.hp + healAmount);
-      logMessage(`${card.name}！ HPが ${healAmount} 回復した！`, 'log-heal');
-    } else if (card.healSelf) {
-      player.hp = Math.min(player.maxHp, player.hp + card.healSelf);
-      logMessage(card.name + '！ HP +' + card.healSelf, 'log-heal');
-    }
-    if (card.buffUp) {
-      const buffUpVal = card.buffUp + (player.relics.includes('silkhat') ? 1 : 0);
-      player.buffUp = buffUpVal;
-      logMessage(`能昇！能昇（与ダメ+1/被ダメ-1）を${buffUpVal}ターン得た！`, 'log-heal');
-    }
-    if (card.buffDown) {
-      applyEnemyStatus('buff_down', card.buffDown);
-    }
+  }
+
+  // 回復や能力の変化は、攻撃ではないカード（skill）でも効くように、上の攻撃の処理とは分ける
+  if (card.cleanse) {
+    player.poison = 0;
+    player.paralyze = 0;
+    player.dazzle = 0;
+    player.silence = 0;
+    player.buffDown = 0;
+    logMessage(`${card.name}！ 状態異常とデバフをすべて解除した！`, 'log-heal');
+  }
+  if (card.fullHeal) {
+    player.hp = player.maxHp;
+    logMessage(`${card.name}！ HPが全回復した！`, 'log-heal');
+  }
+  if (card.regenHp) {
+    player.regenHp = (player.regenHp || 0) + card.regenHp;
+    logMessage(`${card.name}！ 毎ターンHPが ${card.regenHp} 回復するようになった！`, 'log-heal');
+  }
+  if (card.regenMp) {
+    player.regenMp = (player.regenMp || 0) + card.regenMp;
+    logMessage(`${card.name}！ 毎ターンMPが ${card.regenMp} 回復するようになった！`, 'log-heal');
+  }
+  if (card.draw) {
+    drawCards(card.draw);
+    player.actions++;
+    logMessage(card.name + '！ カードを' + card.draw + '枚引く！');
+  }
+  if (card.healPercent) {
+    const healAmount = Math.max(1, Math.floor(player.maxHp * card.healPercent));
+    player.hp = Math.min(player.maxHp, player.hp + healAmount);
+    logMessage(`${card.name}！ HPが ${healAmount} 回復した！`, 'log-heal');
+  } else if (card.healSelf) {
+    player.hp = Math.min(player.maxHp, player.hp + card.healSelf);
+    logMessage(card.name + '！ HP +' + card.healSelf, 'log-heal');
+  }
+  if (card.buffUp) {
+    const buffUpVal = card.buffUp + (player.relics.includes('silkhat') ? 1 : 0);
+    player.buffUp = buffUpVal;
+    logMessage(`能昇！能昇（与ダメ+1/被ダメ-1）を${buffUpVal}ターン得た！`, 'log-heal');
+  }
+  if (card.buffDown) {
+    applyEnemyStatus('buff_down', card.buffDown);
   }
   updateUI();
   if (enemy.hp <= 0) {
@@ -3438,9 +3449,9 @@ function handleVictory() {
     unlockMonster(enemy.name);
   }
 
-  // レリックによる戦闘勝利時回復効果の適用
-  let victoryHpHeal = 0;
-  let victoryMpHeal = 0;
+  // 戦闘勝利時の回復（基本の回復に、レリックの分を足す）
+  let victoryHpHeal = VICTORY_HEAL;
+  let victoryMpHeal = VICTORY_HEAL;
   if (player.relics.includes('ruby_ring')) victoryHpHeal += 2;
   if (player.relics.includes('game_ken_seiken')) victoryHpHeal += 2;
   if (player.relics.includes('sapphire_ring')) victoryMpHeal += 2;
@@ -3451,7 +3462,7 @@ function handleVictory() {
     player.hp = Math.min(player.maxHp, player.hp + victoryHpHeal);
     const healed = player.hp - oldHp;
     if (healed > 0) {
-      logMessage(`レリック効果によりHPが ${healed} 回復した！`, 'log-heal');
+      logMessage(`戦闘に勝って、HPが ${healed} 回復した！`, 'log-heal');
     }
   }
   if (victoryMpHeal > 0 && player.mp < player.maxMp) {
@@ -3459,7 +3470,7 @@ function handleVictory() {
     player.mp = Math.min(player.maxMp, player.mp + victoryMpHeal);
     const recovered = player.mp - oldMp;
     if (recovered > 0) {
-      logMessage(`レリック効果によりMPが ${recovered} 回復した！`, 'log-heal');
+      logMessage(`戦闘に勝って、MPが ${recovered} 回復した！`, 'log-heal');
     }
   }
 
@@ -3988,7 +3999,8 @@ function renderHand() {
   let canPlayAny = false;
   player.hand.forEach((card, index) => {
     const isSpellCard = card.category === 'spell';
-    const playable = (isSpellCard || player.actions > 0) && player.mp >= getCardCost(card);
+    const isUsable = isSpellCard ? player.silence <= 0 : player.actions > 0;
+    const playable = isUsable && player.mp >= getCardCost(card);
     if (playable) canPlayAny = true;
     const cardEl = makeCardEl(card, playable ? () => playCard(index) : null);
     if (!playable) cardEl.classList.add('disabled');
@@ -4472,7 +4484,7 @@ function showEnemySkillCardModal(intent) {
       category: 'special',
       type: 'attack',
       element: 'none',
-      desc: '火・水・風・土の4属性で各 8 ダメージ (計 4 Hit)',
+      desc: `火・水・風・土の4属性で各 ${MAOU_METEOR_DAMAGE} ダメージ (計 4 Hit)`,
       color: 'purple',
     },
     rush: {
@@ -4504,7 +4516,7 @@ function showEnemySkillCardModal(intent) {
       category: 'special',
       type: 'skill',
       element: 'none',
-      desc: '自身の HP を 5 回復する',
+      desc: `自身の HP を ${ENEMY_HEAL} 回復する`,
       color: 'green',
     },
     buff_up: {

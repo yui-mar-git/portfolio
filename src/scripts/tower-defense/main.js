@@ -7,7 +7,7 @@
 import { TD_ACHIEVEMENTS } from '../../data/tower-defense/achievements';
 import { bindModalButton, bindVolumeSlider, closeModal, openModal } from '../common/game-modals.js';
 import { calculateUnitStats } from '../../data/tower-defense/units';
-import { STAGE_CONFIGS } from '../../data/tower-defense/stages';
+import { STAGE_CONFIGS, STAGE_ENEMY_BUFF } from '../../data/tower-defense/stages';
 
 const STORAGE_KEY = 'td_save_data';
 let saveData = {
@@ -390,7 +390,7 @@ class MainScene extends Phaser.Scene {
     const baseHpLv = saveData.levels?.baseHp || 1;
 
     this.currentWave = 1;
-    this.maxWaves = activeStage === 3 ? 3 : activeStage === 2 ? 2 : 1;
+    this.maxWaves = STAGE_CONFIGS[activeStage].waves.length;
     this.enemiesSpawned = 0;
     this.enemiesToSpawn = 10;
     コスト = Math.floor(100 * costBuff);
@@ -480,24 +480,9 @@ class MainScene extends Phaser.Scene {
       bgm = wave === 1 ? 'wave1' : wave === 2 ? 'wave2' : 'wave3';
     }
 
-    if (activeStage === 1) {
-      this.enemiesToSpawn = 15;
-      this.spawnTimer.delay = 2000;
-    } else if (activeStage === 2) {
-      this.enemiesToSpawn = wave === 1 ? 15 : 25;
-      this.spawnTimer.delay = wave === 1 ? 2000 : 1500;
-    } else if (activeStage === 3) {
-      if (wave === 1) {
-        this.enemiesToSpawn = 15;
-        this.spawnTimer.delay = 2000;
-      } else if (wave === 2) {
-        this.enemiesToSpawn = 25;
-        this.spawnTimer.delay = 1500;
-      } else {
-        this.enemiesToSpawn = 1;
-        this.spawnTimer.delay = 5000;
-      } // Boss
-    }
+    const { enemyCount, spawnDelay } = STAGE_CONFIGS[activeStage].waves[wave - 1];
+    this.enemiesToSpawn = enemyCount;
+    this.spawnTimer.delay = spawnDelay;
 
     if (waveDisplay) waveDisplay.textContent = `${this.currentWave} / ${this.maxWaves}`;
 
@@ -787,7 +772,7 @@ class MainScene extends Phaser.Scene {
     let isBoss = enemyBase.isBoss;
 
     if (!isBoss) {
-      const stageBuff = 1 + (activeStage - 1) * 0.5;
+      const stageBuff = 1 + (activeStage - 1) * STAGE_ENEMY_BUFF;
       hp = Math.floor(hp * stageBuff);
       attack = Math.floor(attack * stageBuff);
     }

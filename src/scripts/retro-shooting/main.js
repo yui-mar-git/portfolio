@@ -19,7 +19,7 @@ import seEnergyBall from '../../assets/games/retro-shooting/audio/se/気弾1.mp3
 import bgmMain from '../../assets/games/retro-shooting/audio/bgm/maou_game_town26.mp3';
 import bgmAchieve from '../../assets/games/retro-shooting/audio/bgm/maou_game_town16.mp3';
 import { STG_ACHIEVEMENTS } from '../../data/retro-shooting/achievements';
-import { getWaveConfig, ENEMY_SCORES } from '../../data/retro-shooting/waves';
+import { getWaveConfig, getEnemyFireConfig, ENEMY_SCORES } from '../../data/retro-shooting/waves';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 
 const STORAGE_KEY = 'stg_high_score';
@@ -566,15 +566,16 @@ class MainScene extends Phaser.Scene {
       }
 
       // Enemy Firing Logic
-      const fireInterval = Math.max(400, 1500 - this.currentWave * 200);
-      if (time - this.lastEnemyFireTime > fireInterval) {
+      const { interval, bulletSpeed, shotCount } = getEnemyFireConfig(this.currentWave);
+      if (time - this.lastEnemyFireTime > interval) {
         this.lastEnemyFireTime = time;
-        const shooter = activeEnemies[Math.floor(Math.random() * activeEnemies.length)];
-        if (shooter) {
-          const eb = this.enemyBullets.create(shooter.x, shooter.y + 15, 'enemy_bullet');
-          eb.body.setAllowGravity(false);
-          eb.body.setVelocityY(280 + this.currentWave * 30);
-        }
+        Phaser.Utils.Array.Shuffle(activeEnemies)
+          .slice(0, shotCount)
+          .forEach((shooter) => {
+            const eb = this.enemyBullets.create(shooter.x, shooter.y + 15, 'enemy_bullet');
+            eb.body.setAllowGravity(false);
+            eb.body.setVelocityY(bulletSpeed);
+          });
       }
     } else {
       // Wave Cleared!

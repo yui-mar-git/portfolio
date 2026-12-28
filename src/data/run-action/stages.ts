@@ -2,6 +2,8 @@ export interface StageInfo {
   id: number;
   name: string;
   targetDistance: number;
+  /** クリアしたときにもらえるコイン */
+  clearCoins: number;
   desc: string;
 }
 
@@ -20,9 +22,27 @@ export interface FixedStageLayout {
 }
 
 export const STAGE_CONFIG: StageInfo[] = [
-  { id: 1, name: 'ステージ1 (初級)', targetDistance: 500, desc: '障害物とコインの基本コース' },
-  { id: 2, name: 'ステージ2 (中級)', targetDistance: 800, desc: '二足歩行の敵が登場' },
-  { id: 3, name: 'ステージ3 (上級)', targetDistance: 1200, desc: '飛行敵と高難易度穴コース' },
+  {
+    id: 1,
+    name: 'ステージ1 (初級)',
+    targetDistance: 500,
+    clearCoins: 20,
+    desc: '障害物とコインの基本コース',
+  },
+  {
+    id: 2,
+    name: 'ステージ2 (中級)',
+    targetDistance: 800,
+    clearCoins: 40,
+    desc: '二足歩行の敵が登場',
+  },
+  {
+    id: 3,
+    name: 'ステージ3 (上級)',
+    targetDistance: 1200,
+    clearCoins: 60,
+    desc: '飛行敵と高難易度穴コース',
+  },
 ];
 
 export const FIXED_STAGES: Record<number, FixedStageLayout> = {
