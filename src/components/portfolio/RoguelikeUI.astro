@@ -1311,7 +1311,9 @@ const { gameTitle } = Astro.props;
     will-change: transform, opacity;
   }
 
-  :global(.card-effect-card) {
+  /* 写しにも .battle-card の指定がかかるため、それより優先させる */
+  :global(.battle-card.card-effect-card) {
+    position: absolute;
     margin: 0;
     transition: none;
   }
