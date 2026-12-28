@@ -311,7 +311,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   golem: {
     id: 'golem',
     name: 'ゴーレム',
-    hp: 60,
+    hp: 40,
     rewardGold: 70,
     attackBase: 2,
     image: new URL(
@@ -330,7 +330,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   vampire: {
     id: 'vampire',
     name: 'ヴァンパイア',
-    hp: 75,
+    hp: 55,
     rewardGold: 100,
     attackBase: 2,
     image: new URL(
@@ -350,7 +350,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   leviathan: {
     id: 'leviathan',
     name: 'リヴァイアサン',
-    hp: 85,
+    hp: 60,
     rewardGold: 120,
     attackBase: 2,
     image: new URL(
@@ -370,7 +370,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   maou: {
     id: 'maou',
     name: '魔王',
-    hp: 120,
+    hp: 90,
     rewardGold: 300,
     attackBase: 3,
     image: new URL(
