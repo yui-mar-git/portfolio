@@ -14,6 +14,7 @@ import seExplosion from '../../assets/games/retro-shooting/audio/se/クイズ不
 import sePowerUp from '../../assets/games/retro-shooting/audio/se/パワーアップ.mp3';
 import seDamage from '../../assets/games/retro-shooting/audio/se/ニュッ2.mp3';
 import seJump from '../../assets/games/retro-shooting/audio/se/パパッ.mp3';
+import seEnergyBall from '../../assets/games/retro-shooting/audio/se/気弾1.mp3';
 
 import bgmMain from '../../assets/games/retro-shooting/audio/bgm/maou_game_town26.mp3';
 import bgmAchieve from '../../assets/games/retro-shooting/audio/bgm/maou_game_town16.mp3';
@@ -56,10 +57,15 @@ const SE_DB = {
   powerup: sePowerUp,
   damage: seDamage,
   jump: seJump,
+  energyball: seEnergyBall,
 };
 
 function playSE(key) {
-  if (!SE_DB[key]) return;
+  if (!SE_DB[key]) {
+    // 登録もれは音が鳴らないだけで気付きにくいため、開発中だけ知らせる
+    if (import.meta.env.DEV) console.warn(`効果音「${key}」が登録されていません`);
+    return;
+  }
   const audio = new Audio(SE_DB[key]);
   audio.volume = configSeVolume;
   audio.play().catch(() => {});
