@@ -40,6 +40,15 @@ export function getWaveConfig(wave: number): WaveConfig {
   };
 }
 
+/** 敵の弾の間隔・速さ・一度に撃つ数。速さは避けられる上限で止め、代わりに撃つ数を増やす */
+export function getEnemyFireConfig(wave: number) {
+  return {
+    interval: Math.max(400, 1500 - wave * 200),
+    bulletSpeed: Math.min(700, 280 + wave * 30),
+    shotCount: Math.min(3, 1 + Math.floor((wave - 1) / 5)),
+  };
+}
+
 export const ENEMY_SCORES = {
   enemy_type_a: 100,
   enemy_type_b: 50,
