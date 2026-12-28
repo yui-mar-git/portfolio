@@ -95,6 +95,8 @@ const SE_DB = {
   buff_down: new URL('../../assets/games/roguelike/audio/se/HP吸収魔法2.mp3', import.meta.url).href,
   enemy_attack: new URL('../../assets/games/roguelike/audio/se/小パンチ.mp3', import.meta.url).href,
   boss_attack: new URL('../../assets/games/roguelike/audio/se/打撃6.mp3', import.meta.url).href,
+  damage: new URL('../../assets/games/roguelike/audio/se/打撃1.mp3', import.meta.url).href,
+  coin: new URL('../../assets/games/roguelike/audio/se/宝箱を開ける.mp3', import.meta.url).href,
   reward_select: new URL(
     '../../assets/games/roguelike/audio/se/決定ボタンを押す4.mp3',
     import.meta.url,
