@@ -1020,8 +1020,24 @@ import {
     }
   }
 
-  function loop() {
-    update();
+  // 1秒間の描画回数は画面によって違うため、進む回数は時間で決める（1秒に60回）
+  const STEP_MS = 1000 / 60;
+  const MAX_STEPS_PER_FRAME = 5;
+  // 60Hz の画面では描画の間隔がわずかに揺れるので、その分を見込まないと進まないコマができる
+  const FRAME_JITTER_MS = 3;
+  let previousFrameTime = null;
+  let unprocessedTime = 0;
+
+  function loop(frameTime) {
+    const elapsed = previousFrameTime === null ? STEP_MS : frameTime - previousFrameTime;
+    previousFrameTime = frameTime;
+    // タブを離れていた間などの長い空白は、まとめて進めない
+    unprocessedTime = Math.min(unprocessedTime + elapsed, STEP_MS * MAX_STEPS_PER_FRAME);
+
+    while (unprocessedTime >= STEP_MS - FRAME_JITTER_MS) {
+      update();
+      unprocessedTime -= STEP_MS;
+    }
     draw();
     requestAnimationFrame(loop);
   }
@@ -1793,5 +1809,5 @@ import {
 
   initWorld();
   // Start Loop
-  loop();
+  requestAnimationFrame(loop);
 })();
