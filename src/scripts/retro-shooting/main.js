@@ -636,7 +636,7 @@ class MainScene extends Phaser.Scene {
       });
     }
 
-    this.score += 500; // Bonus points for rare UFO!
+    this.score += ENEMY_SCORES.saucer_ufo;
     ufo.destroy();
     playSE('explosion');
 

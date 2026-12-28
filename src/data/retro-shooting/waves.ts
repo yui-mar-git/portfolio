@@ -43,5 +43,5 @@ export function getWaveConfig(wave: number): WaveConfig {
 export const ENEMY_SCORES = {
   enemy_type_a: 100,
   enemy_type_b: 50,
-  saucer_ufo: 300,
+  saucer_ufo: 500,
 };
