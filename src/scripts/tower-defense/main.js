@@ -397,6 +397,7 @@ class MainScene extends Phaser.Scene {
     this.isGameOver = false;
     this.isFogClearing = false;
     this.fogPulseAlpha = 0.23;
+    this.battleTime = 0;
 
     this.maxBaseHp = 3 + (baseHpLv - 1);
     this.currentBaseHp = this.maxBaseHp;
@@ -519,8 +520,11 @@ class MainScene extends Phaser.Scene {
     }
   }
 
-  update(time) {
+  update(time, delta) {
     if (this.isGameOver) return;
+
+    // update の time は早送りしても進み方が変わらないため、攻撃の間隔は早送りの分も進めた時間で測る
+    this.battleTime += delta * this.gameSpeedMultiplier;
 
     this.allies.getChildren().forEach((ally) => {
       let targets = [];
@@ -542,13 +546,13 @@ class MainScene extends Phaser.Scene {
       if (targetEnemy) {
         if (ally.state !== 'attack') {
           ally.state = 'attack';
-          ally.lastAttackTime = time; // 敵を捉えた瞬間に0%からリングチャージ開始
+          ally.lastAttackTime = this.battleTime; // 敵を捉えた瞬間に0%からリングチャージ開始
         }
         ally.body.setVelocityX(0);
         if (ally.unitData.texture === 'unit_sword') {
-          this.performAttack(ally, targets, time, 'ally');
+          this.performAttack(ally, targets, this.battleTime, 'ally');
         } else {
-          this.performAttack(ally, targetEnemy, time, 'ally');
+          this.performAttack(ally, targetEnemy, this.battleTime, 'ally');
         }
       } else {
         ally.lastAttackTime = null; // 射程外離脱でチャージリセット
@@ -582,13 +586,13 @@ class MainScene extends Phaser.Scene {
       if (targetAlly) {
         if (enemy.state !== 'attack') {
           enemy.state = 'attack';
-          enemy.lastAttackTime = time; // 味方を捉えた瞬間に0%からリングチャージ開始
+          enemy.lastAttackTime = this.battleTime; // 味方を捉えた瞬間に0%からリングチャージ開始
         }
         enemy.body.setVelocityX(0);
         if (enemy.texture.key === 'enemy_ogre' || enemy.texture.key === 'enemy_orc') {
-          this.performAttack(enemy, targets, time, 'enemy');
+          this.performAttack(enemy, targets, this.battleTime, 'enemy');
         } else {
-          this.performAttack(enemy, targetAlly, time, 'enemy');
+          this.performAttack(enemy, targetAlly, this.battleTime, 'enemy');
         }
       } else {
         enemy.lastAttackTime = null; // 射程外離脱でチャージリセット
@@ -627,7 +631,7 @@ class MainScene extends Phaser.Scene {
         if (!ally.active) return;
         if (ally.state === 'attack' && ally.lastAttackTime) {
           const cooldown = ally.unitData ? ally.unitData.cooldown : 1000;
-          const elapsed = time - ally.lastAttackTime;
+          const elapsed = this.battleTime - ally.lastAttackTime;
           const progress = Math.min(1, Math.max(0, elapsed / cooldown));
           if (progress < 1) {
             this.drawCooldownRing(ally.x, this.getGaugeY(ally), progress, 0x00bfff);
@@ -640,7 +644,7 @@ class MainScene extends Phaser.Scene {
         if (!enemy.active) return;
         if (enemy.state === 'attack' && enemy.lastAttackTime) {
           const cooldown = enemy.cooldown || 1500;
-          const elapsed = time - enemy.lastAttackTime;
+          const elapsed = this.battleTime - enemy.lastAttackTime;
           const progress = Math.min(1, Math.max(0, elapsed / cooldown));
           if (progress < 1) {
             this.drawCooldownRing(enemy.x, this.getGaugeY(enemy), progress, 0xff4d4d);
