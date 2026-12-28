@@ -49,7 +49,7 @@ const BASE_UNIT_DB: Record<UnitType, UnitBaseData> = {
   butouka: {
     cost: 20,
     hp: 50,
-    attack: 15,
+    attack: 9,
     cooldown: 333,
     speed: 80,
     range: 60,
