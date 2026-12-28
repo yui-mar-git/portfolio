@@ -17,6 +17,12 @@ import { TOOLTIP_DB } from '../../data/roguelike/tooltips';
 import { RL_ACHIEVEMENTS } from '../../data/roguelike/achievements';
 import { MAP_EVENTS } from '../../data/roguelike/events';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
+import {
+  showCardImpact,
+  showEnemyMotion,
+  showPlayerDamage,
+  startCardEffect,
+} from './card-effects.js';
 
 // ===================================================
 // Audio マネージャー
@@ -2448,6 +2454,7 @@ if (document.getElementById('btn-item-confirm-no')) {
 }
 
 function executeUseItem(itemId) {
+  resolvePendingCard();
   if (!isPlayerTurn || isGameOver) return;
   const itemIndex = player.items.findIndex((i) => i.id === itemId);
   if (itemIndex === -1) return;
@@ -3071,6 +3078,7 @@ function startTurn() {
 }
 
 function endTurn() {
+  resolvePendingCard();
   if (!isPlayerTurn || isGameOver) return;
   isPlayerTurn = false;
   if (btnEndTurn) btnEndTurn.disabled = true;
@@ -3148,10 +3156,10 @@ function enemyTurn() {
     if (cardIdToUnlock && CARD_DB[cardIdToUnlock]) {
       unlockCard(cardIdToUnlock);
     }
-    if (enemyImageEl) enemyImageEl.classList.add('shake');
+    showEnemyMotion();
 
     setTimeout(() => {
-      if (enemyImageEl) enemyImageEl.classList.remove('shake');
+      const playerHpBefore = player.hp;
 
       if (enemy.intent.type === 'ankoku_ken') {
         playSE('boss_attack');
@@ -3255,6 +3263,7 @@ function enemyTurn() {
           logMessage('プレイヤーに ' + calculatedDmg + ' のダメージ！', 'log-damage');
         }
       }
+      showPlayerDamage(playerHpBefore - player.hp);
       if (player.hp <= 0) {
         handleGameOver();
       } else {
@@ -3266,9 +3275,26 @@ function enemyTurn() {
   }
 }
 
+// 演出の途中で、まだ効果を出していないカード
+let pendingCard = null;
+
+/** 演出の途中のカードがあれば、効果をすぐに出す。出したかどうかを返す */
+function resolvePendingCard() {
+  if (!pendingCard) return false;
+  const { card, target, timer } = pendingCard;
+  clearTimeout(timer);
+  pendingCard = null;
+  // リタイアなどで戦闘が終わっていたら、効果は出さない
+  if (isGameOver || enemy !== target || !enemyImageEl.offsetParent) return false;
+  applyCard(card);
+  return true;
+}
+
 function playCard(index) {
-  if (!isPlayerTurn || isGameOver) return;
   const card = player.hand[index];
+  // 続けて使ったときは、前のカードの効果を先に出す
+  const isQuick = resolvePendingCard();
+  if (!isPlayerTurn || isGameOver || !card || player.hand[index] !== card) return;
   const cardCost = getCardCost(card);
   const isSpellCard = card.category === 'spell';
 
@@ -3296,6 +3322,16 @@ function playCard(index) {
   } else {
     player.exhausted.push(card);
   }
+
+  // 手札を並べ直す前に、使ったカードの位置から演出を始める
+  const delay = startCardEffect(card, handArea?.children[index], isQuick);
+  pendingCard = { card, target: enemy, timer: setTimeout(resolvePendingCard, delay) };
+  updateUI();
+}
+
+function applyCard(card) {
+  const enemyHpBefore = enemy.hp;
+  const playerHpBefore = player.hp;
 
   if (card.id === 'strike' || card.id === 'strike_plus') playSE('strike');
   else if (card.id === 'smite' || card.id === 'smite_plus') playSE('smite');
@@ -3385,6 +3421,11 @@ function playCard(index) {
     applyEnemyStatus('buff_down', card.buffDown);
   }
   updateUI();
+  showCardImpact(card, {
+    damage: enemyHpBefore - enemy.hp,
+    heal: player.hp - playerHpBefore,
+    isMissed,
+  });
   if (enemy.hp <= 0) {
     enemy.hp = 0;
     updateUI();
