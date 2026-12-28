@@ -19,8 +19,28 @@ const TIMINGS = {
   special: { charge: 240, fly: 160 },
 };
 const BIG_CHARGE_MS = 400;
+const BIG_TIMING = { charge: BIG_CHARGE_MS, fly: TIMINGS.special.fly };
 const QUICK_RATE = 0.5;
 const SLASH_INTERVAL_MS = 80;
+
+// 敵の技の種類。ここにないもの（攻撃、強撃、連撃）は、踏み込んで斬る
+const ENEMY_ELEMENTS = {
+  fire_attack: 'fire',
+  ice_attack: 'ice',
+  wind_attack: 'wind',
+  stone_attack: 'stone',
+};
+const ENEMY_CURSE_COLORS = {
+  dazzle: '#c39bff',
+  silence: '#8f9bff',
+  paralyze: '#ffe04d',
+  poison: '#b06cff',
+  buff_down: '#7a8cff',
+};
+const ENEMY_SUPPORT_COLORS = { heal: '#7dff9b', buff_up: '#ffd166', kakusei_plus: '#ff5a5a' };
+const ENEMY_SPECIALS = new Set(['drain', 'ankoku_ken', 'daikaisho', 'meteor_plus']);
+const METEOR_ELEMENTS = ['fire', 'ice', 'wind', 'stone'];
+const DAMAGE_COLOR = '#ff5a5a';
 
 const container = document.getElementById('game-container');
 const enemyEl = document.getElementById('enemy-image');
@@ -94,11 +114,11 @@ function showRing(center, color, { from = 0.2, to = 1.5, delay = 0 } = {}) {
   );
 }
 
-function showSlash(center, index) {
+function showSlash(center, index, className = '') {
   if (reducedMotion.matches) return;
   const angle = index % 2 === 0 ? -40 : 40;
   animateOnce(
-    addEffect('card-effect-slash', center),
+    addEffect(`card-effect-slash ${className}`, center),
     [
       { transform: `translate(-50%, -50%) rotate(${angle}deg) scaleX(0)`, opacity: 1 },
       {
@@ -255,15 +275,186 @@ export function showCardImpact(card, { damage, heal, isMissed }) {
   if (isBigCard(card)) shake(container, 6);
 }
 
-/** 敵が動く前の揺れ */
-export function showEnemyMotion() {
-  shake(enemyEl, 8);
+/** 光の玉を、start から end へ飛ばす */
+function flyOrb(start, end, color, { delay = 0, duration, size = 1 }) {
+  if (reducedMotion.matches) return;
+  const at = (x, y, scale) => `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${scale})`;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  animateOnce(
+    addEffect('card-effect-orb', start, color),
+    [
+      { transform: at(0, 0, 0.3 * size), opacity: 0 },
+      { transform: at(dx * 0.1, dy * 0.1, size), opacity: 1, offset: 0.25, easing: 'ease-in' },
+      { transform: at(dx, dy, size), opacity: 1 },
+    ],
+    { duration, delay },
+  );
 }
 
-/** 自分がダメージを受けたときの演出 */
-export function showPlayerDamage(damage) {
-  if (damage <= 0) return;
-  showFlash(getCenter(playerEl), '#ff5a5a');
-  shake(playerEl, 8);
-  showNumber(playerEl, `-${damage}`, 'is-damage');
+/** 敵が少し引いてから、こちらへ踏み込む */
+function lungeEnemy(target, { charge, fly }) {
+  if (reducedMotion.matches) return;
+  const start = getCenter(enemyEl);
+  const dx = (target.x - start.x) * 0.3;
+  const dy = (target.y - start.y) * 0.3;
+  const total = charge + fly;
+  const back = fly * 1.5;
+  const at = (rate) => `translate(${dx * rate}px, ${dy * rate}px)`;
+  enemyEl.animate(
+    [
+      { transform: at(0), easing: 'ease-out' },
+      { transform: at(-0.25), offset: charge / (total + back), easing: 'ease-in' },
+      { transform: at(1), offset: total / (total + back), easing: 'ease-out' },
+      { transform: at(0) },
+    ],
+    { duration: total + back, composite: 'add' },
+  );
+}
+
+/** ゲームの画面全体にかぶせる層 */
+function addCover(className) {
+  return addEffect(className, { x: container.clientWidth / 2, y: container.clientHeight / 2 });
+}
+
+/** 画面を暗くして、斬撃の直前に戻す（暗黒剣） */
+function showDarkness({ charge, fly }) {
+  if (reducedMotion.matches) return;
+  const duration = charge + fly + 160;
+  animateOnce(
+    addCover('card-effect-darkness'),
+    [
+      { opacity: 0 },
+      { opacity: 0.75, offset: charge / duration },
+      { opacity: 0.75, offset: (charge + fly) / duration },
+      { opacity: 0 },
+    ],
+    { duration },
+  );
+}
+
+/** 波が、敵のいる右から左へ押し寄せる（大海嘯） */
+function showWave({ charge, fly }) {
+  if (reducedMotion.matches) return;
+  const at = (x) => `translate(-50%, -50%) translateX(${x}%)`;
+  animateOnce(
+    addCover('card-effect-wave'),
+    [
+      { transform: at(100), opacity: 0.9, easing: 'ease-in' },
+      { transform: at(0), opacity: 0.9, offset: 0.65, easing: 'ease-out' },
+      { transform: at(-70), opacity: 0 },
+    ],
+    { duration: (charge + fly) / 0.65 },
+  );
+}
+
+/** 4つの属性の星が、少しずつずれて落ちてくる（流星群+） */
+function showMeteors(target, { charge, fly }) {
+  const step = charge / METEOR_ELEMENTS.length;
+  METEOR_ELEMENTS.forEach((element, i) => {
+    const end = { x: target.x + (i - 1.5) * 26, y: target.y + (i % 2) * 18 };
+    const start = { x: end.x + 190, y: end.y - 230 };
+    flyOrb(start, end, ELEMENT_COLORS[element], {
+      delay: step * i,
+      duration: fly + step,
+      size: 1.3,
+    });
+  });
+}
+
+function getEnemyTiming(type) {
+  if (type === 'meteor_plus') return BIG_TIMING;
+  if (ENEMY_SPECIALS.has(type)) return TIMINGS.special;
+  if (ENEMY_ELEMENTS[type] || ENEMY_CURSE_COLORS[type] || ENEMY_SUPPORT_COLORS[type]) {
+    return TIMINGS.spell;
+  }
+  return TIMINGS.physical;
+}
+
+/**
+ * 敵の技の演出を始め、効果を出すまでの時間（ミリ秒）を返す。長さは自分のカードにそろえる
+ * @param {string} type 敵の技の種類
+ */
+export function startEnemyEffect(type) {
+  const timing = getEnemyTiming(type);
+  const total = timing.charge + timing.fly;
+  const enemyCenter = getCenter(enemyEl);
+  const target = getCenter(playerEl);
+
+  if (type === 'ankoku_ken') {
+    showDarkness(timing);
+    lungeEnemy(target, timing);
+  } else if (type === 'daikaisho') {
+    shake(enemyEl, 8);
+    showWave(timing);
+  } else if (type === 'meteor_plus') {
+    shake(enemyEl, 8);
+    showMeteors(target, timing);
+  } else if (type === 'drain') {
+    shake(enemyEl, 6);
+    showRing(target, DAMAGE_COLOR, { from: 2, to: 0.4 });
+  } else if (ENEMY_ELEMENTS[type]) {
+    shake(enemyEl, 6);
+    flyOrb(enemyCenter, target, ELEMENT_COLORS[ENEMY_ELEMENTS[type]], { duration: total });
+  } else if (ENEMY_CURSE_COLORS[type]) {
+    shake(enemyEl, 6);
+    showRing(target, ENEMY_CURSE_COLORS[type], { from: 2, to: 0.4 });
+  } else if (ENEMY_SUPPORT_COLORS[type]) {
+    showRing(enemyCenter, ENEMY_SUPPORT_COLORS[type], { from: 1.5, to: 0.3 });
+  } else {
+    lungeEnemy(target, timing);
+  }
+  return total;
+}
+
+/**
+ * 敵の技の効果が出た瞬間の演出
+ * @param {{ type: string, hits?: number }} intent 敵の技
+ * @param {{ damage: number, heal: number }} result 自分が受けたダメージと、敵の回復
+ */
+export function showEnemyImpact({ type, hits = 1 }, { damage, heal }) {
+  const enemyCenter = getCenter(enemyEl);
+  const target = getCenter(playerEl);
+
+  if (ENEMY_SUPPORT_COLORS[type]) {
+    showFlash(enemyCenter, ENEMY_SUPPORT_COLORS[type]);
+    showRing(enemyCenter, ENEMY_SUPPORT_COLORS[type]);
+    if (heal > 0) showNumber(enemyEl, `+${heal}`, 'is-heal');
+    return;
+  }
+
+  if (ENEMY_CURSE_COLORS[type]) {
+    showFlash(target, ENEMY_CURSE_COLORS[type]);
+  } else if (ENEMY_ELEMENTS[type] || type === 'daikaisho') {
+    const color = ELEMENT_COLORS[ENEMY_ELEMENTS[type] || 'ice'];
+    showFlash(target, color);
+    showRing(target, color);
+  } else if (type === 'ankoku_ken') {
+    showFlash(target, '#a04dff');
+    showSlash(target, 0, 'is-dark');
+  } else if (type === 'meteor_plus') {
+    METEOR_ELEMENTS.forEach((element, i) => {
+      showRing(target, ELEMENT_COLORS[element], { to: 1.2 + i * 0.4, delay: i * 40 });
+    });
+  } else {
+    showFlash(target, DAMAGE_COLOR);
+    if (type !== 'drain') for (let i = 0; i < hits; i++) showSlash(target, i);
+  }
+
+  if (type === 'drain' && heal > 0) {
+    // 吸い取った光が、敵へ戻っていく
+    for (let i = 0; i < 3; i++) {
+      flyOrb({ x: target.x, y: target.y + (i - 1) * 18 }, enemyCenter, DAMAGE_COLOR, {
+        delay: i * 50,
+        duration: 260,
+        size: 0.7,
+      });
+    }
+    showNumber(enemyEl, `+${heal}`, 'is-heal');
+  }
+  if (damage > 0) {
+    shake(playerEl, 8);
+    showNumber(playerEl, `-${damage}`, 'is-damage');
+  }
+  if (ENEMY_SPECIALS.has(type) && type !== 'drain') shake(container, 6);
 }
