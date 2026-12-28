@@ -54,15 +54,6 @@ const videos = [
           </a>
           <h3>{label}</h3>
           <p>{note}</p>
-          <a
-            class="video-link"
-            href={`https://youtu.be/${id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${label}をYouTubeで見る（新しいタブで開きます）`}
-          >
-            YouTubeで見る
-          </a>
         </li>
       ))}
     </ul>
@@ -141,23 +132,10 @@ const videos = [
   /* 一覧のカードは説明を2行で切るが、ここは最後まで見せる */
   .video-card p {
     display: block;
-    margin: 0 0 1.25rem;
+    margin: 0;
   }
 
-  /* 説明の行数が違っても、並んだカードのボタンの位置をそろえる */
-  .video-link {
-    margin-top: auto;
-    padding: 0.6rem 1.25rem;
-    border-radius: 999px;
-    background: var(--primary-hover);
-    color: #fff;
-    font-weight: 700;
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .video-frame:focus-visible,
-  .video-link:focus-visible {
+  .video-frame:focus-visible {
     outline: 2px solid var(--text-main);
     outline-offset: 2px;
   }
