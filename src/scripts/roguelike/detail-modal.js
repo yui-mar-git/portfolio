@@ -46,7 +46,11 @@ export function createObjectCard(type, data) {
 
 const toChips = (texts) => texts.map((t) => `<span class="detail-chip">${t}</span>`).join('');
 /** カードの幅に合わせた改行を外す */
-const joinLines = (text) => text.replaceAll(/\s*<br>\s*/g, '');
+const joinLines = (text) =>
+  text
+    .split('<br>')
+    .map((line) => line.trim())
+    .join('');
 
 /** 中身のある行だけを並べる */
 function renderRows(rows) {
