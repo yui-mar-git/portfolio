@@ -13,17 +13,17 @@ import { RUN_ACHIEVEMENTS } from '../../data/run-action/achievements';
 import { ITEM_DB } from '../../data/run-action/items';
 import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
+import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import {
   bindModalButton,
-  bindVolumeSlider,
   closeModal,
   isModalOpen,
   openModal,
 } from '../common/game-modals.js';
 
 (function () {
-  let configBgmVolume = 0.5;
-  let configSeVolume = 0.5;
+  let configBgmVolume = DEFAULT_BGM_GAIN;
+  let configSeVolume = DEFAULT_SE_GAIN;
 
   const SE_DB = {
     jump: seJump,
@@ -1777,13 +1777,6 @@ import {
     }
   });
 
-  bindVolumeSlider('se-volume', (volume) => {
-    configSeVolume = volume;
-  });
-  bindVolumeSlider('bgm-volume', (volume) => {
-    configBgmVolume = volume;
-    if (currentBgmAudio) currentBgmAudio.volume = configBgmVolume;
-  });
 
   function initWorld() {
     resizeCanvas();

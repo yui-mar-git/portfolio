@@ -41,6 +41,15 @@ const ENEMY_SUPPORT_COLORS = { heal: '#7dff9b', buff_up: '#ffd166', kakusei_plus
 const ENEMY_SPECIALS = new Set(['drain', 'ankoku_ken', 'daikaisho', 'meteor_plus']);
 const METEOR_ELEMENTS = ['fire', 'ice', 'wind', 'stone'];
 const DAMAGE_COLOR = '#ff5a5a';
+const HEAL_COLOR = '#7dff9b';
+
+// 属性の相性ごとの見せ方。弱点は大きく派手に、耐性は小さく鈍く
+const AFFINITY_STYLES = {
+  weak: { label: '弱点！', className: 'is-weak', shakeRate: 1.8 },
+  resist: { label: '耐性', className: 'is-resist', shakeRate: 0.4 },
+};
+const GUARD_COLOR = '#b8c4d6';
+const WEAK_COLOR = '#ffd166';
 
 const container = document.getElementById('game-container');
 const enemyEl = document.getElementById('enemy-image');
@@ -132,9 +141,15 @@ function showSlash(center, index, className = '') {
   );
 }
 
-function showNumber(el, text, className) {
+function showNumber(el, text, className, note = '') {
   const label = addEffect(`card-effect-number ${className}`, getCenter(el));
   label.textContent = text;
+  if (note) {
+    const noteEl = document.createElement('span');
+    noteEl.className = 'card-effect-note';
+    noteEl.textContent = note;
+    label.prepend(noteEl);
+  }
   const rise = reducedMotion.matches ? 0 : 34;
   animateOnce(
     label,
@@ -214,11 +229,20 @@ function flyCard(card, cardEl, target, { charge, fly }) {
     return;
   }
 
-  // 特殊: 高く浮いて裏返り、消えたあとに効果が広がる
+  // 特殊: 高く浮きながら裏返り、消えたあとに効果が広がる
+  const back = document.createElement('div');
+  back.className = 'card-back-face';
+  copy.append(back);
+  back.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: charge,
+    easing: 'steps(2, jump-none)',
+    fill: 'both',
+  });
   animateOnce(
     copy,
     [
       { ...rest, easing: 'ease-out' },
+      { transform: move(0, -30, 'scale(0, 1.1)'), opacity: 1, offset: offset / 2 },
       { transform: move(0, -44, 'scale(1.18)'), opacity: 1, offset, easing: 'ease-in' },
       { transform: move(0, -56, 'scale(0, 1.25)'), opacity: 0.6 },
     ],
@@ -247,11 +271,21 @@ export function startCardEffect(card, cardEl, isQuick) {
 /**
  * カードの効果が出た瞬間の演出
  * @param {object} card 使ったカード
- * @param {{ damage: number, heal: number, isMissed: boolean }} result
+ * @param {{ damage: number, heal: number, isMissed: boolean, affinity: string | null }} result
  */
-export function showCardImpact(card, { damage, heal, isMissed }) {
+export function showCardImpact(card, { damage, heal, isMissed, affinity }) {
   if (isMissed) {
     showNumber(enemyEl, 'ミス', 'is-miss');
+    return;
+  }
+  if (affinity === 'immune') {
+    showRing(getCenter(enemyEl), GUARD_COLOR, { from: 1.1, to: 1.3 });
+    showNumber(enemyEl, '無効', 'is-resist');
+    return;
+  }
+  if (affinity === 'absorb') {
+    showRing(getCenter(enemyEl), HEAL_COLOR, { from: 1.6, to: 0.3 });
+    showNumber(enemyEl, `+${-damage}`, 'is-heal', '吸収');
     return;
   }
 
@@ -268,8 +302,11 @@ export function showCardImpact(card, { damage, heal, isMissed }) {
   }
 
   if (damage > 0) {
-    shake(enemyEl, card.category === 'physical' ? 12 : 7);
-    showNumber(enemyEl, `-${damage}`, 'is-damage');
+    const { label, className = '', shakeRate = 1 } = AFFINITY_STYLES[affinity] || {};
+    shake(enemyEl, (card.category === 'physical' ? 12 : 7) * shakeRate);
+    if (affinity === 'weak') showRing(center, WEAK_COLOR, { to: 2.2, delay: 60 });
+    if (affinity === 'resist') showRing(center, GUARD_COLOR, { from: 1.1, to: 1.3 });
+    showNumber(enemyEl, `-${damage}`, `is-damage ${className}`, label);
   }
   if (heal > 0) showNumber(playerEl, `+${heal}`, 'is-heal');
   if (isBigCard(card)) shake(container, 6);
@@ -410,9 +447,9 @@ export function startEnemyEffect(type) {
 /**
  * 敵の技の効果が出た瞬間の演出
  * @param {{ type: string, hits?: number }} intent 敵の技
- * @param {{ damage: number, heal: number }} result 自分が受けたダメージと、敵の回復
+ * @param {{ damage: number, heal: number, defenseChange: number }} result 自分が受けたダメージ、敵の回復、受けるダメージの増減
  */
-export function showEnemyImpact({ type, hits = 1 }, { damage, heal }) {
+export function showEnemyImpact({ type, hits = 1 }, { damage, heal, defenseChange }) {
   const enemyCenter = getCenter(enemyEl);
   const target = getCenter(playerEl);
 
@@ -453,8 +490,21 @@ export function showEnemyImpact({ type, hits = 1 }, { damage, heal }) {
     showNumber(enemyEl, `+${heal}`, 'is-heal');
   }
   if (damage > 0) {
-    shake(playerEl, 8);
-    showNumber(playerEl, `-${damage}`, 'is-damage');
+    // 暗黒剣は今のHPの半分を削る技で、能力の変化に左右されない
+    const change = type === 'ankoku_ken' ? 0 : defenseChange;
+    if (change < 0) {
+      shake(playerEl, 4);
+      showRing(target, GUARD_COLOR, { from: 1.1, to: 1.3 });
+      showNumber(playerEl, `-${damage}`, 'is-damage is-resist', '軽減');
+    } else {
+      shake(playerEl, change > 0 ? 14 : 8);
+      showNumber(
+        playerEl,
+        `-${damage}`,
+        `is-damage ${change > 0 ? 'is-weak' : ''}`,
+        change > 0 ? '増加' : '',
+      );
+    }
   }
   if (ENEMY_SPECIALS.has(type) && type !== 'drain') shake(container, 6);
 }

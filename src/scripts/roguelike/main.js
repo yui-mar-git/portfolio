@@ -17,6 +17,7 @@ import { TOOLTIP_DB } from '../../data/roguelike/tooltips';
 import { RL_ACHIEVEMENTS } from '../../data/roguelike/achievements';
 import { MAP_EVENTS } from '../../data/roguelike/events';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
+import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import {
   showCardImpact,
   showEnemyImpact,
@@ -136,8 +137,8 @@ const SE_DB = {
 };
 
 let currentBgmAudio = null;
-let configBgmVolume = 0.2;
-let configSeVolume = 0.5;
+let configBgmVolume = DEFAULT_BGM_GAIN;
+let configSeVolume = DEFAULT_SE_GAIN;
 
 let currentBgmFadeInterval = null;
 
@@ -1025,18 +1026,29 @@ function initGame() {
 }
 
 // --- 8. 双六マップ生成・描画ロジック ---
+// ミミックは、強敵と見分けがつかないようにする
+const STRONG_ENEMY_DESC = '手ごわい魔物との戦闘です。勝つと、ゴールドが多めにもらえます。';
+const BOSS_DESC = 'このエリアの強敵との戦闘です。HPとMPを確かめてから進みましょう。';
 const NODE_TYPES = {
-  start: { label: 'お城', class: 'start' },
-  normal: { label: '敵の気配', class: 'normal' },
-  elite: { label: '強敵の気配', class: 'elite' },
-  mimic: { label: '強敵の気配', class: 'mimic' },
-  inn: { label: '宿屋 ⛺', class: 'inn' },
-  fairy: { label: '神秘的な森', class: 'fairy' },
-  event: { label: '？？？', class: 'event' },
-  town: { label: '町', class: 'town' },
-  midboss: { label: '威圧的な気配', class: 'midboss' },
-  boss: { label: '威圧的な気配', class: 'boss' },
-  lastboss: { label: '魔王の気配', class: 'lastboss' },
+  start: { label: 'お城', class: 'start', desc: '旅の始まりの場所です。' },
+  normal: {
+    label: '敵の気配',
+    class: 'normal',
+    desc: '魔物との戦闘です。勝つと、ゴールドとカードがもらえます。',
+  },
+  elite: { label: '強敵の気配', class: 'elite', desc: STRONG_ENEMY_DESC },
+  mimic: { label: '強敵の気配', class: 'mimic', desc: STRONG_ENEMY_DESC },
+  inn: { label: '宿屋 ⛺', class: 'inn', desc: 'ゴールドを払って、HPとMPを回復できます。' },
+  fairy: { label: '神秘的な森', class: 'fairy', desc: '戦闘はありません。旅の助けになる出会いがあります。' },
+  event: {
+    label: '？？？',
+    class: 'event',
+    desc: '何が起こるかは、行ってみるまで分かりません。',
+  },
+  town: { label: '町', class: 'town', desc: 'カードやアイテムを買ったり、カードを強化したりできます。' },
+  midboss: { label: '威圧的な気配', class: 'midboss', desc: BOSS_DESC },
+  boss: { label: '威圧的な気配', class: 'boss', desc: BOSS_DESC },
+  lastboss: { label: '魔王の気配', class: 'lastboss', desc: '最後の戦いです。準備を整えて挑みましょう。' },
 };
 
 function generateAreaMap() {
@@ -1159,6 +1171,7 @@ function renderBoardMap(container, isBattleModal = false) {
               enterFloorNode();
             },
             null,
+            createNodeGuide(node.type),
           );
         });
       } else {
@@ -1205,10 +1218,11 @@ function renderBoardMap(container, isBattleModal = false) {
           line.setAttribute('y1', currY);
           line.setAttribute('x2', nxtX);
           line.setAttribute('y2', nxtY);
-          line.setAttribute('stroke', '#444');
+          line.setAttribute('stroke', '#dbe4ee');
           line.setAttribute('stroke-width', '2');
 
-          if (curr.f === currentFloor && nxt.f === currentFloor + 1 && !isBattleModal) {
+          const isNextRoute = curr.f === currentFloor && curr.r === currentRow;
+          if (isNextRoute && !isBattleModal) {
             line.setAttribute('stroke', '#ffd700');
             line.setAttribute('stroke-width', '3');
             line.style.animation = 'map-pulse 1.5s infinite';
@@ -1220,6 +1234,21 @@ function renderBoardMap(container, isBattleModal = false) {
       });
     }
   }, 50);
+}
+
+/** 移動の確認に出す、マスの絵と説明 */
+function createNodeGuide(type) {
+  const guide = document.createElement('div');
+  guide.className = 'node-guide';
+  const image = document.createElement('img');
+  image.className = 'node-guide-image';
+  image.src = getMapImageForType(type);
+  image.alt = '';
+  const desc = document.createElement('p');
+  desc.className = 'node-guide-desc';
+  desc.textContent = NODE_TYPES[type].desc;
+  guide.append(image, desc);
+  return guide;
 }
 
 function getMapImageForType(type) {
@@ -1286,14 +1315,14 @@ function getMapImageForType(type) {
 function applyMapBackground(wrapper) {
   if (!wrapper) return;
   if (currentArea === 1) {
-    // 深いネイビーブルー（澄んだ空気・昼の森の暗がり）
-    wrapper.style.background = 'linear-gradient(to bottom, #111d2b, #1b3045)';
+    // 昼の空と草原
+    wrapper.style.background = 'linear-gradient(to bottom, #4a86a8, #5f9a78)';
   } else if (currentArea === 2) {
-    // ダークバーガンディ（夕暮れ・黄昏時）
-    wrapper.style.background = 'linear-gradient(to bottom, #2b1311, #451b18)';
+    // 夕焼けの空
+    wrapper.style.background = 'linear-gradient(to bottom, #6f6a96, #c08a66)';
   } else {
-    // ミッドナイトパープル（真夜中・魔王城）
-    wrapper.style.background = 'linear-gradient(to bottom, #100b1a, #1f1533)';
+    // 月明かりの夜空
+    wrapper.style.background = 'linear-gradient(to bottom, #2f3d6b, #5a6494)';
   }
 }
 
@@ -2586,7 +2615,7 @@ const CARD_IMAGES = {
 // カード要素を生成する関数（新デザイン）
 function makeCardEl(card, onClick) {
   const div = document.createElement('div');
-  div.className = `battle-card reward-card color-${card.color} card-type-${card.type}`;
+  div.className = `battle-card reward-card color-${card.color} card-type-${card.type} card-category-${card.category}`;
 
   // MPコスト（左上丸）
   const cost = document.createElement('div');
@@ -2926,6 +2955,31 @@ function applyEnemyStatus(statusType, baseValue) {
   }
 }
 
+/** 敵とカードの属性の相性。weak（弱点）、resist（耐性）、immune（無効）、absorb（吸収）、なければ null */
+function getAffinity(element, cardId) {
+  if (enemy.absorptions?.includes(element)) return 'absorb';
+  if (cardId?.startsWith('meteor')) {
+    // 流星群: 炎・氷・雷のどれかが弱点なら弱点を突く
+    return ['fire', 'ice', 'thunder'].some((e) => enemy.weaknesses.includes(e)) ? 'weak' : null;
+  }
+  if (enemy.weaknesses.includes(element)) return 'weak';
+  if (enemy.resistances.includes(element)) return 'resist';
+  if (enemy.immunities.includes(element)) return 'immune';
+  return null;
+}
+
+/** 能力の変化やレリックによる、受けるダメージの増減 */
+function getDefenseChange() {
+  let change = 0;
+  if (player.buffUp > 0) change -= 1;
+  if (player.buffDown > 0) change += 1;
+  if (enemy.buffUp > 0) change += 1;
+  if (enemy.buffDown > 0) change -= 1;
+  if (player.relics.includes('game_tate')) change -= 1;
+  if (player.relics.includes('yubiwa_diamond')) change -= 1;
+  return change;
+}
+
 function calculateDamage(baseVal, element, isPlayerAttacking, cardId = null) {
   let bonus = 0;
 
@@ -2957,49 +3011,28 @@ function calculateDamage(baseVal, element, isPlayerAttacking, cardId = null) {
     let dmg = baseVal + bonus;
 
     // 吸収判定 (ダメージが敵のHP回復に変化)
-    if (enemy.absorptions && enemy.absorptions.includes(element)) {
+    const affinity = getAffinity(element, cardId);
+    if (affinity === 'absorb') {
       const healAmt = Math.max(1, dmg);
       enemy.hp = Math.min(enemy.maxHp, enemy.hp + healAmt);
       logMessage(`【属性吸収】${enemy.name} は ${element} 属性攻撃を吸収し、HPが ${healAmt} 回復した！`, 'log-heal');
       return 0;
     }
 
-    if (cardId === 'meteor' || cardId === 'meteor+') {
-      // 流星群: 炎・氷・雷のどれかが弱点なら弱点を突く
-      const hasWeakness =
-        enemy.weaknesses.includes('fire') ||
-        enemy.weaknesses.includes('ice') ||
-        enemy.weaknesses.includes('thunder');
-      if (hasWeakness) {
-        dmg = Math.floor(dmg * 1.5);
-        logMessage('弱点属性！ダメージ1.5倍！', 'log-heal');
-      }
-    } else {
-      if (enemy.weaknesses.includes(element)) {
-        dmg = Math.floor(dmg * 1.5);
-        logMessage('弱点属性！ダメージ1.5倍！', 'log-heal');
-      } else if (enemy.resistances.includes(element)) {
-        dmg = Math.floor(dmg * 0.5);
-        logMessage('耐性あり。ダメージ半減', 'log-poison');
-      } else if (enemy.immunities.includes(element)) {
-        logMessage('無効化されました！', 'log-poison');
-        return 0;
-      }
+    if (affinity === 'weak') {
+      dmg = Math.floor(dmg * 1.5);
+      logMessage('弱点属性！ダメージ1.5倍！', 'log-heal');
+    } else if (affinity === 'resist') {
+      dmg = Math.floor(dmg * 0.5);
+      logMessage('耐性あり。ダメージ半減', 'log-poison');
+    } else if (affinity === 'immune') {
+      logMessage('無効化されました！', 'log-poison');
+      return 0;
     }
 
     return Math.max(1, dmg);
   } else {
-    // プレイヤーのバフ・デバフ
-    if (player.buffUp > 0) bonus -= 1;
-    if (player.buffDown > 0) bonus += 1;
-    // 敵のバフ・デバフ（能昇で被ダメ増加、能降で被ダメ減少）
-    if (enemy.buffUp > 0) bonus += 1;
-    if (enemy.buffDown > 0) bonus -= 1;
-    if (player.relics.includes('game_tate')) bonus -= 1;
-    if (player.relics.includes('yubiwa_diamond')) bonus -= 1;
-
-    let dmg = baseVal + bonus;
-    return Math.max(1, dmg);
+    return Math.max(1, baseVal + getDefenseChange());
   }
 }
 
@@ -3161,6 +3194,7 @@ function enemyTurn() {
     setTimeout(() => {
       const playerHpBefore = player.hp;
       const enemyHpBefore = enemy.hp;
+      const defenseChange = getDefenseChange();
 
       if (enemy.intent.type === 'ankoku_ken') {
         playSE('boss_attack');
@@ -3267,6 +3301,7 @@ function enemyTurn() {
       showEnemyImpact(enemy.intent, {
         damage: playerHpBefore - player.hp,
         heal: enemy.hp - enemyHpBefore,
+        defenseChange,
       });
       if (player.hp <= 0) {
         handleGameOver();
@@ -3429,6 +3464,7 @@ function applyCard(card) {
     damage: enemyHpBefore - enemy.hp,
     heal: player.hp - playerHpBefore,
     isMissed,
+    affinity: card.type === 'attack' ? getAffinity(card.element, card.id) : null,
   });
   if (enemy.hp <= 0) {
     enemy.hp = 0;
@@ -3778,13 +3814,12 @@ function showBossRelicReward() {
   picks.forEach((relicId) => {
     const relic = RELIC_DB[relicId];
     const el = document.createElement('div');
-    el.className = 'battle-card reward-card';
-    el.style.borderColor = '#ffd700';
-    el.style.borderWidth = '2px';
+    el.className = 'battle-card reward-card comp-relic-card';
     el.innerHTML = `
-          <div class="card-cost card-cost-custom" >宝</div>
-          <div class="card-name card-name-custom" >${relic.name}</div>
-          <div class="card-desc card-desc-custom" >${relic.desc}</div>
+          <div class="card-cost comp-relic-badge">宝</div>
+          <div class="card-image-wrap"><img src="${relic.image}" alt="" /></div>
+          <div class="card-name">${relic.name}</div>
+          <div class="card-desc">${relic.desc}</div>
         `;
     el.addEventListener('click', () => {
       addRelic(relicId);
@@ -4427,20 +4462,6 @@ document.addEventListener('click', (e) => {
     }
   }
 });
-
-const bgmVolumeInput = document.getElementById('bgm-volume');
-if (bgmVolumeInput) {
-  bgmVolumeInput.addEventListener('input', (e) => {
-    setBgmVolume(e.target.value / 100);
-  });
-}
-
-const seVolumeInput = document.getElementById('se-volume');
-if (seVolumeInput) {
-  seVolumeInput.addEventListener('input', (e) => {
-    setSeVolume(e.target.value / 100);
-  });
-}
 
 function showEnemySkillCardModal(intent) {
   const cardSkillMap = {

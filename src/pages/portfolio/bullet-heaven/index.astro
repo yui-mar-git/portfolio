@@ -1,6 +1,8 @@
 ---
 import GameLayout from '@/layouts/GameLayout.astro';
 import BulletHeavenUI from '@/components/portfolio/BulletHeavenUI.astro';
+import UpgradeList from '@/components/portfolio/BulletHeavenUpgradeList.astro';
+import { UPGRADES, upgradeIds } from '@/data/bullet-heaven/config';
 import { gameTitles } from '@/data/games';
 import { fetchMicroCMS } from '@/lib/microcms';
 import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
@@ -8,6 +10,9 @@ import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
 const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
 const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/bullet-heaven/'));
 const title = projectData?.title ?? gameTitles['bullet-heaven'];
+
+const weapons = upgradeIds.filter((id) => UPGRADES[id].kind === '武器');
+const abilities = upgradeIds.filter((id) => UPGRADES[id].kind === '能力');
 
 const techStack = [
   { category: '言語', items: 'TypeScript, JavaScript' },
@@ -46,6 +51,21 @@ const learningThemes = [
       <p>倒した敵が落とす経験値を集めると、レベルが上がり、強化を1つ選べます。</p>
       <p>緑の丸のアイテムは、体力を回復します。赤い弾は敵の攻撃です。</p>
       <p>5分たつとボスが現れます。倒せばクリアで、そのまま続けることもできます。</p>
+    </div>
+    <div class="howto-page">
+      <p>【強化のしくみ】</p>
+      <p>強化は「武器」と「能力」の2種類で、どれもレベル5まで上がります。</p>
+      <p>
+        手に入れた強化は画面の上に並びます。選ぶとゲームが止まり、効果と今のレベルを見られます。
+      </p>
+    </div>
+    <div class="howto-page">
+      <p>【武器】</p>
+      <UpgradeList ids={weapons} />
+    </div>
+    <div class="howto-page">
+      <p>【能力】</p>
+      <UpgradeList ids={abilities} />
     </div>
   </div>
 </GameLayout>

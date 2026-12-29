@@ -1,3 +1,4 @@
+import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import bgmMain from '../../assets/games/bullet-heaven/audio/bgm/maou_game_town26.mp3';
 import bgmAchieve from '../../assets/games/bullet-heaven/audio/bgm/maou_game_town16.mp3';
 import seCursor from '../../assets/games/bullet-heaven/audio/se/カーソル移動7.mp3';
@@ -23,11 +24,10 @@ const SE = {
   kill: { src: seKill, volume: 0.35, interval: 110 },
 };
 
-const BGM_RATE = 0.3;
 const VOICES = 3;
 
-let seVolume = 0.5;
-let bgmVolume = 0.5;
+let seVolume = DEFAULT_SE_GAIN;
+let bgmVolume = DEFAULT_BGM_GAIN;
 let bgm = null;
 const players = new Map();
 
@@ -56,7 +56,7 @@ export function playSE(key) {
 export function playBGM(kind) {
   stopBGM();
   bgm = new Audio(kind === 'achieve' ? bgmAchieve : bgmMain);
-  bgm.volume = bgmVolume * BGM_RATE;
+  bgm.volume = bgmVolume;
   bgm.loop = true;
   bgm.play().catch(() => {});
 }
@@ -79,5 +79,5 @@ window.setSEVolume = (volume) => {
 };
 window.setBGMVolume = (volume) => {
   bgmVolume = volume;
-  if (bgm) bgm.volume = volume * BGM_RATE;
+  if (bgm) bgm.volume = volume;
 };

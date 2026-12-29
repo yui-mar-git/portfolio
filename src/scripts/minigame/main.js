@@ -8,9 +8,9 @@ import seTapMinusTime from '../../assets/games/minigame/audio/se/statushenkapowe
 import bgmAchieve from '../../assets/games/minigame/audio/bgm/maou_game_town16.mp3';
 import { MINI_ACHIEVEMENTS } from '../../data/minigame/achievements';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
+import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import {
   bindModalButton,
-  bindVolumeSlider,
   closeModal,
   isModalOpen,
   openModal,
@@ -19,8 +19,8 @@ import {
 // is:inline により Astroのバンドル・最適化をスキップ
 // DOMContentLoaded は不要（is:inlineはDOMより後に実行される）
 (function () {
-  let configBgmVolume = 0.5;
-  let configSeVolume = 0.5;
+  let configBgmVolume = DEFAULT_BGM_GAIN;
+  let configSeVolume = DEFAULT_SE_GAIN;
   let currentBgmAudio = null;
 
   const SE_DB = {
@@ -742,10 +742,4 @@ import {
     }
   });
 
-  bindVolumeSlider('se-volume', (volume) => {
-    configSeVolume = volume;
-  });
-  bindVolumeSlider('bgm-volume', (volume) => {
-    configBgmVolume = volume;
-  });
 })();

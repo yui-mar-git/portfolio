@@ -144,9 +144,7 @@ function renderCompendium() {
         const lockedEl = document.createElement('div');
         lockedEl.className = 'battle-card comp-card-locked';
         lockedEl.innerHTML = `
-          <div class="card-cost card-cost-custom">🔒</div>
-          <div class="card-name card-name-custom">???</div>
-          <div class="card-desc card-desc-custom">未開放カード</div>
+          <div class="card-back-label">未開放カード</div>
         `;
         grid.appendChild(lockedEl);
       }
@@ -173,11 +171,11 @@ function renderCompendium() {
         cardEl.className = 'battle-card reward-card comp-item-card';
         cardEl.innerHTML = `
           <div class="card-cost comp-item-badge">具</div>
-          <div class="comp-item-img-wrap">
-            <img src="${item.image}" alt="${item.name}" class="comp-item-img" />
+          <div class="card-image-wrap">
+            <img src="${item.image}" alt="${item.name}" />
           </div>
-          <div class="card-name comp-item-name">${item.name}</div>
-          <div class="card-desc comp-item-desc">${item.desc}</div>
+          <div class="card-name">${item.name}</div>
+          <div class="card-desc">${item.desc}</div>
         `;
         cardEl.addEventListener('click', () => {
           if (window.playSE) window.playSE('cursor');
@@ -186,9 +184,7 @@ function renderCompendium() {
       } else {
         cardEl.className = 'battle-card comp-card-locked';
         cardEl.innerHTML = `
-          <div class="card-cost card-cost-custom">🔒</div>
-          <div class="card-name card-name-custom">???</div>
-          <div class="card-desc card-desc-custom">未開放アイテム</div>
+          <div class="card-back-label">未開放アイテム</div>
         `;
       }
       grid.appendChild(cardEl);
@@ -213,11 +209,11 @@ function renderCompendium() {
         cardEl.className = 'battle-card reward-card comp-relic-card';
         cardEl.innerHTML = `
           <div class="card-cost comp-relic-badge">宝</div>
-          <div class="comp-relic-img-wrap">
-            <img src="${relic.image}" alt="${relic.name}" class="comp-relic-img" />
+          <div class="card-image-wrap">
+            <img src="${relic.image}" alt="${relic.name}" />
           </div>
-          <div class="card-name comp-relic-name">${relic.name}</div>
-          <div class="card-desc comp-relic-desc">${relic.desc}</div>
+          <div class="card-name">${relic.name}</div>
+          <div class="card-desc">${relic.desc}</div>
         `;
         cardEl.addEventListener('click', () => {
           if (window.playSE) window.playSE('cursor');
@@ -226,9 +222,7 @@ function renderCompendium() {
       } else {
         cardEl.className = 'battle-card comp-card-locked';
         cardEl.innerHTML = `
-          <div class="card-cost card-cost-custom">🔒</div>
-          <div class="card-name card-name-custom">???</div>
-          <div class="card-desc card-desc-custom">未開放レリック</div>
+          <div class="card-back-label">未開放レリック</div>
         `;
       }
       grid.appendChild(cardEl);
@@ -253,10 +247,10 @@ function renderCompendium() {
         cardEl.className = 'battle-card reward-card comp-monster-card';
         cardEl.innerHTML = `
           <div class="card-cost comp-monster-badge">敵</div>
-          <div class="comp-monster-img-wrap">
-            <img src="${monster.image}" alt="${monster.name}" class="comp-monster-img" />
+          <div class="card-image-wrap">
+            <img src="${monster.image}" alt="${monster.name}" />
           </div>
-          <div class="card-name comp-monster-name">${monster.name}</div>
+          <div class="card-name">${monster.name}</div>
           <div class="card-desc comp-monster-stats">
             <div class="comp-stat-line"><span>HP:</span><strong>${monster.hp}</strong></div>
             <div class="comp-stat-line"><span>G:</span><strong>${monster.rewardGold}</strong></div>
@@ -269,9 +263,7 @@ function renderCompendium() {
       } else {
         cardEl.className = 'battle-card comp-card-locked';
         cardEl.innerHTML = `
-          <div class="card-cost comp-monster-badge">🔒</div>
-          <div class="card-name comp-monster-name">???</div>
-          <div class="card-desc comp-monster-stats">未討伐モンスター</div>
+          <div class="card-back-label">未討伐モンスター</div>
         `;
       }
       grid.appendChild(cardEl);

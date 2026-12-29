@@ -1,4 +1,5 @@
 import {
+  ABILITY_STEPS,
   BOSS_TIME,
   BURST_LEVELS,
   ENDLESS_BOSS_INTERVAL,
@@ -188,7 +189,7 @@ export class Engine {
     } else {
       this.upgrades[choice]++;
       if (choice === 'vitality') {
-        player.maxHp += 20;
+        player.maxHp += ABILITY_STEPS.maxHp;
         player.hp = Math.min(player.maxHp, player.hp + 40);
       }
     }
@@ -214,11 +215,11 @@ export class Engine {
   }
 
   private get damageRate() {
-    return 1 + this.upgrades.power * 0.12;
+    return 1 + this.upgrades.power * ABILITY_STEPS.power;
   }
 
   private get intervalRate() {
-    return 1 - this.upgrades.haste * 0.08;
+    return 1 - this.upgrades.haste * ABILITY_STEPS.haste;
   }
 
   private movePlayer(dt: number, inputX: number, inputY: number) {
@@ -226,7 +227,7 @@ export class Engine {
     const length = Math.hypot(inputX, inputY);
     if (length > 0.05) {
       const rate = Math.min(1, length) / length;
-      const speed = PLAYER.speed * (1 + this.upgrades.speed * 0.1);
+      const speed = PLAYER.speed * (1 + this.upgrades.speed * ABILITY_STEPS.speed);
       player.x += inputX * rate * speed * dt;
       player.y += inputY * rate * speed * dt;
       player.dirX = inputX / length;
@@ -647,7 +648,7 @@ export class Engine {
   private moveGems(dt: number) {
     const g = this.gems.data;
     const { player } = this;
-    const magnet = PLAYER.magnet * (1 + this.upgrades.magnet * 0.12);
+    const magnet = PLAYER.magnet * (1 + this.upgrades.magnet * ABILITY_STEPS.magnet);
     for (let i = this.gems.count - 1; i >= 0; i--) {
       const dx = player.x - g.x[i];
       const dy = player.y - g.y[i];

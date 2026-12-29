@@ -28,10 +28,3 @@ export function closeModal(id) {
 export function isModalOpen(id) {
   return document.getElementById(id)?.classList.contains('active') ?? false;
 }
-
-/** 0〜100 のスライダー値を 0〜1 に変換して渡す */
-export function bindVolumeSlider(id, onChange) {
-  document
-    .getElementById(id)
-    ?.addEventListener('input', (e) => onChange(Number.parseFloat(e.target.value) / 100));
-}

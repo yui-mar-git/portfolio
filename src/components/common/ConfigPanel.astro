@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_BGM_LEVEL, DEFAULT_SE_LEVEL } from '@/scripts/common/volume.js';
 import MaterialLinks from '../MaterialLinks.astro';
 import type { MaterialGroup } from '../../data/materials';
 
@@ -30,7 +31,7 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
         🔊 ON
       </button>
     </div>
-    <input type="range" id="bgm-volume" min="0" max="100" value="50" />
+    <input type="range" id="bgm-volume" min="0" max="100" value={DEFAULT_BGM_LEVEL} />
   </div>
 
   <div class="config-item">
@@ -45,7 +46,7 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
         🔊 ON
       </button>
     </div>
-    <input type="range" id="se-volume" min="0" max="100" value="50" />
+    <input type="range" id="se-volume" min="0" max="100" value={DEFAULT_SE_LEVEL} />
   </div>
 
   <!-- ゲーム固有の設定拡張スロット -->
@@ -84,6 +85,8 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
 </div>
 
 <script>
+  import { DEFAULT_BGM_LEVEL, DEFAULT_SE_LEVEL, toGain } from '@/scripts/common/volume.js';
+
   // ゲーム側のスクリプトが window に公開する音声 API
   type GameAudioWindow = Window & {
     playSE?: (name: string) => void;
@@ -103,8 +106,8 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
 
       let isBgmMuted = false;
       let isSeMuted = false;
-      let prevBgmVal = 50;
-      let prevSeVal = 50;
+      let prevBgmVal = DEFAULT_BGM_LEVEL;
+      let prevSeVal = DEFAULT_SE_LEVEL;
 
       function safePlaySE(seName: string) {
         if (typeof gameWindow.playSE === 'function') {
@@ -114,7 +117,7 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
 
       // Audio volume handling
       function updateBGM(val: number) {
-        const vol = val / 100;
+        const vol = toGain(val);
         if (typeof gameWindow.setBGMVolume === 'function') {
           gameWindow.setBGMVolume(vol);
         } else if (gameWindow.bgm) {
@@ -123,7 +126,7 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
       }
 
       function updateSE(val: number) {
-        const vol = val / 100;
+        const vol = toGain(val);
         if (typeof gameWindow.setSEVolume === 'function') {
           gameWindow.setSEVolume(vol);
         } else if (gameWindow.seVolume !== undefined) {
@@ -158,7 +161,7 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
           safePlaySE('cursor');
           isBgmMuted = !isBgmMuted;
           if (isBgmMuted) {
-            prevBgmVal = parseInt(bgmInput.value, 10) || 50;
+            prevBgmVal = parseInt(bgmInput.value, 10) || DEFAULT_BGM_LEVEL;
             bgmInput.value = '0';
             updateBGM(0);
             bgmToggle.textContent = '🔇 OFF';
@@ -175,7 +178,7 @@ const { hasHowToPlay = true, materialGroups = [] } = Astro.props;
           safePlaySE('cursor');
           isSeMuted = !isSeMuted;
           if (isSeMuted) {
-            prevSeVal = parseInt(seInput.value, 10) || 50;
+            prevSeVal = parseInt(seInput.value, 10) || DEFAULT_SE_LEVEL;
             seInput.value = '0';
             updateSE(0);
             seToggle.textContent = '🔇 OFF';
