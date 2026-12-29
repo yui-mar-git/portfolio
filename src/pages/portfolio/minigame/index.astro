@@ -14,7 +14,10 @@ const techStack = [
   { category: 'データ保存', items: 'Web Storage API（localStorage）' },
 ];
 
-const learningThemes = ['DOM操作とイベントリスナー', 'setIntervalによるタイマー処理'];
+const learningThemes = [
+  'DOM操作とイベントリスナー',
+  'setInterval・setTimeoutによる、残り時間と的の表示時間の管理',
+];
 ---
 
 <GameLayout
@@ -30,14 +33,16 @@ const learningThemes = ['DOM操作とイベントリスナー', 'setIntervalに�
   <MinigameUI gameTitle={title} />
   <div slot="howto-content">
     <div class="howto-page howto-page-minigame">
-      <p class="howto-lead">時間内にターゲットをタップしてスコアを稼ごう！</p>
+      <p class="howto-lead">30秒のあいだに、現れる的をタップして得点を稼ごう！</p>
       <div class="legend">
         <p class="legend-item"><span class="target-blue">■青</span>: +10点</p>
-        <p class="legend-item"><span class="target-orange">■橙</span>: +50点</p>
+        <p class="legend-item"><span class="target-orange">■橙</span>: 残り時間 +5秒</p>
         <p class="legend-item"><span class="target-red">■赤</span>: -30点</p>
-        <p class="legend-item"><span class="target-purple">■紫</span>: -50点</p>
-        <p class="legend-item"><span class="target-yellow">■黄</span>: +50点 (すぐ消える)</p>
-        <p class="legend-item"><span class="target-green">■緑</span>: ターゲット固定</p>
+        <p class="legend-item"><span class="target-purple">■紫</span>: 残り時間 -5秒</p>
+        <p class="legend-item">
+          <span class="target-yellow">■黄</span>: +50点（小さく、すぐ消える）
+        </p>
+        <p class="legend-item"><span class="target-green">■緑</span>: 的が5秒長く残る</p>
       </div>
     </div>
   </div>
