@@ -1654,6 +1654,7 @@ const { gameTitle } = Astro.props;
      中身の大きさも幅から計算し（--card-unit は幅の126分の1）、表示する幅が変わっても比率を保つ */
   :global(.battle-card) {
     --card-unit: calc(100cqw / 126);
+    --card-tags-height: calc(25 * var(--card-unit));
     --card-edge: #5b6385;
     --card-edge-shape: url('../../assets/games/roguelike/images/cards/card-edge.svg');
 
@@ -1744,7 +1745,7 @@ const { gameTitle } = Astro.props;
   /* 絵の窓 */
   :global(.card-image-wrap) {
     width: 100%;
-    height: calc(70 * var(--card-unit));
+    height: calc(66 * var(--card-unit));
     padding-top: calc(5 * var(--card-unit));
     box-sizing: border-box;
     flex-shrink: 0;
@@ -1755,8 +1756,8 @@ const { gameTitle } = Astro.props;
   }
 
   :global(.card-image-wrap img) {
-    width: calc(56 * var(--card-unit));
-    height: calc(56 * var(--card-unit));
+    width: calc(54 * var(--card-unit));
+    height: calc(54 * var(--card-unit));
     object-fit: contain;
   }
 
@@ -1813,8 +1814,11 @@ const { gameTitle } = Astro.props;
     font-size: calc(12.5 * var(--card-unit));
     color: #e6eaf2;
     text-align: center;
-    padding: calc(5 * var(--card-unit)) calc(8 * var(--card-unit)) 0;
-    line-height: 1.25;
+    padding: calc(2 * var(--card-unit)) calc(8 * var(--card-unit)) 0;
+
+    /* タグの場所は、タグがないカードでも空けておき、説明文の位置をそろえる */
+    margin-bottom: var(--card-tags-height);
+    line-height: 1.2;
     word-break: auto-phrase;
     text-wrap: balance;
     flex-grow: 1;
@@ -1834,11 +1838,13 @@ const { gameTitle } = Astro.props;
 
   /* 属性や効果のタグ（下） */
   :global(.card-tags) {
+    position: absolute;
+    bottom: 0;
     display: flex;
     flex-wrap: wrap;
     place-content: flex-end center;
     gap: calc(2.5 * var(--card-unit));
-    min-height: calc(24 * var(--card-unit));
+    height: var(--card-tags-height);
     padding: 0 calc(24 * var(--card-unit)) calc(10 * var(--card-unit));
     width: 100%;
     flex-shrink: 0;
