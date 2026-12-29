@@ -195,6 +195,8 @@ import {
   let isInputHolding = false;
   let consecutiveHoles = 0;
   let minGroundBlocks = 0;
+  /** 続いている穴の、ここまでの幅 */
+  let holeWidth = 0;
 
   let highScore = Number.parseFloat(localStorage.getItem('runaction_highscore')) || 0;
   if (highscoreElement) highscoreElement.textContent = highScore.toFixed(1);
@@ -226,6 +228,8 @@ import {
   // Physics & Game Settings
   const baseGravity = 0.55;
   const baseJumpPower = -10.5;
+  /** 1回のジャンプで空中にいる長さ（動きの計算の回数） */
+  const jumpSteps = (2 * -baseJumpPower) / baseGravity;
   let scrollSpeed = 5;
 
   // Game Objects
@@ -529,6 +533,8 @@ import {
 
     while (nextBlockX < canvas.width + blockWidth) {
       blockSpawnCount++;
+      // 穴が続いても、今の速さの1回のジャンプで届く幅までにする
+      const maxHoleBlocks = Math.floor((scrollSpeed * jumpSteps - holeWidth) / blockWidth);
       let isHole = false;
 
       if (minGroundBlocks > 0) {
@@ -540,7 +546,7 @@ import {
           consecutiveHoles = 0;
           minGroundBlocks = 3;
         } else {
-          isHole = Math.random() < 0.35;
+          isHole = maxHoleBlocks >= 1 && Math.random() < 0.35;
           if (isHole) consecutiveHoles++;
           else minGroundBlocks = 3;
         }
@@ -550,6 +556,7 @@ import {
       }
 
       if (!isHole) {
+        holeWidth = 0;
         blocks.push({
           x: nextBlockX,
           y: groundY,
@@ -612,7 +619,8 @@ import {
         }
         nextBlockX += blockWidth;
       } else {
-        const holeBlocks = Math.floor(Math.random() * 2) + 2;
+        const holeBlocks = Math.min(Math.floor(Math.random() * 2) + 2, maxHoleBlocks);
+        holeWidth += blockWidth * holeBlocks;
         nextBlockX += blockWidth * holeBlocks;
         lastSpawnX = nextBlockX;
       }
@@ -1214,6 +1222,7 @@ import {
     lastSpawnX = 0;
     consecutiveHoles = 0;
     minGroundBlocks = 0;
+    holeWidth = 0;
 
     // Reset Player
     player.x = 60;
