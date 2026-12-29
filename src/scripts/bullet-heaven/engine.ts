@@ -317,7 +317,12 @@ export class Engine {
   }
 
   /** 円に触れている敵を順に渡す。callback が true を返したら打ち切る */
-  private forEachHit(x: number, y: number, radius: number, callback: (i: number) => boolean) {
+  private forEachHit(
+    x: number,
+    y: number,
+    radius: number,
+    callback: (i: number) => boolean | void,
+  ) {
     const e = this.enemies.data;
     const touches = (i: number) => {
       if (e.hp[i] <= 0) return false;
@@ -555,10 +560,9 @@ export class Engine {
         this.player.y + dirY * weapon.radius,
         ORBIT_BALL_RADIUS,
         (target) => {
-          if (e.orbitAt[target] > this.time) return false;
+          if (e.orbitAt[target] > this.time) return;
           e.orbitAt[target] = this.time + ORBIT_HIT_INTERVAL * this.intervalRate;
           this.damageEnemy(target, weapon.damage, dirX, dirY);
-          return false;
         },
       );
     }

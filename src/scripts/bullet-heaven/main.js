@@ -186,7 +186,7 @@ function readInput() {
   return [Math.sign(x), Math.sign(y)];
 }
 
-const isPaused = () => document.hidden || PAUSE_MODALS.some(isModalOpen);
+const isPaused = () => document.hidden || PAUSE_MODALS.some((id) => isModalOpen(id));
 
 function handleEvents() {
   for (const event of engine.events) playSE(event);
