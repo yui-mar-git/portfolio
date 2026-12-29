@@ -229,11 +229,20 @@ function flyCard(card, cardEl, target, { charge, fly }) {
     return;
   }
 
-  // 特殊: 高く浮いて裏返り、消えたあとに効果が広がる
+  // 特殊: 高く浮きながら裏返り、消えたあとに効果が広がる
+  const back = document.createElement('div');
+  back.className = 'card-back-face';
+  copy.append(back);
+  back.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: charge,
+    easing: 'steps(2, jump-none)',
+    fill: 'both',
+  });
   animateOnce(
     copy,
     [
       { ...rest, easing: 'ease-out' },
+      { transform: move(0, -30, 'scale(0, 1.1)'), opacity: 1, offset: offset / 2 },
       { transform: move(0, -44, 'scale(1.18)'), opacity: 1, offset, easing: 'ease-in' },
       { transform: move(0, -56, 'scale(0, 1.25)'), opacity: 0.6 },
     ],

@@ -1211,8 +1211,10 @@ const { gameTitle } = Astro.props;
   :global(.dv-card-list) {
     display: none;
     grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: max-content;
+    align-items: start;
     gap: 6px;
-    max-height: 320px;
+    max-height: 336px;
     overflow-y: auto;
     justify-content: center;
     width: 100%;
@@ -1387,8 +1389,8 @@ const { gameTitle } = Astro.props;
   }
 
   :global(.card-effect-number.is-resist) {
-    color: #b8c4d6;
-    font-size: 1.3rem;
+    color: #eef3fb;
+    font-size: 1.6rem;
   }
 
   :global(.card-effect-note) {
@@ -1640,18 +1642,21 @@ const { gameTitle } = Astro.props;
     box-shadow: 0 2px 4px rgb(0 0 0 / 20%);
   }
 
-  /* =============================
-       カード（新デザイン）
-       縦型: MP丸、カード画像、名前帯、テキスト、属性ドット行
-       ============================= */
+  /* カードは 90×145 の枠の SVG に、絵と文字を重ねる。
+     中身の大きさも幅から計算し（--card-unit は幅の90分の1）、表示する幅が変わっても比率を保つ */
   :global(.battle-card) {
-    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 100%);
-    border: 2px solid #3a3a5a;
+    --card-unit: calc(100cqw / 90);
+    --card-edge: #5b6385;
+
+    container-type: inline-size;
+    background: url('../../assets/games/roguelike/images/cards/card-body.svg') center / 100% 100% no-repeat #1a2140;
+    border: 0;
     border-radius: 10px;
     width: 90px;
     min-width: 90px;
-    height: 145px;
+    aspect-ratio: 90 / 145;
     padding: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     cursor: pointer;
@@ -1662,23 +1667,35 @@ const { gameTitle } = Astro.props;
     user-select: none;
     overflow: hidden;
     flex-shrink: 0;
-    isolation: isolate;
   }
 
-  :global(.battle-card::before) {
+  /* 縁は形だけの SVG を、カードの種類の色で塗る */
+  :global(.battle-card::after) {
     content: '';
     position: absolute;
-    inset: 55% 10% 5%;
-    z-index: -1;
-    background: #f8fafc;
-    opacity: 0.07;
-    mask: url('../../assets/icons/site-logo.svg') center / contain no-repeat;
+    inset: 0;
+    background: var(--card-edge);
+    mask: url('../../assets/games/roguelike/images/cards/card-edge.svg') center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  :global(.card-category-physical) {
+    --card-edge: #a14b55;
+  }
+
+  :global(.card-category-spell) {
+    --card-edge: #7655b8;
+  }
+
+  :global(.card-category-special) {
+    --card-edge: #a5832f;
   }
 
   :global(.battle-card:hover) {
+    --card-edge: #7cc5ff;
+
     transform: translateY(-12px) scale(1.04);
     box-shadow: 0 14px 28px rgb(0 0 0 / 50%);
-    border-color: #7cc5ff;
     z-index: 10;
   }
 
@@ -1691,114 +1708,102 @@ const { gameTitle } = Astro.props;
   :global(.battle-card.disabled:hover) {
     transform: none;
     box-shadow: none;
-    border-color: #3a3a5a;
   }
 
-  /* MP消費バッジ（左上丸） */
-
-  /* card-cost: 全カード共通（青丸） */
+  /* MPコスト（左上の丸） */
   :global(.card-cost) {
     position: absolute;
-    top: 3px;
-    left: 3px;
-    background: #3d5af1;
-    color: white;
-    width: 22px;
-    height: 22px;
+    top: calc(4 * var(--card-unit));
+    left: calc(4 * var(--card-unit));
+    width: calc(22 * var(--card-unit));
+    height: calc(22 * var(--card-unit));
+    background: url('../../assets/games/roguelike/images/cards/cost.svg') center / 100% 100% no-repeat #3d5af1;
     border-radius: 50%;
+    color: white;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: 0.72rem;
-    border: 2px solid rgb(255 255 255 / 25%);
-    box-shadow: 0 2px 6px rgb(0 0 0 / 60%);
+    font-size: calc(12 * var(--card-unit));
     z-index: 3;
   }
 
-  /* カード中央画像エリア */
+  /* 絵の窓 */
   :global(.card-image-wrap) {
     width: 100%;
-    height: 56px;
+    height: calc(58 * var(--card-unit));
+    padding-top: calc(4 * var(--card-unit));
+    box-sizing: border-box;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    background: rgb(0 0 0 / 20%);
     position: relative;
   }
 
   :global(.card-image-wrap img) {
-    width: 48px;
-    height: 48px;
+    width: calc(48 * var(--card-unit));
+    height: calc(48 * var(--card-unit));
     object-fit: contain;
   }
 
-  /* カテゴリバッジ（画像右上オーバーレイ） */
+  /* 物理・呪文・特殊（右上）。色だけでなく、形でも見分けられるようにする */
   :global(.card-category-badge) {
     position: absolute;
-    top: 3px;
-    right: 3px;
-    font-size: 0.52rem;
+    top: calc(5 * var(--card-unit));
+    right: calc(5 * var(--card-unit));
+    width: calc(26 * var(--card-unit));
+    height: calc(13 * var(--card-unit));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: calc(8.5 * var(--card-unit));
     font-weight: bold;
-    padding: 1px 4px;
-    border-radius: 3px;
-    line-height: 1.4;
+    line-height: 1;
     z-index: 3;
-    letter-spacing: 0.02em;
     pointer-events: none;
   }
 
   :global(.cat-physical) {
-    background: rgb(200 40 40 / 82%);
-    color: #ffe0e0;
-    border: 1px solid rgb(255 120 120 / 60%);
+    background: url('../../assets/games/roguelike/images/cards/category-physical.svg') center / 100% 100% no-repeat;
   }
 
   :global(.cat-spell) {
-    background: rgb(100 40 180 / 82%);
-    color: #e8d0ff;
-    border: 1px solid rgb(160 100 255 / 60%);
+    background: url('../../assets/games/roguelike/images/cards/category-spell.svg') center / 100% 100% no-repeat;
   }
 
   :global(.cat-special-cat) {
-    background: rgb(160 120 0 / 82%);
-    color: #fff5cc;
-    border: 1px solid rgb(255 210 60 / 60%);
+    background: url('../../assets/games/roguelike/images/cards/category-special.svg') center / 100% 100% no-repeat;
   }
 
-  /* カード名帯 */
+  /* 名前の帯 */
   :global(.card-name) {
-    font-weight: bold;
-    font-size: 0.65rem;
-    color: #fff;
-    padding: 2px 4px;
-    line-height: 1.2;
-    background: rgb(0 0 0 / 75%);
-    position: relative;
+    height: calc(18 * var(--card-unit));
+    padding: 0 calc(5 * var(--card-unit));
+    box-sizing: border-box;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #fff;
+    font-weight: bold;
+    font-size: calc(10.5 * var(--card-unit));
+    line-height: 1.2;
     text-align: center;
-    margin-top: 0;
-    z-index: 2;
-    flex-shrink: 0;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
-    width: 100%;
-    box-sizing: border-box;
   }
 
-  /* 効果テキスト */
+  /* 効果の説明 */
   :global(.card-desc) {
-    font-size: 0.58rem;
-    color: #ccc;
+    font-size: calc(9.5 * var(--card-unit));
+    color: #e6eaf2;
     text-align: center;
-    padding: 2px 4px 0;
+    padding: calc(4 * var(--card-unit)) calc(6 * var(--card-unit)) 0;
     line-height: 1.25;
     flex-grow: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1806,128 +1811,143 @@ const { gameTitle } = Astro.props;
     overflow: hidden;
   }
 
-  :global(.card-desc .desc-main) {
-    color: #ddd;
-    font-size: 0.58rem;
-  }
-
   :global(.card-desc .desc-sub) {
-    color: #aaa;
-    font-size: 0.55rem;
+    color: #bcc4d4;
+    font-size: calc(8.8 * var(--card-unit));
     margin-top: 1px;
   }
 
-  /* タグUI */
+  /* 属性や効果のタグ（下） */
   :global(.card-tags) {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 2px;
-    padding: 0 4px 4px;
+    place-content: flex-end flex-end;
+    gap: calc(2 * var(--card-unit));
+    min-height: calc(20 * var(--card-unit));
+    padding: 0 calc(6 * var(--card-unit)) calc(6 * var(--card-unit));
     width: 100%;
     flex-shrink: 0;
     box-sizing: border-box;
   }
 
   :global(.card-tag) {
-    font-size: 0.45rem;
-    padding: 2px 4px;
-    border-radius: 2px;
-    color: #fff;
+    --tag-color: #c3c9d6;
+
+    position: relative;
+    isolation: isolate;
+    padding: calc(2 * var(--card-unit)) calc(4 * var(--card-unit));
+    color: #10131f;
+    font-size: calc(8 * var(--card-unit));
     font-weight: bold;
-    line-height: 1.1;
-    border: 1px solid rgb(255 255 255 / 30%);
-    background: rgb(0 0 0 / 60%);
+    line-height: 1;
     white-space: nowrap;
-    text-align: center;
-    display: inline-block;
+  }
+
+  :global(.card-tag::before) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tag-color);
+    mask: url('../../assets/games/roguelike/images/cards/tag.svg') center / 100% 100% no-repeat;
   }
 
   :global(.tag-purple) {
-    color: #d477ff;
-    border-color: #d477ff;
+    --tag-color: #d99aff;
   }
 
-  :global(.tag-white) {
-    color: #fff;
-    border-color: #fff;
-  }
-
+  :global(.tag-white),
   :global(.tag-buff-up) {
-    color: #fff;
-    border-color: #fff;
-  }
-
-  :global(.tag-buff-down) {
-    color: #bbb;
-    border-color: #777;
-  }
-
-  :global(.tag-poison) {
-    color: #bbb;
-    border-color: #777;
-  }
-
-  :global(.tag-paralyze) {
-    color: #bbb;
-    border-color: #777;
+    --tag-color: #fff;
   }
 
   :global(.tag-fire) {
-    color: #f66;
-    border-color: #f66;
+    --tag-color: #ff8a7a;
   }
 
   :global(.tag-ice) {
-    color: #6cf;
-    border-color: #6cf;
+    --tag-color: #7fd4ff;
   }
 
   :global(.tag-thunder) {
-    color: #fe6;
-    border-color: #fe6;
+    --tag-color: #ffe766;
   }
 
   :global(.tag-wind) {
-    color: #8f8;
-    border-color: #8f8;
+    --tag-color: #8df09a;
   }
 
   :global(.tag-stone) {
-    color: #fa6;
-    border-color: #fa6;
+    --tag-color: #f0b36e;
   }
 
-  /* カテゴリバッジ（物理/呪文/特殊） */
-  :global(.tag-physical) {
-    color: #f88;
-    border-color: #f66;
-    background: rgb(255 80 80 / 12%);
-    font-weight: bold;
-  }
-
-  :global(.tag-spell) {
-    color: #c8f;
-    border-color: #a5f;
-    background: rgb(150 60 255 / 12%);
-    font-weight: bold;
-  }
-
-  :global(.tag-special-cat) {
-    color: #ffd966;
-    border-color: #fc0;
-    background: rgb(255 200 0 / 12%);
-    font-weight: bold;
-  }
-
-  /* 紫カード特殊背景 */
-  /* stylelint-disable declaration-no-important -- ホバー時や図鑑の未解放表示よりも、紫属性の配色を優先させるため */
+  /* 紫カード */
   :global(.color-purple) {
-    background: linear-gradient(160deg, #1a0a25 0%, #2d0a4a 100%) !important;
-    border-color: #9b3fbf !important;
-    box-shadow: 0 0 10px rgb(155 63 191 / 40%) !important;
+    --card-edge: #b45fe0;
+
+    background-color: #2d0a4a;
+    box-shadow: 0 0 10px rgb(155 63 191 / 40%);
   }
-  /* stylelint-enable declaration-no-important */
+
+  /* 図鑑と報酬の、アイテム・レリック・モンスター */
+  :global(.comp-item-card) {
+    --card-edge: #3b82f6;
+  }
+
+  :global(.comp-relic-card) {
+    --card-edge: #f59e0b;
+  }
+
+  :global(.comp-monster-card) {
+    --card-edge: #ef4444;
+  }
+
+  :global(.comp-item-badge) {
+    background-color: #2563eb;
+  }
+
+  :global(.comp-relic-badge) {
+    background-color: #b45309;
+  }
+
+  :global(.comp-monster-badge) {
+    background-color: #dc2626;
+  }
+
+  /* カードの裏。まだ開放していないカードと、特殊カードが裏返る演出に使う */
+  :global(.battle-card.comp-card-locked),
+  :global(.card-back-face) {
+    background: url('../../assets/games/roguelike/images/cards/card-back.svg') center / 100% 100% no-repeat;
+  }
+
+  :global(.card-back-face) {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+  }
+
+  :global(.battle-card.comp-card-locked) {
+    justify-content: flex-end;
+    cursor: not-allowed;
+    filter: brightness(0.65);
+  }
+
+  :global(.battle-card.comp-card-locked::after) {
+    display: none;
+  }
+
+  :global(.battle-card.comp-card-locked:hover) {
+    transform: none;
+    box-shadow: none;
+  }
+
+  :global(.card-back-label) {
+    padding-bottom: calc(14 * var(--card-unit));
+    color: #fff;
+    font-size: calc(8.5 * var(--card-unit));
+    font-weight: bold;
+    text-align: center;
+  }
 
   /* すごろくマップノード・接続 */
   :global(.map-node) {
@@ -3308,32 +3328,6 @@ const { gameTitle } = Astro.props;
     color: var(--text-muted);
   }
 
-  .card-cost-custom {
-    background: #ffd700;
-    color: #1a1a2e;
-    font-size: 0.65rem;
-  }
-
-  .card-name-custom {
-    color: #ffd700;
-    font-size: 0.55rem;
-    line-height: 1.2;
-    margin-top: 0.6rem;
-    padding: 0 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    box-sizing: border-box;
-    width: 100%;
-    text-align: center;
-  }
-
-  .card-desc-custom {
-    font-size: 0.55rem;
-    line-height: 1.2;
-    padding: 2px;
-  }
-
   :global(.deck-empty-msg) {
     color: var(--text-muted);
     font-size: 0.85rem;
@@ -3673,30 +3667,6 @@ const { gameTitle } = Astro.props;
     box-sizing: border-box;
   }
 
-  :global(.compendium-card-grid .battle-card.comp-card-locked) {
-    background: rgb(15 23 42 / 80%);
-    border-color: rgb(255 255 255 / 10%);
-    opacity: 0.45;
-    cursor: not-allowed;
-    filter: grayscale(100%);
-  }
-
-  /* 未開放のカードは、裏面に見えるようロゴを大きく出す */
-  :global(.compendium-card-grid .battle-card.comp-card-locked::before) {
-    inset: 45% 12% 8%;
-    opacity: 0.6;
-  }
-
-  :global(.compendium-card-grid .battle-card.comp-card-locked .card-desc) {
-    justify-content: flex-start;
-    padding-top: 0.5rem;
-  }
-
-  :global(.compendium-card-grid .battle-card.comp-card-locked:hover) {
-    transform: none;
-    border-color: rgb(255 255 255 / 10%);
-  }
-
   :global(.comp-card-desc) {
     font-size: 0.75rem;
     color: #cbd5e1;
@@ -3836,139 +3806,9 @@ const { gameTitle } = Astro.props;
     font-size: 0.75rem;
   }
 
-  /* アイテムカードスタイル */
-  :global(.compendium-card-grid .comp-item-card) {
-    border-color: #3b82f6;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 4px;
-  }
-
-  :global(.compendium-card-grid .comp-item-badge) {
-    background: #2563eb;
-  }
-
-  :global(.comp-item-img-wrap) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 52px;
-    margin: 2px 0;
-  }
-
-  :global(.comp-item-img) {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
-  }
-
-  :global(.comp-item-name) {
-    font-size: 0.78rem;
-    font-weight: bold;
-    color: #f8fafc;
-    margin-bottom: 2px;
-  }
-
-  :global(.comp-item-desc) {
-    font-size: 0.68rem;
-    color: #94a3b8;
-    line-height: 1.25;
-  }
-
-  /* レリックカードスタイル */
-  :global(.compendium-card-grid .comp-relic-card) {
-    border-color: #f59e0b;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 4px;
-  }
-
-  :global(.compendium-card-grid .comp-relic-badge) {
-    background: #d97706;
-  }
-
-  :global(.comp-relic-img-wrap) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 52px;
-    margin: 2px 0;
-  }
-
-  :global(.comp-relic-img) {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
-  }
-
-  :global(.comp-relic-name) {
-    font-size: 0.78rem;
-    font-weight: bold;
-    color: #fef08a;
-    margin-bottom: 2px;
-  }
-
-  :global(.comp-relic-desc) {
-    font-size: 0.68rem;
-    color: #cbd5e1;
-    line-height: 1.25;
-  }
-
-  /* モンスターカードスタイル */
-  :global(.compendium-card-grid .comp-monster-card) {
-    border-color: #ef4444;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 4px;
-  }
-
-  :global(.compendium-card-grid .comp-monster-badge) {
-    background: #dc2626;
-  }
-
-  :global(.comp-monster-img-wrap) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 54px;
-    margin: 2px 0;
-  }
-
-  :global(.comp-monster-img) {
-    width: 50px;
-    height: 50px;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 60%));
-  }
-
-  :global(.comp-monster-name) {
-    font-size: 0.78rem;
-    font-weight: bold;
-    color: #fca5a5;
-    margin-bottom: 2px;
-  }
-
   :global(.comp-monster-stats) {
-    font-size: 0.7rem;
-    font-weight: bold;
     color: #fbbf24;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    line-height: 1.25;
-    width: 100%;
+    font-weight: bold;
   }
 
   :global(.comp-stat-line) {

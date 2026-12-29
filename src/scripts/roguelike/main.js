@@ -2615,7 +2615,7 @@ const CARD_IMAGES = {
 // カード要素を生成する関数（新デザイン）
 function makeCardEl(card, onClick) {
   const div = document.createElement('div');
-  div.className = `battle-card reward-card color-${card.color} card-type-${card.type}`;
+  div.className = `battle-card reward-card color-${card.color} card-type-${card.type} card-category-${card.category}`;
 
   // MPコスト（左上丸）
   const cost = document.createElement('div');
@@ -3814,13 +3814,12 @@ function showBossRelicReward() {
   picks.forEach((relicId) => {
     const relic = RELIC_DB[relicId];
     const el = document.createElement('div');
-    el.className = 'battle-card reward-card';
-    el.style.borderColor = '#ffd700';
-    el.style.borderWidth = '2px';
+    el.className = 'battle-card reward-card comp-relic-card';
     el.innerHTML = `
-          <div class="card-cost card-cost-custom" >宝</div>
-          <div class="card-name card-name-custom" >${relic.name}</div>
-          <div class="card-desc card-desc-custom" >${relic.desc}</div>
+          <div class="card-cost comp-relic-badge">宝</div>
+          <div class="card-image-wrap"><img src="${relic.image}" alt="" /></div>
+          <div class="card-name">${relic.name}</div>
+          <div class="card-desc">${relic.desc}</div>
         `;
     el.addEventListener('click', () => {
       addRelic(relicId);
