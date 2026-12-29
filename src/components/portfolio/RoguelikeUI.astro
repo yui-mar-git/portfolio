@@ -241,7 +241,7 @@ const { gameTitle } = Astro.props;
         <div class="class-card" data-class="butouka">
           <img src={butoukaImg.src} alt="" class="hero-icon-img" />
           <div class="hero-name-label">格闘家</div>
-          <div class="hero-hp-label">HP15 / MP6<br />毎ターン行動回数+1</div>
+          <div class="hero-hp-label">HP16 / MP7<br />毎ターン行動回数+1</div>
         </div>
       </div>
       <p id="class-select-preview" class="class-select-preview-custom">勇者が選択されています</p>
@@ -1231,7 +1231,7 @@ const { gameTitle } = Astro.props;
     width: 100%;
     min-width: 0;
     height: auto;
-    aspect-ratio: 90 / 145;
+    aspect-ratio: 63 / 88;
   }
 
   /* =============================
@@ -1381,6 +1381,10 @@ const { gameTitle } = Astro.props;
 
   :global(.card-effect-number.is-heal) {
     color: #7dff9b;
+  }
+
+  :global(.card-effect-number.is-gold) {
+    color: #ffd700;
   }
 
   :global(.card-effect-number.is-weak) {
@@ -1646,10 +1650,10 @@ const { gameTitle } = Astro.props;
     box-shadow: 0 2px 4px rgb(0 0 0 / 20%);
   }
 
-  /* カードは 90×145 の枠の SVG に、絵と文字を重ねる。
-     中身の大きさも幅から計算し（--card-unit は幅の90分の1）、表示する幅が変わっても比率を保つ */
+  /* カードは 63:88（トレーディングカードと同じ比率）の枠の SVG に、絵と文字を重ねる。
+     中身の大きさも幅から計算し（--card-unit は幅の126分の1）、表示する幅が変わっても比率を保つ */
   :global(.battle-card) {
-    --card-unit: calc(100cqw / 90);
+    --card-unit: calc(100cqw / 126);
     --card-edge: #5b6385;
     --card-edge-shape: url('../../assets/games/roguelike/images/cards/card-edge.svg');
 
@@ -1657,9 +1661,9 @@ const { gameTitle } = Astro.props;
     background: url('../../assets/games/roguelike/images/cards/card-body.svg') center / 100% 100% no-repeat #1a2140;
     border: 0;
     border-radius: 10px;
-    width: 90px;
-    min-width: 90px;
-    aspect-ratio: 90 / 145;
+    width: 100px;
+    min-width: 100px;
+    aspect-ratio: 63 / 88;
     padding: 0;
     box-sizing: border-box;
     display: flex;
@@ -1722,10 +1726,10 @@ const { gameTitle } = Astro.props;
   /* MPコスト（左上の丸） */
   :global(.card-cost) {
     position: absolute;
-    top: calc(5 * var(--card-unit));
-    left: calc(5 * var(--card-unit));
-    width: calc(22 * var(--card-unit));
-    height: calc(22 * var(--card-unit));
+    top: calc(6.5 * var(--card-unit));
+    left: calc(6.5 * var(--card-unit));
+    width: calc(28.5 * var(--card-unit));
+    height: calc(28.5 * var(--card-unit));
     background: url('../../assets/games/roguelike/images/cards/cost.svg') center / 100% 100% no-repeat #3d5af1;
     border-radius: 50%;
     color: white;
@@ -1733,15 +1737,15 @@ const { gameTitle } = Astro.props;
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: calc(12 * var(--card-unit));
+    font-size: calc(15.5 * var(--card-unit));
     z-index: 3;
   }
 
   /* 絵の窓 */
   :global(.card-image-wrap) {
     width: 100%;
-    height: calc(58 * var(--card-unit));
-    padding-top: calc(4 * var(--card-unit));
+    height: calc(70 * var(--card-unit));
+    padding-top: calc(5 * var(--card-unit));
     box-sizing: border-box;
     flex-shrink: 0;
     display: flex;
@@ -1751,23 +1755,23 @@ const { gameTitle } = Astro.props;
   }
 
   :global(.card-image-wrap img) {
-    width: calc(48 * var(--card-unit));
-    height: calc(48 * var(--card-unit));
+    width: calc(56 * var(--card-unit));
+    height: calc(56 * var(--card-unit));
     object-fit: contain;
   }
 
   /* 物理・呪文・特殊（右上）。色だけでなく、形でも見分けられるようにする */
   :global(.card-category-badge) {
     position: absolute;
-    top: calc(7 * var(--card-unit));
-    right: calc(7 * var(--card-unit));
-    width: calc(26 * var(--card-unit));
-    height: calc(13 * var(--card-unit));
+    top: calc(9 * var(--card-unit));
+    right: calc(9 * var(--card-unit));
+    width: calc(34 * var(--card-unit));
+    height: calc(17 * var(--card-unit));
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    font-size: calc(8.5 * var(--card-unit));
+    font-size: calc(11 * var(--card-unit));
     font-weight: bold;
     line-height: 1;
     z-index: 3;
@@ -1788,8 +1792,8 @@ const { gameTitle } = Astro.props;
 
   /* 名前の帯 */
   :global(.card-name) {
-    height: calc(18 * var(--card-unit));
-    padding: 0 calc(5 * var(--card-unit));
+    height: calc(22 * var(--card-unit));
+    padding: 0 calc(6.5 * var(--card-unit));
     box-sizing: border-box;
     flex-shrink: 0;
     display: flex;
@@ -1797,7 +1801,7 @@ const { gameTitle } = Astro.props;
     justify-content: center;
     color: #fff;
     font-weight: bold;
-    font-size: calc(10.5 * var(--card-unit));
+    font-size: calc(13.5 * var(--card-unit));
     line-height: 1.2;
     text-align: center;
     white-space: nowrap;
@@ -1806,11 +1810,13 @@ const { gameTitle } = Astro.props;
 
   /* 効果の説明 */
   :global(.card-desc) {
-    font-size: calc(9.5 * var(--card-unit));
+    font-size: calc(12.5 * var(--card-unit));
     color: #e6eaf2;
     text-align: center;
-    padding: calc(4 * var(--card-unit)) calc(6 * var(--card-unit)) 0;
+    padding: calc(5 * var(--card-unit)) calc(8 * var(--card-unit)) 0;
     line-height: 1.25;
+    word-break: auto-phrase;
+    text-wrap: balance;
     flex-grow: 1;
     min-height: 0;
     display: flex;
@@ -1822,7 +1828,7 @@ const { gameTitle } = Astro.props;
 
   :global(.card-desc .desc-sub) {
     color: #bcc4d4;
-    font-size: calc(8.8 * var(--card-unit));
+    font-size: calc(11.5 * var(--card-unit));
     margin-top: 1px;
   }
 
@@ -1831,9 +1837,9 @@ const { gameTitle } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     place-content: flex-end center;
-    gap: calc(2 * var(--card-unit));
-    min-height: calc(20 * var(--card-unit));
-    padding: 0 calc(18 * var(--card-unit)) calc(8 * var(--card-unit));
+    gap: calc(2.5 * var(--card-unit));
+    min-height: calc(24 * var(--card-unit));
+    padding: 0 calc(24 * var(--card-unit)) calc(10 * var(--card-unit));
     width: 100%;
     flex-shrink: 0;
     box-sizing: border-box;
@@ -1844,9 +1850,9 @@ const { gameTitle } = Astro.props;
 
     position: relative;
     isolation: isolate;
-    padding: calc(2 * var(--card-unit)) calc(4 * var(--card-unit));
+    padding: calc(2.5 * var(--card-unit)) calc(5 * var(--card-unit));
     color: #10131f;
-    font-size: calc(8 * var(--card-unit));
+    font-size: calc(10.5 * var(--card-unit));
     font-weight: bold;
     line-height: 1;
     white-space: nowrap;
@@ -1949,9 +1955,9 @@ const { gameTitle } = Astro.props;
   }
 
   :global(.card-back-label) {
-    padding-bottom: calc(14 * var(--card-unit));
+    padding-bottom: calc(16 * var(--card-unit));
     color: #fff;
-    font-size: calc(8.5 * var(--card-unit));
+    font-size: calc(11 * var(--card-unit));
     font-weight: bold;
     text-align: center;
   }
@@ -3238,7 +3244,8 @@ const { gameTitle } = Astro.props;
   }
 
   :global(.comp-compare-col .battle-card) {
-    transform: scale(1);
+    width: 90px;
+    min-width: 90px;
     cursor: default;
   }
 
@@ -3417,11 +3424,8 @@ const { gameTitle } = Astro.props;
   }
 
   :global(.rl-js-style-14) {
-    width: 90px;
-    height: 145px;
     cursor: pointer;
     margin: 0;
-    border-width: 2px;
     transform: scale(0.85);
     transform-origin: top center;
   }
@@ -3626,7 +3630,7 @@ const { gameTitle } = Astro.props;
     width: 100%;
     min-width: 0;
     margin: 0;
-    aspect-ratio: 90 / 145;
+    aspect-ratio: 63 / 88;
     height: auto;
     box-sizing: border-box;
   }
