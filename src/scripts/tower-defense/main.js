@@ -303,15 +303,15 @@ class MainScene extends Phaser.Scene {
   }
 
   create() {
-    let skyColor = '#87CEEB';
-    let groundColor = 0x228b22;
+    let skyColor = '#8fc3d9'; // 昼
+    let groundColor = 0x5c9660;
 
     if (activeStage === 2) {
-      skyColor = '#FF7F50'; // 夕方（コーラル）
-      groundColor = 0x6b5e2f; // 夕日に照らされた地面
+      skyColor = '#d9946f'; // 夕
+      groundColor = 0x80694a;
     } else if (activeStage === 3) {
-      skyColor = '#191970'; // 夜（ミッドナイトブルー）
-      groundColor = 0x1a2a1a; // 暗い地面
+      skyColor = '#2f3b66'; // 夜
+      groundColor = 0x3c5048;
     }
 
     this.cameras.main.setBackgroundColor(skyColor);
