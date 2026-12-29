@@ -1647,6 +1647,7 @@ const { gameTitle } = Astro.props;
   :global(.battle-card) {
     --card-unit: calc(100cqw / 90);
     --card-edge: #5b6385;
+    --card-edge-shape: url('../../assets/games/roguelike/images/cards/card-edge.svg');
 
     container-type: inline-size;
     background: url('../../assets/games/roguelike/images/cards/card-body.svg') center / 100% 100% no-repeat #1a2140;
@@ -1669,33 +1670,37 @@ const { gameTitle } = Astro.props;
     flex-shrink: 0;
   }
 
-  /* 縁は形だけの SVG を、カードの種類の色で塗る */
+  /* 一番外側の黒い縁は、本体の SVG に入っていて全カード共通。
+     その内側の縁は形だけの SVG で、カードの種類の色で塗る */
   :global(.battle-card::after) {
     content: '';
     position: absolute;
     inset: 0;
     background: var(--card-edge);
-    mask: url('../../assets/games/roguelike/images/cards/card-edge.svg') center / 100% 100% no-repeat;
+    mask: var(--card-edge-shape) center / 100% 100% no-repeat;
     pointer-events: none;
   }
 
   :global(.card-category-physical) {
-    --card-edge: #a14b55;
+    --card-edge: #d0505c;
+    --card-edge-shape: url('../../assets/games/roguelike/images/cards/card-edge-physical.svg');
   }
 
   :global(.card-category-spell) {
-    --card-edge: #7655b8;
+    --card-edge: #8a63dc;
+    --card-edge-shape: url('../../assets/games/roguelike/images/cards/card-edge-spell.svg');
   }
 
   :global(.card-category-special) {
-    --card-edge: #a5832f;
+    --card-edge: #cda038;
+    --card-edge-shape: url('../../assets/games/roguelike/images/cards/card-edge-special.svg');
   }
 
   :global(.battle-card:hover) {
-    --card-edge: #7cc5ff;
-
     transform: translateY(-12px) scale(1.04);
-    box-shadow: 0 14px 28px rgb(0 0 0 / 50%);
+    box-shadow:
+      0 0 0 2px #7cc5ff,
+      0 14px 28px rgb(0 0 0 / 50%);
     z-index: 10;
   }
 
@@ -1713,8 +1718,8 @@ const { gameTitle } = Astro.props;
   /* MPコスト（左上の丸） */
   :global(.card-cost) {
     position: absolute;
-    top: calc(4 * var(--card-unit));
-    left: calc(4 * var(--card-unit));
+    top: calc(5 * var(--card-unit));
+    left: calc(5 * var(--card-unit));
     width: calc(22 * var(--card-unit));
     height: calc(22 * var(--card-unit));
     background: url('../../assets/games/roguelike/images/cards/cost.svg') center / 100% 100% no-repeat #3d5af1;
@@ -1750,8 +1755,8 @@ const { gameTitle } = Astro.props;
   /* 物理・呪文・特殊（右上）。色だけでなく、形でも見分けられるようにする */
   :global(.card-category-badge) {
     position: absolute;
-    top: calc(5 * var(--card-unit));
-    right: calc(5 * var(--card-unit));
+    top: calc(7 * var(--card-unit));
+    right: calc(7 * var(--card-unit));
     width: calc(26 * var(--card-unit));
     height: calc(13 * var(--card-unit));
     display: flex;
@@ -1821,10 +1826,10 @@ const { gameTitle } = Astro.props;
   :global(.card-tags) {
     display: flex;
     flex-wrap: wrap;
-    place-content: flex-end flex-end;
+    place-content: flex-end center;
     gap: calc(2 * var(--card-unit));
     min-height: calc(20 * var(--card-unit));
-    padding: 0 calc(6 * var(--card-unit)) calc(6 * var(--card-unit));
+    padding: 0 calc(18 * var(--card-unit)) calc(8 * var(--card-unit));
     width: 100%;
     flex-shrink: 0;
     box-sizing: border-box;
@@ -1883,8 +1888,6 @@ const { gameTitle } = Astro.props;
 
   /* 紫カード */
   :global(.color-purple) {
-    --card-edge: #b45fe0;
-
     background-color: #2d0a4a;
     box-shadow: 0 0 10px rgb(155 63 191 / 40%);
   }
