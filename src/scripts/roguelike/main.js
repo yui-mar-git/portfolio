@@ -438,6 +438,11 @@ let currentDialogCallback = null;
 let currentDialogCancelCallback = null;
 
 function showGameAlert(title, message, onOk = null) {
+  // 確認画面と小窓を共有しているため、前の確認で添えた絵や説明を片づける
+  if (dialogExtra) {
+    dialogExtra.innerHTML = '';
+    dialogExtra.style.display = 'none';
+  }
   if (dialogTitle) dialogTitle.innerHTML = title;
   if (dialogMessage) dialogMessage.innerHTML = message;
   if (btnDialogOk) {
