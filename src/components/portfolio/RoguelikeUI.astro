@@ -177,46 +177,6 @@ const { gameTitle } = Astro.props;
     >
   </div>
 
-  <!-- モンスター詳細モーダル -->
-  <div id="monster-detail-modal" class="rl-overlay monster-detail-modal-custom">
-    <div class="monster-detail-card">
-      <div id="md-image-box" class="md-image-box">
-        <img id="md-image" src="" alt="monster" />
-      </div>
-      <h3 id="md-name" class="md-name">モンスター名</h3>
-      <div class="md-stats-row">
-        <span>HP: <strong id="md-hp">0</strong></span>
-        <span>獲得G: <strong id="md-exp">0</strong></span>
-      </div>
-      <div class="md-attributes-wrapper">
-        <div class="md-attr-col">
-          <div class="md-attr-header attr-header-elem">【属性耐性】</div>
-          <div class="md-attributes">
-            <div>弱点: <span id="md-weakness">-</span></div>
-            <div>軽減: <span id="md-resistance">-</span></div>
-            <div>無効: <span id="md-immunity">-</span></div>
-            <div>吸収: <span id="md-absorption">-</span></div>
-          </div>
-        </div>
-        <div class="md-attr-col">
-          <div class="md-attr-header attr-header-status">【状態異常耐性】</div>
-          <div class="md-attributes">
-            <div>必中: <span id="md-status-sure">-</span></div>
-            <div>弱点: <span id="md-status-weak">-</span></div>
-            <div>耐性: <span id="md-status-res">-</span></div>
-            <div>無効: <span id="md-status-imm">-</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="md-skills-box">
-        <div>使用行動:</div>
-        <div id="md-skills" class="md-skills-list"></div>
-      </div>
-      <p id="md-flavor" class="md-flavor"></p>
-      <button id="btn-close-monster-detail" class="btn btn-secondary btn-full">閉じる</button>
-    </div>
-  </div>
-
   <!-- 職業選択画面 -->
   <div id="class-select-screen" class="class-select-screen-custom">
     <h2 class="hero-select-title">冒険者の選択</h2>
@@ -424,14 +384,31 @@ const { gameTitle } = Astro.props;
     </div>
   </div>
 
-  <!-- カード詳細モーダル -->
-  <div id="card-detail-modal" class="overlay card-detail-modal card-detail-modal-custom">
-    <div class="card-detail-container">
-      <button id="btn-close-card-detail" class="btn-close-card-detail">&times;</button>
-      <div id="card-detail-content" class="card-detail-content">
-        <!-- カードが入る -->
+  <!-- 詳細画面（カード・アイテム・レリック・モンスター共通） -->
+  <div id="detail-modal" class="overlay detail-modal">
+    <div
+      id="detail-panel"
+      class="detail-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-name"
+    >
+      <div class="detail-main">
+        <div id="detail-card" class="detail-card"></div>
+        <div class="detail-info">
+          <div class="detail-heading">
+            <span id="detail-kind" class="detail-kind"></span>
+            <h3 id="detail-name" class="detail-name">詳細</h3>
+          </div>
+          <div id="detail-upgrade-tabs" class="detail-upgrade-tabs" hidden>
+            <button type="button" class="detail-upgrade-tab">強化前</button>
+            <button type="button" class="detail-upgrade-tab">強化後</button>
+          </div>
+          <dl id="detail-rows" class="detail-rows"></dl>
+          <p id="detail-flavor" class="detail-flavor"></p>
+        </div>
       </div>
-      <div id="card-detail-desc" class="card-detail-desc"></div>
+      <button id="btn-close-detail" type="button" class="btn btn-secondary detail-close">閉じる</button>
     </div>
   </div>
 
@@ -1091,63 +1068,169 @@ const { gameTitle } = Astro.props;
     box-sizing: border-box;
   }
 
-  .card-detail-modal {
-    background-color: rgb(0 0 0 / 85%);
+  /* カード・アイテム・レリック・モンスター共通の詳細画面。
+     左にカード、右に説明を置き、外枠は種類の色にする */
+  .detail-modal {
+    display: none;
+    background-color: rgb(8 9 18 / 88%);
     z-index: 600;
   }
 
-  .card-detail-container {
-    background: #151522;
-    border: 2px solid #555;
-    border-radius: 10px;
-    padding: 1.5rem;
-    width: 100%;
-    max-width: 300px;
-    text-align: center;
-    box-shadow: 0 0 15px rgb(0 0 0 / 50%);
-    position: relative;
-  }
+  .detail-panel {
+    --detail-edge: #d0505c;
+    --detail-kind-color: #b3262e;
 
-  .btn-close-card-detail {
-    position: absolute;
-    top: -12px;
-    right: -12px;
-    background: #fff;
-    border: 2px solid #555;
-    border-radius: 50%;
-    color: #333;
-    font-size: 1.5rem;
-    font-weight: bold;
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
-  }
-
-  .card-detail-content {
-    display: flex;
-    justify-content: center;
-    margin-top: 1.5rem;
-    margin-bottom: 4rem;
-    min-height: 145px;
-  }
-
-  .card-detail-desc {
-    color: #eee;
-    font-size: 0.9rem;
+    width: 500px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    background: #141a2e;
+    border: 2px solid var(--detail-edge);
+    outline: 3px solid #08090d;
+    border-radius: 12px;
+    color: #e6eaf2;
+    font-size: 0.875rem;
     line-height: 1.5;
     text-align: left;
-    background: rgb(0 0 0 / 30%);
-    padding: 0.8rem;
-    border-radius: 6px;
+  }
+
+  .detail-panel[data-type='spell'] {
+    --detail-edge: #8a63dc;
+    --detail-kind-color: #6a2fc0;
+  }
+
+  .detail-panel[data-type='special'] {
+    --detail-edge: #cda038;
+    --detail-kind-color: #8a6500;
+  }
+
+  .detail-panel[data-type='item'] {
+    --detail-edge: #3b82f6;
+    --detail-kind-color: #2563eb;
+  }
+
+  .detail-panel[data-type='relic'] {
+    --detail-edge: #f59e0b;
+    --detail-kind-color: #b45309;
+  }
+
+  .detail-panel[data-type='monster'] {
+    --detail-edge: #ef4444;
+    --detail-kind-color: #dc2626;
+  }
+
+  .detail-main {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 18px;
+  }
+
+  .detail-card :global(.battle-card) {
+    width: 100%;
+    cursor: default;
+  }
+
+  .detail-info {
     display: flex;
     flex-direction: column;
-    min-height: 120px;
+    min-width: 0;
+  }
+
+  .detail-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .detail-kind {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    background: var(--detail-kind-color);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .detail-name {
+    margin: 0;
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .detail-upgrade-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .detail-upgrade-tabs[hidden] {
+    display: none;
+  }
+
+  .detail-upgrade-tab {
+    padding: 4px 16px;
+    background: none;
+    border: 1px solid #46536b;
+    border-radius: 16px;
+    color: #e6eaf2;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .detail-upgrade-tab[aria-pressed='true'] {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .detail-rows {
+    margin: 0;
+  }
+
+  :global(.detail-row) {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    gap: 8px;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid rgb(255 255 255 / 9%);
+  }
+
+  :global(.detail-row dt) {
+    color: #94a3b8;
+    font-size: 0.75rem;
+  }
+
+  :global(.detail-row dd) {
+    margin: 0;
+    word-break: auto-phrase;
+  }
+
+  :global(.detail-chip) {
+    display: inline-block;
+    margin: 1px 4px 1px 0;
+    padding: 0 7px;
+    background: #1f2947;
+    border: 1px solid #46536b;
+    border-radius: 4px;
+    font-size: 0.8rem;
+  }
+
+  .detail-flavor {
+    margin: auto 0 0;
+    padding-top: 10px;
+    color: #aab4c8;
+    font-size: 0.8rem;
+    word-break: auto-phrase;
+  }
+
+  .detail-close {
+    width: 100%;
+    margin-top: 14px;
   }
 
   .overlay h2 {
@@ -2951,10 +3034,6 @@ const { gameTitle } = Astro.props;
     user-select: none;
   }
 
-  .card-detail-modal-custom {
-    display: none;
-  }
-
   :global(.card-category-badge.has-tooltip) {
     pointer-events: auto;
   }
@@ -3221,61 +3300,6 @@ const { gameTitle } = Astro.props;
     width: 100%;
   }
 
-  :global(.comp-compare-wrap) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-
-  :global(.comp-compare-col) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-
-  :global(.comp-compare-label-before) {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    font-weight: bold;
-  }
-
-  :global(.comp-compare-label-after) {
-    font-size: 0.75rem;
-    color: #4ade80;
-    font-weight: bold;
-  }
-
-  :global(.comp-compare-col .battle-card) {
-    width: 90px;
-    min-width: 90px;
-    cursor: default;
-  }
-
-  :global(.comp-compare-arrow) {
-    font-size: 1.3rem;
-    color: #38bdf8;
-    font-weight: bold;
-    margin-top: 14px;
-  }
-
-  :global(.comp-compare-desc) {
-    font-size: 0.75rem;
-    text-align: left;
-    line-height: 1.4;
-  }
-
-  :global(.comp-label-after) {
-    color: #4ade80;
-  }
-
-  :global(.card-desc-container) {
-    margin-bottom: 0.5rem;
-  }
-
   :global(.card-type-label) {
     display: inline-flex;
     align-items: center;
@@ -3496,32 +3520,6 @@ const { gameTitle } = Astro.props;
     object-fit: contain;
   }
 
-  :global(.item-detail-container) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 100%);
-    border-radius: 10px;
-    padding: 1.5rem;
-    width: 240px;
-    color: #fff;
-    box-sizing: border-box;
-  }
-
-  :global(.item-detail-image) {
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-    margin-bottom: 1rem;
-  }
-
-  :global(.item-detail-title) {
-    font-size: 1.1rem;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    color: #fff;
-  }
-
   .compendium-btn-custom {
     margin-top: 1rem;
   }
@@ -3652,134 +3650,6 @@ const { gameTitle } = Astro.props;
     max-width: 250px;
   }
 
-  .monster-detail-modal-custom {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 300;
-    background: rgb(15 23 42 / 95%);
-    backdrop-filter: blur(8px);
-    padding: 1rem;
-    box-sizing: border-box;
-  }
-
-  .monster-detail-card {
-    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
-    border: 2px solid #3b82f6;
-    border-radius: 12px;
-    padding: 1.2rem;
-    width: 90%;
-    max-width: 380px;
-    color: #fff;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 60%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    box-sizing: border-box;
-  }
-
-  .md-image-box {
-    width: 80px;
-    height: 80px;
-    background: rgb(255 255 255 / 5%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.6rem;
-    border: 1px solid rgb(255 255 255 / 15%);
-  }
-
-  .md-image-box img {
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-  }
-
-  .md-name {
-    font-size: 1.2rem;
-    font-weight: bold;
-    margin-bottom: 0.4rem;
-    color: #f8fafc;
-  }
-
-  .md-stats-row {
-    display: flex;
-    gap: 1.2rem;
-    font-size: 0.85rem;
-    color: #94a3b8;
-    margin-bottom: 0.6rem;
-  }
-
-  .md-attributes-wrapper {
-    display: flex;
-    gap: 8px;
-    width: 100%;
-    margin-bottom: 0.6rem;
-  }
-
-  .md-attr-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .md-attr-header {
-    font-size: 0.75rem;
-    font-weight: bold;
-    margin-bottom: 3px;
-    text-align: left;
-  }
-
-  .attr-header-elem {
-    color: #60a5fa;
-  }
-
-  .attr-header-status {
-    color: #a78bfa;
-  }
-
-  .md-attributes {
-    width: 100%;
-    height: 100%;
-    background: rgb(0 0 0 / 30%);
-    border-radius: 6px;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.75rem;
-    color: #cbd5e1;
-    box-sizing: border-box;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .md-skills-box {
-    width: 100%;
-    font-size: 0.8rem;
-    color: #cbd5e1;
-    margin-bottom: 0.6rem;
-    text-align: left;
-  }
-
-  .md-skills-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-top: 0.3rem;
-    justify-content: flex-start;
-  }
-
-  :global(.md-skill-tag) {
-    background: rgb(59 130 246 / 25%);
-    border: 1px solid #3b82f6;
-    color: #93c5fd;
-    padding: 0.1rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.75rem;
-  }
-
   :global(.comp-monster-stats) {
     color: #fbbf24;
     font-weight: bold;
@@ -3804,15 +3674,6 @@ const { gameTitle } = Astro.props;
     width: 28px;
     text-align: left;
     color: #fbbf24;
-  }
-
-  .md-flavor {
-    font-size: 0.78rem;
-    color: #94a3b8;
-    line-height: 1.4;
-    text-align: left;
-    margin-bottom: 1rem;
-    font-style: italic;
   }
 </style>
 
