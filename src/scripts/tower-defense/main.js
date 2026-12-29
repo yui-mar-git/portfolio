@@ -265,6 +265,8 @@ let activeStage = 1;
 /** ユニットの足元と、空と地面の境目の高さ */
 const BASE_GROUND_Y = 380;
 const HORIZON_Y = 330;
+/** 塔の左端。左の4分の1を画面の外に出し、門の中心をユニットの出てくる位置に合わせる */
+const BASE_TOWER_X = -50;
 
 /** ステージごとの時間帯（昼・夕・夜） */
 const STAGE_SCENES = {
@@ -352,7 +354,7 @@ class MainScene extends Phaser.Scene {
 
     this.createScenery();
 
-    const baseTower = this.add.image(0, BASE_GROUND_Y, 'base_tower');
+    const baseTower = this.add.image(BASE_TOWER_X, BASE_GROUND_Y, 'base_tower');
     baseTower.setOrigin(0, 1);
     baseTower.setTint(STAGE_SCENES[activeStage].towerTint);
     baseTower.setDepth(3);
