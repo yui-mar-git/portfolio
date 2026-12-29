@@ -1,8 +1,9 @@
 ---
+import phaserLogo from '@/assets/icons/brands/phaser.png';
 import SiteLogo from '@/assets/icons/site-logo.svg';
 
 interface Props {
-  /** Phaser の商標の決まりで認められている「Powered by Phaser」を添える */
+  /** Phaser の公式ロゴを添える。商標の決まりにより、縮小のほかは加工しない */
   usesPhaser?: boolean;
 }
 
@@ -12,7 +13,20 @@ const { usesPhaser = false } = Astro.props;
 <!-- ページを開いたときに1拍だけ出す。読み上げの内容はないため、隠しておく -->
 <div id="game-splash" class="game-splash" aria-hidden="true">
   <SiteLogo class="game-splash-logo" />
-  {usesPhaser && <p class="game-splash-engine">Powered by Phaser</p>}
+  {
+    usesPhaser && (
+      <div class="game-splash-engine">
+        <span>Powered by</span>
+        <img
+          src={phaserLogo.src}
+          width={phaserLogo.width}
+          height={phaserLogo.height}
+          alt=""
+          class="game-splash-engine-logo"
+        />
+      </div>
+    )
+  }
 </div>
 
 <style is:global>
@@ -31,15 +45,24 @@ const { usesPhaser = false } = Astro.props;
   }
 
   .game-splash-logo {
-    width: 40%;
+    width: 20%;
     height: auto;
     animation: splash-logo-appear 0.4s ease-out;
   }
 
   .game-splash-engine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
     color: var(--text-muted);
     font-size: 0.9rem;
     letter-spacing: 0.08em;
+  }
+
+  .game-splash-engine-logo {
+    width: 160px;
+    height: auto;
   }
 
   @keyframes splash-logo-appear {
