@@ -21,6 +21,7 @@ import bgmAchieve from '../../assets/games/retro-shooting/audio/bgm/maou_game_to
 import { STG_ACHIEVEMENTS } from '../../data/retro-shooting/achievements';
 import { getWaveConfig, getEnemyFireConfig, ENEMY_SCORES } from '../../data/retro-shooting/waves';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
+import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 
 const STORAGE_KEY = 'stg_high_score';
 let highScore = 0;
@@ -42,8 +43,8 @@ function saveHighScore(score) {
 }
 
 // Audio setup
-let configSeVolume = 0.5;
-let configBgmVolume = 0.15;
+let configSeVolume = DEFAULT_SE_GAIN;
+let configBgmVolume = DEFAULT_BGM_GAIN;
 let currentBgmAudio = null;
 
 const SE_DB = {

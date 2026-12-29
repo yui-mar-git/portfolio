@@ -5,7 +5,8 @@
  */
 
 import { TD_ACHIEVEMENTS } from '../../data/tower-defense/achievements';
-import { bindModalButton, bindVolumeSlider, closeModal, openModal } from '../common/game-modals.js';
+import { bindModalButton, closeModal, openModal } from '../common/game-modals.js';
+import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import { calculateUnitStats } from '../../data/tower-defense/units';
 import { STAGE_CONFIGS, STAGE_ENEMY_BUFF } from '../../data/tower-defense/stages';
 
@@ -173,8 +174,8 @@ function updateUpgradeUI() {
 }
 
 // Audio setup
-let configBgmVolume = 0.1;
-let configSeVolume = 0.5;
+let configBgmVolume = DEFAULT_BGM_GAIN;
+let configSeVolume = DEFAULT_SE_GAIN;
 let currentBgmAudio = null;
 let currentJingleAudio = null;
 
@@ -1480,13 +1481,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-bindVolumeSlider('se-volume', (volume) => {
-  configSeVolume = volume;
-});
-bindVolumeSlider('bgm-volume', (volume) => {
-  configBgmVolume = volume;
-  if (currentBgmAudio) currentBgmAudio.volume = configBgmVolume;
-});
 
 } // end __initGame
 

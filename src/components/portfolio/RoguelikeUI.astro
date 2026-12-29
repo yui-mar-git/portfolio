@@ -1381,6 +1381,22 @@ const { gameTitle } = Astro.props;
     color: #7dff9b;
   }
 
+  :global(.card-effect-number.is-weak) {
+    color: #ffd166;
+    font-size: 2.3rem;
+  }
+
+  :global(.card-effect-number.is-resist) {
+    color: #b8c4d6;
+    font-size: 1.3rem;
+  }
+
+  :global(.card-effect-note) {
+    display: block;
+    font-size: 1rem;
+    text-align: center;
+  }
+
   :global(.card-effect-number.is-miss) {
     color: #fff;
   }
@@ -2835,6 +2851,32 @@ const { gameTitle } = Astro.props;
   .dialog-extra-custom {
     display: none;
     width: 100%;
+  }
+
+  :global(.node-guide) {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 6%);
+    box-sizing: border-box;
+  }
+
+  :global(.node-guide-image) {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+
+  :global(.node-guide-desc) {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    text-align: left;
   }
 
   :global(.upgrade-compare-wrap) {
