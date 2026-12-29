@@ -6,6 +6,7 @@ import { CARD_DB, INITIAL_DECKS } from '../../data/roguelike/cards';
 import { ITEM_DB } from '../../data/roguelike/items';
 import { RELIC_DB } from '../../data/roguelike/relics';
 import { MONSTER_DB } from '../../data/roguelike/enemies';
+import { createObjectCard, openItemDetail, openMonsterDetail } from './detail-modal.js';
 
 const STORAGE_KEY_CARDS = 'roguelike_unlocked_cards';
 const STORAGE_KEY_ITEMS = 'roguelike_unlocked_items';
@@ -19,7 +20,13 @@ let unlockedMonsters = [];
 
 let makeCardElFn = null;
 let showCardDetailModalFn = null;
-let showItemDetailModalFn = null;
+
+function createLockedCard(label) {
+  const el = document.createElement('div');
+  el.className = 'battle-card comp-card-locked';
+  el.innerHTML = `<div class="card-back-label">${label}</div>`;
+  return el;
+}
 
 let activeCompMainTab = 'cards';
 let activeCompSubFilter = 'all';
@@ -141,12 +148,7 @@ function renderCompendium() {
         });
         grid.appendChild(cardEl);
       } else {
-        const lockedEl = document.createElement('div');
-        lockedEl.className = 'battle-card comp-card-locked';
-        lockedEl.innerHTML = `
-          <div class="card-back-label">未開放カード</div>
-        `;
-        grid.appendChild(lockedEl);
+        grid.appendChild(createLockedCard('未開放カード'));
       }
     });
   } else if (activeCompMainTab === 'items') {
@@ -165,29 +167,17 @@ function renderCompendium() {
     allItemIds.forEach((id) => {
       const item = ITEM_DB[id];
       const isUnlocked = unlockedItems.includes(id);
-      const cardEl = document.createElement('div');
-
       if (isUnlocked) {
-        cardEl.className = 'battle-card reward-card comp-item-card';
-        cardEl.innerHTML = `
-          <div class="card-cost comp-item-badge">具</div>
-          <div class="card-image-wrap">
-            <img src="${item.image}" alt="${item.name}" />
-          </div>
-          <div class="card-name">${item.name}</div>
-          <div class="card-desc">${item.desc}</div>
-        `;
+        const cardEl = createObjectCard('item', item);
+        cardEl.classList.add('reward-card');
         cardEl.addEventListener('click', () => {
           if (window.playSE) window.playSE('cursor');
-          if (showItemDetailModalFn) showItemDetailModalFn(item, 'item');
+          openItemDetail(item, 'item');
         });
+        grid.appendChild(cardEl);
       } else {
-        cardEl.className = 'battle-card comp-card-locked';
-        cardEl.innerHTML = `
-          <div class="card-back-label">未開放アイテム</div>
-        `;
+        grid.appendChild(createLockedCard('未開放アイテム'));
       }
-      grid.appendChild(cardEl);
     });
   } else if (activeCompMainTab === 'relics') {
     if (subTabsContainer) subTabsContainer.style.display = 'none';
@@ -203,29 +193,17 @@ function renderCompendium() {
     allRelicIds.forEach((id) => {
       const relic = RELIC_DB[id];
       const isUnlocked = unlockedRelics.includes(id);
-      const cardEl = document.createElement('div');
-
       if (isUnlocked) {
-        cardEl.className = 'battle-card reward-card comp-relic-card';
-        cardEl.innerHTML = `
-          <div class="card-cost comp-relic-badge">宝</div>
-          <div class="card-image-wrap">
-            <img src="${relic.image}" alt="${relic.name}" />
-          </div>
-          <div class="card-name">${relic.name}</div>
-          <div class="card-desc">${relic.desc}</div>
-        `;
+        const cardEl = createObjectCard('relic', relic);
+        cardEl.classList.add('reward-card');
         cardEl.addEventListener('click', () => {
           if (window.playSE) window.playSE('cursor');
-          if (showItemDetailModalFn) showItemDetailModalFn(relic, 'relic');
+          openItemDetail(relic, 'relic');
         });
+        grid.appendChild(cardEl);
       } else {
-        cardEl.className = 'battle-card comp-card-locked';
-        cardEl.innerHTML = `
-          <div class="card-back-label">未開放レリック</div>
-        `;
+        grid.appendChild(createLockedCard('未開放レリック'));
       }
-      grid.appendChild(cardEl);
     });
   } else if (activeCompMainTab === 'monsters') {
     if (subTabsContainer) subTabsContainer.style.display = 'none';
@@ -241,116 +219,30 @@ function renderCompendium() {
     allMonsterIds.forEach((id) => {
       const monster = MONSTER_DB[id];
       const isUnlocked = unlockedMonsters.includes(id);
-      const cardEl = document.createElement('div');
-
       if (isUnlocked) {
-        cardEl.className = 'battle-card reward-card comp-monster-card';
-        cardEl.innerHTML = `
-          <div class="card-cost comp-monster-badge">敵</div>
-          <div class="card-image-wrap">
-            <img src="${monster.image}" alt="${monster.name}" />
-          </div>
-          <div class="card-name">${monster.name}</div>
-          <div class="card-desc comp-monster-stats">
-            <div class="comp-stat-line"><span>HP:</span><strong>${monster.hp}</strong></div>
-            <div class="comp-stat-line"><span>G:</span><strong>${monster.rewardGold}</strong></div>
-          </div>
-        `;
+        const cardEl = createObjectCard('monster', monster);
+        cardEl.classList.add('reward-card');
         cardEl.addEventListener('click', () => {
           if (window.playSE) window.playSE('cursor');
-          showMonsterDetailModal(monster);
+          openMonsterDetail(monster);
         });
+        grid.appendChild(cardEl);
       } else {
-        cardEl.className = 'battle-card comp-card-locked';
-        cardEl.innerHTML = `
-          <div class="card-back-label">未討伐モンスター</div>
-        `;
+        grid.appendChild(createLockedCard('未討伐モンスター'));
       }
-      grid.appendChild(cardEl);
     });
   }
 }
 
-const ELEMENT_NAMES = {
-  fire: '🔥火',
-  ice: '❄️氷',
-  thunder: '⚡雷',
-  wind: '🌪️風',
-  stone: '🪨土',
-};
-
-const STATUS_NAMES = {
-  poison: '🟢毒',
-  paralyze: '⚡麻痺',
-  dazzle: '👁️幻惑',
-  silence: '🔇沈黙',
-  buff_down: '📉能降',
-};
-
-function showMonsterDetailModal(monster) {
-  const monsterDetailModal = document.getElementById('monster-detail-modal');
-  if (!monsterDetailModal) return;
-
-  const mdImage = document.getElementById('md-image');
-  const mdName = document.getElementById('md-name');
-  const mdHp = document.getElementById('md-hp');
-  const mdExp = document.getElementById('md-exp');
-  const mdWeakness = document.getElementById('md-weakness');
-  const mdResistance = document.getElementById('md-resistance');
-  const mdImmunity = document.getElementById('md-immunity');
-  const mdAbsorption = document.getElementById('md-absorption');
-
-  const mdStatusSure = document.getElementById('md-status-sure');
-  const mdStatusWeak = document.getElementById('md-status-weak');
-  const mdStatusRes = document.getElementById('md-status-res');
-  const mdStatusImm = document.getElementById('md-status-imm');
-
-  const mdSkills = document.getElementById('md-skills');
-  const mdFlavor = document.getElementById('md-flavor');
-
-  if (mdImage) mdImage.src = monster.image;
-  if (mdName) mdName.textContent = monster.name;
-  if (mdHp) mdHp.textContent = monster.hp;
-  if (mdExp) mdExp.textContent = monster.rewardGold;
-
-  const formatElems = (arr) =>
-    arr && arr.length ? arr.map((w) => ELEMENT_NAMES[w] || w).join(', ') : 'なし';
-
-  const formatStatuses = (arr) =>
-    arr && arr.length ? arr.map((s) => STATUS_NAMES[s] || s).join(', ') : 'なし';
-
-  if (mdWeakness) mdWeakness.textContent = formatElems(monster.weaknesses);
-  if (mdResistance) mdResistance.textContent = formatElems(monster.resistances);
-  if (mdImmunity) mdImmunity.textContent = formatElems(monster.immunities);
-  if (mdAbsorption) mdAbsorption.textContent = formatElems(monster.absorptions);
-
-  if (mdStatusSure) mdStatusSure.textContent = formatStatuses(monster.statusSureHit);
-  if (mdStatusWeak) mdStatusWeak.textContent = formatStatuses(monster.statusWeaknesses);
-  if (mdStatusRes) mdStatusRes.textContent = formatStatuses(monster.statusResistances);
-  if (mdStatusImm) mdStatusImm.textContent = formatStatuses(monster.statusImmunities);
-
-  if (mdSkills) {
-    mdSkills.innerHTML = monster.skills
-      .map((s) => `<span class="md-skill-tag">${s}</span>`)
-      .join('');
-  }
-  if (mdFlavor) mdFlavor.textContent = monster.flavor;
-
-  monsterDetailModal.style.display = 'flex';
-}
-
-export function initCompendium(makeCardEl, showCardDetailModal, showItemDetailModal) {
+export function initCompendium(makeCardEl, showCardDetailModal) {
   makeCardElFn = makeCardEl;
   showCardDetailModalFn = showCardDetailModal;
-  showItemDetailModalFn = showItemDetailModal;
 
   loadUnlockedData();
 
   const compendiumModal = document.getElementById('compendium-modal');
   const btnOpenCompendium = document.getElementById('btn-open-compendium');
   const btnCloseCompendium = document.getElementById('btn-close-compendium');
-  const btnCloseMonsterDetail = document.getElementById('btn-close-monster-detail');
-  const monsterDetailModal = document.getElementById('monster-detail-modal');
 
   if (btnOpenCompendium) {
     btnOpenCompendium.addEventListener('click', () => {
@@ -364,13 +256,6 @@ export function initCompendium(makeCardEl, showCardDetailModal, showItemDetailMo
     btnCloseCompendium.addEventListener('click', () => {
       if (window.playSE) window.playSE('cancel');
       if (compendiumModal) compendiumModal.style.display = 'none';
-    });
-  }
-
-  if (btnCloseMonsterDetail) {
-    btnCloseMonsterDetail.addEventListener('click', () => {
-      if (window.playSE) window.playSE('cancel');
-      if (monsterDetailModal) monsterDetailModal.style.display = 'none';
     });
   }
 

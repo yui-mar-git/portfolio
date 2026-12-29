@@ -16,7 +16,8 @@ const techStack = [
 
 const learningThemes = [
   'requestAnimationFrameによるメインループ',
-  '物理演算（重力・ジャンプ）の基礎',
+  '重力・ジャンプ・踏みつけの判定',
+  '遠くの景色ほどゆっくり動かし、奥行きを出す背景',
 ];
 ---
 
@@ -34,14 +35,25 @@ const learningThemes = [
   <div slot="howto-content">
     <div class="howto-page">
       <p class="howto-heading"><strong>【基本操作】</strong></p>
-      <p>自動で走るランナーを操作し、ハイスコアを目指すアクションゲームです。</p>
-      <p><strong>画面タップ / スペースキー</strong>でジャンプして、障害物や落とし穴を避けて進みます。</p>
+      <p>自動で走るランナーを、画面タップかスペースキーでジャンプさせます。</p>
+      <p>障害物にぶつかるか、穴に落ちるとゲームオーバーです。</p>
     </div>
     <div class="howto-page">
       <p class="howto-heading"><strong>【敵と障害物】</strong></p>
-      <p>・<strong>敵</strong>には、地上を歩くものと空中を飛ぶものがいます。<br>
-      触れるとゲームオーバーですが、上から踏めば倒せます。</p>
+      <p>
+        ・<strong>敵</strong>には、地上を歩くものと空中を飛ぶものがいます。<br />
+        触れるとゲームオーバーですが、上から踏めば倒せます。
+      </p>
       <p>・<strong>障害物</strong>は踏んでも壊せません。</p>
+    </div>
+    <div class="howto-page">
+      <p class="howto-heading"><strong>【モードとショップ】</strong></p>
+      <p>
+        ステージモードは、ゴールまで走ればクリアです。エンドレスモードは、どれだけ長く走れるかに挑みます。
+      </p>
+      <p>
+        集めたコインで、2段ジャンプなどの能力をショップで買えます。ステージを進めると、買える能力が増えます。
+      </p>
     </div>
   </div>
 </GameLayout>

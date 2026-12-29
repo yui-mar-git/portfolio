@@ -63,7 +63,7 @@ export const ITEM_DB: Record<string, Item> = {
   perfume: {
     id: 'perfume',
     name: '香水',
-    desc: '敵を1ターン行動不能にする',
+    desc: '敵を1ターン<br>行動不能にする',
     image: new URL('../../assets/games/roguelike/images/items/kousui.png', import.meta.url).href,
     price: 25,
     flavor: '意識を眩ませて一時的に動きを封じる芳香。',

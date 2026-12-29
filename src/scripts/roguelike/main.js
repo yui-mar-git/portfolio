@@ -13,6 +13,12 @@ import {
   unlockRelic,
   unlockMonster,
 } from './compendium';
+import {
+  closeDetailModal,
+  createObjectCard,
+  openCardDetail,
+  openItemDetail,
+} from './detail-modal.js';
 import { TOOLTIP_DB } from '../../data/roguelike/tooltips';
 import { RL_ACHIEVEMENTS } from '../../data/roguelike/achievements';
 import { MAP_EVENTS } from '../../data/roguelike/events';
@@ -313,10 +319,8 @@ const btnDialogOk = document.getElementById('btn-dialog-ok');
 const btnDialogYes = document.getElementById('btn-dialog-yes');
 const btnDialogNo = document.getElementById('btn-dialog-no');
 
-const cardDetailModal = document.getElementById('card-detail-modal');
-const cardDetailContent = document.getElementById('card-detail-content');
-const cardDetailDesc = document.getElementById('card-detail-desc');
-const btnCloseCardDetail = document.getElementById('btn-close-card-detail');
+const detailModal = document.getElementById('detail-modal');
+const btnCloseDetail = document.getElementById('btn-close-detail');
 // カットシーン
 const cutsceneModal = document.getElementById('cutscene-modal');
 const cutsceneBg = document.getElementById('cutscene-bg');
@@ -666,133 +670,46 @@ function attachTooltipToElement(element, tooltipKey) {
   });
 }
 
-if (btnCloseCardDetail) {
-  btnCloseCardDetail.addEventListener('click', () => {
-    hideTooltipPopup();
-    if (cardDetailModal) cardDetailModal.style.display = 'none';
-  });
+function hideDetailModal() {
+  hideTooltipPopup();
+  closeDetailModal();
 }
+btnCloseDetail?.addEventListener('click', hideDetailModal);
+// 枠の外を選んでも閉じる
+detailModal?.addEventListener('click', (e) => {
+  if (e.target === detailModal) hideDetailModal();
+});
+
+const TAG_TOOLTIP_KEYS = {
+  炎: 'fire',
+  氷: 'ice',
+  雷: 'thunder',
+  風: 'wind',
+  土: 'stone',
+  毒: 'poison',
+  麻痺: 'paralyze',
+  能昇: 'buff_up',
+  能降: 'buff_down',
+  回復: 'heal',
+  特殊: 'special',
+  無: 'none',
+};
 
 function showCardDetailModal(card, isCompendium = false) {
-  if (!cardDetailModal) return;
   hideTooltipPopup();
-  cardDetailContent.innerHTML = '';
+  // 図鑑では、強化後と見比べられるようにする。強化しても変わらない敵専用の技は除く
+  const upgraded = isCompendium ? upgradeCard({ ...(CARD_DB[card.id] || card) }) : null;
+  const hasUpgrade = upgraded && (upgraded.desc !== card.desc || upgraded.cost !== card.cost);
 
-  const catLabelMap = {
-    physical: '<span class="badge-physical">【物理】</span>',
-    spell: '<span class="badge-spell">【呪文】</span>',
-    special: '<span class="badge-special">【特殊】</span>',
-  };
-  const catPrefix =
-    card.category && catLabelMap[card.category] ? `${catLabelMap[card.category]} ` : '';
-  const flavorHtml = `<div class="card-flavor-text">${card.flavor || 'フレーバーテキスト準備中'}</div>`;
-
-  const tagKeyMap = {
-    物理: 'physical',
-    呪文: 'spell',
-    特殊: 'special',
-    炎: 'fire',
-    氷: 'ice',
-    雷: 'thunder',
-    風: 'wind',
-    土: 'stone',
-    毒: 'poison',
-    麻痺: 'paralyze',
-    能昇: 'buff_up',
-    能降: 'buff_down',
-    回復: 'heal',
-    無: 'none',
-  };
-
-  const bindTooltips = (containerEl) => {
-    const catBadge = containerEl.querySelector('.card-category-badge');
-    if (catBadge && card.category) {
-      attachTooltipToElement(catBadge, card.category);
-    }
-    const tagElements = containerEl.querySelectorAll('.card-tag');
-    tagElements.forEach((tagEl) => {
-      const text = tagEl.textContent.trim();
-      const key = tagKeyMap[text];
-      if (key) attachTooltipToElement(tagEl, key);
-    });
-  };
-
-  if (isCompendium) {
-    // 図鑑閲覧時のみ：強化前と強化後(+)を横並び比較表示
-    const wrap = document.createElement('div');
-    wrap.className = 'comp-compare-wrap';
-
-    // 強化前
-    const colBefore = document.createElement('div');
-    colBefore.className = 'comp-compare-col';
-    const labelBefore = document.createElement('span');
-    labelBefore.className = 'comp-compare-label-before';
-    labelBefore.textContent = '【強化前】';
-    const cardBeforeEl = makeCardEl(card, false);
-    cardBeforeEl.classList.add('comp-card-preview');
-    colBefore.appendChild(labelBefore);
-    colBefore.appendChild(cardBeforeEl);
-
-    // 矢印
-    const arrowEl = document.createElement('div');
-    arrowEl.className = 'comp-compare-arrow';
-    arrowEl.textContent = '➔';
-
-    // 強化後(+)
-    const baseCard = CARD_DB[card.id] || card;
-    const upgradedObj = upgradeCard({ ...baseCard });
-    const colAfter = document.createElement('div');
-    colAfter.className = 'comp-compare-col';
-    const labelAfter = document.createElement('span');
-    labelAfter.className = 'comp-compare-label-after';
-    labelAfter.textContent = '【強化後+】';
-    const cardAfterEl = makeCardEl(upgradedObj, false);
-    cardAfterEl.classList.add('comp-card-preview');
-    colAfter.appendChild(labelAfter);
-    colAfter.appendChild(cardAfterEl);
-
-    wrap.appendChild(colBefore);
-    wrap.appendChild(arrowEl);
-    wrap.appendChild(colAfter);
-
-    cardDetailContent.appendChild(wrap);
-
-    const descHtmlBefore = (card.desc || '').replace(/\n/g, '<br>');
-    const descHtmlAfter = (upgradedObj.desc || '').replace(/\n/g, '<br>');
-
-    cardDetailDesc.innerHTML = `
-      <div class="card-desc-container comp-compare-desc">
-        ${catPrefix}<br>
-        <strong>強化前：</strong> ${descHtmlBefore}<br>
-        <strong class="comp-label-after">強化後：</strong> ${descHtmlAfter}
-      </div>
-      ${flavorHtml}
-    `;
-
-    bindTooltips(cardBeforeEl);
-    bindTooltips(cardAfterEl);
-  } else {
-    // 通常の単体カード詳細表示（バトル・ショップ・報酬画面）
-    const cardEl = makeCardEl(card, false);
-    cardEl.style.transform = 'scale(1.3)';
-    cardEl.style.transformOrigin = 'center top';
-    cardEl.style.cursor = 'default';
-    cardDetailContent.appendChild(cardEl);
-
-    const descHtml = (card.desc || '').replace(/\n/g, '<br>');
-    cardDetailDesc.innerHTML = `<div class="card-desc-container">${catPrefix}${descHtml}</div>${flavorHtml}`;
-
-    bindTooltips(cardEl);
-  }
-
-  const catBadgeDesc = cardDetailDesc.querySelector(
-    '.badge-physical, .badge-spell, .badge-special',
-  );
-  if (catBadgeDesc && card.category) {
-    attachTooltipToElement(catBadgeDesc, card.category);
-  }
-
-  cardDetailModal.style.display = 'flex';
+  openCardDetail(card, (shown) => makeCardEl(shown, () => {}), {
+    upgradedCard: hasUpgrade ? upgraded : null,
+    onCardShown: (container) => {
+      container.querySelectorAll('.card-tag, .detail-chip').forEach((el) => {
+        attachTooltipToElement(el, TAG_TOOLTIP_KEYS[el.textContent.trim()]);
+      });
+      attachTooltipToElement(container.querySelector('.card-category-badge'), card.category);
+    },
+  });
 }
 
 if (btnRetireMap) {
@@ -802,36 +719,6 @@ if (btnRetireMap) {
       stopBGM();
     });
   });
-}
-
-function showItemDetailModal(item, type) {
-  if (!cardDetailModal) return;
-  cardDetailContent.innerHTML = '';
-
-  const container = document.createElement('div');
-  container.classList.add('item-detail-container');
-  container.style.border = '2px solid ' + (type === 'relic' ? '#f1c40f' : '#3498db');
-
-  const img = document.createElement('img');
-  img.src = item.image;
-  img.classList.add('item-detail-image');
-  container.appendChild(img);
-
-  const title = document.createElement('div');
-  title.textContent = item.name;
-  title.classList.add('item-detail-title');
-  container.appendChild(title);
-
-  cardDetailContent.appendChild(container);
-
-  const badgeHtml =
-    type === 'relic'
-      ? '<span class="badge-special">【レリック】<br></span>'
-      : '<span class="badge-spell">【アイテム】<br></span>';
-  const descHtml = (item.desc || '').replace(/\n/g, '<br>');
-  const flavorHtml = `<div class="card-flavor-text">${item.flavor || 'フレーバーテキスト準備中'}</div>`;
-  cardDetailDesc.innerHTML = `<div class="card-desc-container">${badgeHtml} ${descHtml}</div>${flavorHtml}`;
-  cardDetailModal.style.display = 'flex';
 }
 
 function updateHeaderBar() {
@@ -848,26 +735,13 @@ function updateHeaderBar() {
         const img = document.createElement('img');
         img.src = relic.image;
         img.className = 'relic-icon';
-        img.title = `${relic.name}\n${relic.desc}`;
-        img.addEventListener('click', () => showItemDetailModal(relic, 'relic'));
+        img.title = `${relic.name}\n${relic.desc.replaceAll('<br>', '')}`;
+        img.addEventListener('click', () => openItemDetail(relic, 'relic'));
         img.classList.add('rl-js-style-1');
         headerRelicsList.appendChild(img);
       }
     });
   }
-}
-
-/** 選べるレリックを、図鑑と同じカードの形で作る */
-function createRelicCard(relic) {
-  const el = document.createElement('div');
-  el.className = 'battle-card comp-relic-card';
-  el.innerHTML = `
-    <div class="card-cost comp-relic-badge">宝</div>
-    <div class="card-image-wrap"><img src="${relic.image}" alt="" /></div>
-    <div class="card-name">${relic.name}</div>
-    <div class="card-desc">${relic.desc}</div>
-  `;
-  return el;
 }
 
 // --- 7. 王様遇遇レリックイベント (Floor 0) ---
@@ -881,7 +755,7 @@ function showKingEvent() {
 
   picks.forEach((relicId) => {
     const relic = RELIC_DB[relicId];
-    const el = createRelicCard(relic);
+    const el = createObjectCard('relic', relic);
     el.addEventListener('click', () => {
       showGameConfirm(
         'レリック選択',
@@ -920,7 +794,7 @@ const CLASS_INFO = {
   yuusya: { hp: 20, mp: 10, effect: '開始時に王様からレリックを2つ貰える' },
   kenshi: { hp: 20, mp: 8, effect: '毎ターン開始時にHPが1回復する' },
   mahoutsukai: { hp: 15, mp: 10, effect: '毎ターン開始時にMPが1回復する' },
-  butouka: { hp: 15, mp: 6, effect: '毎ターンの行動回数が+1' },
+  butouka: { hp: 16, mp: 7, effect: '毎ターンの行動回数が+1' },
 };
 const CLASS_NAMES = {
   yuusya: '勇者',
@@ -1985,7 +1859,7 @@ function renderShop() {
         div.appendChild(boughtText);
       } else {
         btn.addEventListener('click', () => {
-          showItemDetailModal(item, 'item');
+          openItemDetail(item, 'item');
         });
         const basePrice = item.price || 20;
         const price = hasBlackCard ? Math.floor(basePrice * 0.5) : basePrice;
@@ -2057,7 +1931,7 @@ function renderShop() {
         div.appendChild(soldBtn);
       } else {
         btn.addEventListener('click', () => {
-          showItemDetailModal(relic, 'relic');
+          openItemDetail(relic, 'relic');
         });
         const basePrice = 40;
         const price = hasBlackCard ? Math.floor(basePrice * 0.5) : basePrice;
@@ -2117,7 +1991,7 @@ function renderShop() {
       divB.appendChild(soldBtnB);
     } else {
       btnB.addEventListener('click', () => {
-        showItemDetailModal(blackCard, 'relic');
+        openItemDetail(blackCard, 'relic');
       });
       const priceB = 200;
       const buyBtnB = document.createElement('button');
@@ -2411,7 +2285,7 @@ function renderRelicsAndItems() {
       if (footerPlayerItemsEl) {
         const btnF = document.createElement('button');
         btnF.className = 'btn-item';
-        btnF.title = `${item.name}: ${item.desc}`;
+        btnF.title = `${item.name}: ${item.desc.replaceAll('<br>', '')}`;
         const battleLayout = document.querySelector('.battle-layout');
         const inBattle = battleLayout && battleLayout.style.display !== 'none';
         const canClick = inBattle && !itemState.used && isPlayerTurn && !isGameOver;
@@ -2755,7 +2629,8 @@ function buildCardMainText(card) {
   } else if (card.buffDown) {
     return `${fmt(card.buffDown, base.buffDown)}ターン 能降`;
   }
-  return card.desc || '';
+  // 回数の制限は追加効果の行に出すので、本文からは外す
+  return (card.desc || '').replace('(戦闘中1回のみ使用可能)', '').trim();
 }
 
 function buildCardSubTexts(card) {
@@ -2766,6 +2641,7 @@ function buildCardSubTexts(card) {
   const lines = [];
   if (card.poison) lines.push(`毒${fmt(card.poison, base.poison)}付与`);
   if (card.paralyze) lines.push('30%で麻痺');
+  if (baseId === 'steal') lines.push(`${STEAL_GOLD}G盗む`);
   if (card.oncePerBattle) lines.push('1戦闘1回のみ');
   return lines;
 }
@@ -2777,6 +2653,7 @@ const VICTORY_HEAL = 2; // 勝つたびに回復するHPとMP
 const PARALYZE_CHANCE = 0.3; // 雷撃で麻痺させる確率
 const DAZZLE_MISS_CHANCE = 0.5; // 幻惑のとき、物理カードが外れる確率
 const ENEMY_HEAL = 3; // 敵の「快癒」で回復するHP
+const STEAL_GOLD = 5; // 敵の「盗む」で失うゴールド
 const MAOU_METEOR_DAMAGE = 4; // 魔王の「流星群+」の1回分
 
 // --- 15. バトルシステム & ダメージ計算 ---
@@ -2855,6 +2732,8 @@ function setEnemyIntent() {
       hits: 2,
       desc: '連撃',
     };
+  } else if (chosen === '盗む') {
+    enemy.intent = { type: 'steal', damage: dmg, desc: '盗む' };
   } else if (chosen === 'smite' || chosen === '強撃') {
     enemy.intent = { type: 'attack', damage: dmg + 2, desc: '強撃' };
   } else if (chosen === 'paralyze' || chosen === '麻痺') {
@@ -3177,6 +3056,7 @@ function enemyTurn() {
       buff_up: 'buff_up',
       buff_down: 'buff_down',
       rush: 'rush',
+      steal: 'steal',
       ankoku_ken: 'ankoku_ken',
       daikaisho: 'daikaisho',
       drain: 'drain',
@@ -3193,6 +3073,7 @@ function enemyTurn() {
       const playerHpBefore = player.hp;
       const enemyHpBefore = enemy.hp;
       const defenseChange = getDefenseChange();
+      let stolenGold = 0;
 
       if (enemy.intent.type === 'ankoku_ken') {
         playSE('boss_attack');
@@ -3295,11 +3176,22 @@ function enemyTurn() {
           player.hp = Math.max(0, player.hp - calculatedDmg);
           logMessage('プレイヤーに ' + calculatedDmg + ' のダメージ！', 'log-damage');
         }
+        if (enemy.intent.type === 'steal') {
+          stolenGold = Math.min(player.gold, STEAL_GOLD);
+          player.gold -= stolenGold;
+          logMessage(
+            stolenGold > 0
+              ? `${enemy.name} に ${stolenGold}G 盗まれた！`
+              : '盗まれるゴールドがなかった。',
+            'log-damage',
+          );
+        }
       }
       showEnemyImpact(enemy.intent, {
         damage: playerHpBefore - player.hp,
         heal: enemy.hp - enemyHpBefore,
         defenseChange,
+        stolenGold,
       });
       if (player.hp <= 0) {
         handleGameOver();
@@ -3823,7 +3715,7 @@ function showBossRelicReward() {
   const picks = unownedRelics.slice(0, 3);
   picks.forEach((relicId) => {
     const relic = RELIC_DB[relicId];
-    const el = createRelicCard(relic);
+    const el = createObjectCard('relic', relic);
     el.addEventListener('click', () => {
       addRelic(relicId);
       logMessage(`ボス報酬：レリック「${relic.name}」を獲得！`, 'log-system');
@@ -4573,6 +4465,14 @@ function showEnemySkillCardModal(intent) {
       desc: 'プレイヤーを麻痺状態にする',
       color: 'yellow',
     },
+    steal: {
+      name: '盗む',
+      category: 'physical',
+      type: 'attack',
+      element: 'none',
+      desc: `プレイヤーに ${intent.damage} ダメージを与え、ゴールドを ${STEAL_GOLD} 盗む`,
+      color: 'yellow',
+    },
     poison: {
       name: '毒計',
       category: 'special',
@@ -4632,4 +4532,4 @@ function showEnemySkillCardModal(intent) {
 // ===================================================
 // 図鑑（カード・アイテム・レリック・モンスター）初期化
 // ===================================================
-initCompendium(makeCardEl, showCardDetailModal, showItemDetailModal);
+initCompendium(makeCardEl, showCardDetailModal);

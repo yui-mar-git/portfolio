@@ -269,6 +269,20 @@ export const CARD_DB: Record<string, Card> = {
     flavor: '静寂の結界を張り、詠唱を完全遮断する。',
   },
 
+  // 敵だけが使う技。図鑑に載せるためのもので、報酬や店には出ない
+  steal: {
+    id: 'steal',
+    name: '盗む',
+    type: 'attack',
+    category: 'physical',
+    cost: 0,
+    value: 1,
+    desc: '1 ダメージを与え、<br>ゴールドを 5 盗む',
+    color: 'yellow',
+    element: 'none',
+    flavor: '光る物には目がない。戦いのさなかでも抜け目なし。',
+  },
+
   // ===================================================
   // 5. 特殊カード (Special)
   // ===================================================

@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 145">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 176">
 <defs>
     <linearGradient id="window" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
   </defs>
-  <path d="M5 5H85V58H5Z" fill="url(#window)"/>
-  <path d="M5 58H85V76H5Z" fill="#05070f" fill-opacity=".88"/>
-  <path d="M5 58.5H85M5 75.5H85" stroke="#fff" stroke-opacity=".35"/>
-  <path d="M5 76H85V140H5Z" fill="#05070f" fill-opacity=".45"/>
-  <g transform="translate(14.00 78.19) scale(0.3209)" fill="#f8fafc" color="#f8fafc" fill-rule="evenodd" opacity=".07">
+  <path d="M7 7H119V66H7Z" fill="url(#window)"/>
+  <path d="M7 66H119V88H7Z" fill="#05070f" fill-opacity=".88"/>
+  <path d="M7 66.5H119M7 87.5H119" stroke="#fff" stroke-opacity=".35"/>
+  <path d="M7 88H119V169H7Z" fill="#05070f" fill-opacity=".45"/>
+  <g transform="translate(24.00 89.24) scale(0.4037)" fill="#f8fafc" color="#f8fafc" fill-rule="evenodd" opacity=".07">
   <path d="M24.3 34.5C38 29.2 53 26.2 64 26.2C76.5 26.2 84.1 32.2 84.1 38.7C84.1 44.6 77.2 48.5 67.2 48.5C55.5 48.5 39.5 42.5 24.3 34.5ZM89.5 108.1A39.6 39.6 0 1 0 82.9 119.8L80.4 109.5A31.9 31.9 0 1 1 81.1 108.1ZM168.9 34.5C155.2 29.2 140.2 26.2 129.2 26.2C116.7 26.2 109.1 32.2 109.1 38.7C109.1 44.6 116 48.5 126 48.5C137.7 48.5 153.7 42.5 168.9 34.5ZM103.7 108.1A39.6 39.6 0 1 1 110.3 119.8L112.8 109.5A31.9 31.9 0 1 0 112.1 108.1ZM32.4 94.7a19.8 19.8 0 1 0 39.6 0a19.8 19.8 0 1 0 -39.6 0ZM42.5 94.7a9.8 9.8 0 1 0 19.5 0a9.8 9.8 0 1 0 -19.5 0ZM121.2 94.7a19.8 19.8 0 1 0 39.6 0a19.8 19.8 0 1 0 -39.6 0ZM131.2 94.7a9.8 9.8 0 1 0 19.5 0a9.8 9.8 0 1 0 -19.5 0ZM84.1 112.1H109.1L100.7 156.9A5.3 5.3 0 1 1 92.5 156.9ZM94.6 160.4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM93.3 113.9L95.9 150.6A0.8 0.8 0 0 1 94.3 150.8L91.7 114.1A0.8 0.8 0 0 1 93.3 113.9ZM101.5 114.1L98.9 150.8A0.8 0.8 0 0 1 97.3 150.6L99.9 113.9A0.8 0.8 0 0 1 101.5 114.1Z"/>
   <path d="M4.9 78.2 16 86.1M91 86.3 96.6 83.6 102.2 86.3M188.3 78.2 177.2 86.1" fill="none" stroke="currentColor" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <path fill="#08090d" fill-rule="evenodd" d="M9 0H81A9 9 0 0 1 90 9V136A9 9 0 0 1 81 145H9A9 9 0 0 1 0 136V9A9 9 0 0 1 9 0ZM9 3A6 6 0 0 0 3 9V136A6 6 0 0 0 9 142H81A6 6 0 0 0 87 136V9A6 6 0 0 0 81 3Z"/>
+  <path fill="#08090d" fill-rule="evenodd" d="M12 0H114A12 12 0 0 1 126 12V164A12 12 0 0 1 114 176H12A12 12 0 0 1 0 164V12A12 12 0 0 1 12 0ZM12 4H114A8 8 0 0 1 122 12V164A8 8 0 0 1 114 172H12A8 8 0 0 1 4 164V12A8 8 0 0 1 12 4Z"/>
 </svg>

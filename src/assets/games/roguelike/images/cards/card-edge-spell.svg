@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 145">
-<path fill-rule="evenodd" d="M9 3A6 6 0 0 0 3 9V136A6 6 0 0 0 9 142H81A6 6 0 0 0 87 136V9A6 6 0 0 0 81 3ZM9 5.5A3.5 3.5 0 0 0 5.5 9V136A3.5 3.5 0 0 0 9 139.5H81A3.5 3.5 0 0 0 84.5 136V9A3.5 3.5 0 0 0 81 5.5Z"/>
-  <path d="M5 130A10 10 0 0 1 15 140H5Z"/>
-  <path transform="matrix(-1 0 0 1 90 0)" d="M5 130A10 10 0 0 1 15 140H5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 176">
+<path fill-rule="evenodd" d="M12 4H114A8 8 0 0 1 122 12V164A8 8 0 0 1 114 172H12A8 8 0 0 1 4 164V12A8 8 0 0 1 12 4ZM12.5 7.5H113.5A5 5 0 0 1 118.5 12.5V163.5A5 5 0 0 1 113.5 168.5H12.5A5 5 0 0 1 7.5 163.5V12.5A5 5 0 0 1 12.5 7.5Z"/>
+  <path d="M7 157A12 12 0 0 1 19 169H7Z"/>
+  <path transform="matrix(-1 0 0 1 126 0)" d="M7 157A12 12 0 0 1 19 169H7Z"/>
 </svg>
