@@ -1,5 +1,5 @@
 ---
-import SiteLogo from '@/assets/icons/site-logo.svg';
+import SiteLogo from '@/assets/icons/site-logo-wordmark.svg';
 import { homeUrl, navLinks } from '@/lib/navigation';
 
 interface Props {
@@ -14,9 +14,8 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
 <header>
   <div class="container header-container">
     <div class="logo">
-      <a href={homeUrl} class="logo-link">
-        <SiteLogo class="logo-mark" aria-hidden="true" />
-        My Portfolio.
+      <a href={homeUrl} class="logo-link" aria-label="My Portfolio.">
+        <SiteLogo class="logo-image" aria-hidden="true" />
       </a>
     </div>
     <button class="hamburger" id="hamburger" aria-label="メニューを開く" aria-expanded="false">
@@ -158,28 +157,25 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     padding: 1.5rem 2rem;
   }
 
+  /* 絵と文字を1枚の画像にして、どの幅でも途中で改行されないようにする */
   .logo {
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    min-width: 0;
   }
 
   .logo-link {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    white-space: nowrap;
   }
 
-  .logo-mark {
+  .logo-image {
     width: auto;
-    height: 1.5em;
+    max-width: 100%;
+    height: 1.8rem;
   }
 
   nav ul {
     list-style: none;
     display: flex;
-    gap: 2rem;
+    gap: clamp(0.8rem, 2.2vw, 2rem);
   }
 
   nav a {
@@ -188,6 +184,7 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     min-height: 44px;
     color: var(--text-main);
     font-weight: 600;
+    white-space: nowrap;
   }
 
   nav a:hover,
@@ -286,12 +283,10 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     .logo {
       flex: 1;
       order: 1;
-      font-size: clamp(1rem, 4.8vw, 1.25rem);
     }
 
     .logo-link {
       justify-content: center;
-      gap: 0.25rem;
     }
 
     .header-actions {
@@ -346,13 +341,6 @@ const currentActiveId = activeId === 'thanks' ? 'contact' : activeId;
     to {
       opacity: 1;
       transform: translateY(0);
-    }
-  }
-
-  /* 左右のボタンと同じ段に収まらない幅では、名前だけを出す */
-  @media (width <= 340px) {
-    .logo-mark {
-      display: none;
     }
   }
 </style>
