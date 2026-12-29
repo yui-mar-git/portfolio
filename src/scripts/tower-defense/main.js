@@ -9,6 +9,8 @@ import { bindModalButton, closeModal, openModal } from '../common/game-modals.js
 import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import { calculateUnitStats } from '../../data/tower-defense/units';
 import { STAGE_CONFIGS, STAGE_ENEMY_BUFF } from '../../data/tower-defense/stages';
+import { CLOUD_KEYS, SCENERY_COLORS, SCENERY_IMAGES } from '../../data/common/scenery';
+import imgBaseTower from '../../assets/games/tower-defense/images/base-tower.svg?url&no-inline';
 
 const STORAGE_KEY = 'td_save_data';
 let saveData = {
@@ -260,6 +262,43 @@ window.setBGMVolume = function (vol) {
 
 let activeStage = 1;
 
+/** ユニットの足元と、空と地面の境目の高さ */
+const BASE_GROUND_Y = 380;
+const HORIZON_Y = 330;
+/** 塔の左端。左の4分の1を画面の外に出し、門の中心をユニットの出てくる位置に合わせる */
+const BASE_TOWER_X = -50;
+
+/** ステージごとの時間帯（昼・夕・夜） */
+const STAGE_SCENES = {
+  1: {
+    skyColor: '#8fc3d9',
+    groundColor: 0x5c9660,
+    towerTint: 0xffffff,
+    colors: SCENERY_COLORS.day,
+    light: { key: 'sunHigh', x: 610, y: 125 },
+  },
+  2: {
+    skyColor: '#d9946f',
+    groundColor: 0x80694a,
+    towerTint: 0xffe2cc,
+    colors: SCENERY_COLORS.evening,
+    light: { key: 'sunSetting', x: 440, y: 262 },
+  },
+  3: {
+    skyColor: '#2f3b66',
+    groundColor: 0x3c5048,
+    towerTint: 0xb4bfe0,
+    colors: SCENERY_COLORS.night,
+    light: { key: 'moon', x: 610, y: 130 },
+    hasStars: true,
+  },
+};
+
+const CLOUD_COUNT = 5;
+/** 雲の高さの範囲と、1秒に進む距離の範囲 */
+const CLOUD_Y = [80, 190];
+const CLOUD_SPEED = [6, 20];
+
 import imgUnitSword from '../../assets/games/tower-defense/images/unit/figure_rpg_character_yuusya.png';
 import imgUnitShield from '../../assets/games/tower-defense/images/unit/figure_rpg_character_kenshi.png';
 import imgUnitMage from '../../assets/games/tower-defense/images/unit/figure_rpg_character_mahoutsukai.png';
@@ -300,52 +339,25 @@ class MainScene extends Phaser.Scene {
     this.load.image('enemy_goblin', imgEnemyGoblin.src);
     this.load.image('enemy_ogre', imgEnemyOgre.src);
     this.load.image('enemy_orc', imgEnemyOrc.src);
+
+    this.load.svg('base_tower', imgBaseTower);
+    Object.entries(SCENERY_IMAGES).forEach(([key, url]) => this.load.svg(key, url));
   }
 
   create() {
-    let skyColor = '#87CEEB';
-    let groundColor = 0x228b22;
-
-    if (activeStage === 2) {
-      skyColor = '#FF7F50'; // 夕方（コーラル）
-      groundColor = 0x6b5e2f; // 夕日に照らされた地面
-    } else if (activeStage === 3) {
-      skyColor = '#191970'; // 夜（ミッドナイトブルー）
-      groundColor = 0x1a2a1a; // 暗い地面
-    }
-
+    const { skyColor, groundColor } = STAGE_SCENES[activeStage];
     this.cameras.main.setBackgroundColor(skyColor);
 
     // Y shifted up by 50px (515 -> 465). Height increased so the ground still hits the bottom edge (600+).
     const ground = this.add.rectangle(400, 465, 800, 270, groundColor);
     ground.setDepth(1);
 
-    // 簡易的な拠点のグラフィック（塔と入り口）
-    const towerColor = 0x8b4513; // 茶色
-    const towerLineColor = 0x4a2511;
+    this.createScenery();
 
-    // 塔本体 (Y: 430 -> 380)
-    const baseTower = this.add.rectangle(0, 380, 90, 240, towerColor);
+    const baseTower = this.add.image(BASE_TOWER_X, BASE_GROUND_Y, 'base_tower');
     baseTower.setOrigin(0, 1);
-    baseTower.setStrokeStyle(2, towerLineColor);
+    baseTower.setTint(STAGE_SCENES[activeStage].towerTint);
     baseTower.setDepth(3);
-
-    // せり出し部分（バルコニー状） (Y: 190 -> 140)
-    const baseOverhang = this.add.rectangle(0, 140, 110, 20, towerColor);
-    baseOverhang.setOrigin(0, 1);
-    baseOverhang.setStrokeStyle(2, towerLineColor);
-    baseOverhang.setDepth(3);
-
-    // 塔頭（塔本体と同じ幅） (Y: 170 -> 120)
-    const baseTop = this.add.rectangle(0, 120, 90, 40, towerColor);
-    baseTop.setOrigin(0, 1);
-    baseTop.setStrokeStyle(2, towerLineColor);
-    baseTop.setDepth(3);
-
-    // 入り口 (Y: 430 -> 380)
-    const baseEntrance = this.add.rectangle(50, 380, 50, 70, 0x111111);
-    baseEntrance.setOrigin(0.5, 1);
-    baseEntrance.setDepth(3);
 
     // Generate projectile texture if not exists
     if (!this.textures.exists('magic_orb')) {
@@ -506,7 +518,53 @@ class MainScene extends Phaser.Scene {
     }
   }
 
+  /** 奥から順に、星・太陽や月・雲・山・丘・木を重ねる。どれも地面（重なり順 1）より奥に置く */
+  createScenery() {
+    const { colors, light, hasStars } = STAGE_SCENES[activeStage];
+
+    if (hasStars) this.add.image(0, 60, 'stars').setOrigin(0, 0).setDepth(0.1);
+    this.add.image(light.x, light.y, light.key).setDepth(0.2);
+
+    this.clouds = Array.from({ length: CLOUD_COUNT }, () => {
+      const cloud = this.add.image(0, 0, CLOUD_KEYS[0]).setOrigin(0, 0.5).setDepth(0.3);
+      cloud.setTint(colors.cloud);
+      this.resetCloud(cloud, Phaser.Math.Between(0, this.scale.width));
+      return cloud;
+    });
+
+    [
+      ['mountains', colors.mountains],
+      ['hills', colors.hills],
+      ['trees', colors.trees],
+    ].forEach(([key, tint], index) => {
+      this.add
+        .image(0, HORIZON_Y + 1, key)
+        .setOrigin(0, 1)
+        .setTint(tint)
+        .setDepth(0.4 + index / 10);
+    });
+  }
+
+  resetCloud(cloud, x) {
+    cloud.setTexture(Phaser.Utils.Array.GetRandom(CLOUD_KEYS));
+    cloud.setScale(Phaser.Math.FloatBetween(0.6, 1.1));
+    cloud.setAlpha(Phaser.Math.FloatBetween(0.55, 0.85));
+    cloud.setPosition(x, Phaser.Math.Between(...CLOUD_Y));
+    cloud.speed = Phaser.Math.Between(...CLOUD_SPEED);
+  }
+
+  /** 雲を右から左へ流し、左に出たら形と速さを変えて右から出し直す */
+  updateClouds(delta) {
+    this.clouds.forEach((cloud) => {
+      cloud.x -= (cloud.speed * delta) / 1000;
+      if (cloud.x + cloud.displayWidth < 0) {
+        this.resetCloud(cloud, this.scale.width + Phaser.Math.Between(0, 120));
+      }
+    });
+  }
+
   update(time, delta) {
+    this.updateClouds(delta);
     if (this.isGameOver) return;
 
     // update の time は早送りしても進み方が変わらないため、攻撃の間隔は早送りの分も進めた時間で測る

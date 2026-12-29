@@ -12,6 +12,7 @@ import bgmAchieve from '../../assets/games/run-action/audio/bgm/maou_game_town16
 import { RUN_ACHIEVEMENTS } from '../../data/run-action/achievements';
 import { ITEM_DB } from '../../data/run-action/items';
 import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
+import { createScenery } from './scenery.js';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import {
@@ -244,22 +245,13 @@ import {
   let obstacles = [];
   let enemies = [];
   let coins = [];
-  let clouds = [];
+  const scenery = createScenery();
   let goalFlag = null;
   let nextBlockX = 0;
   let lastSpawnX = 0;
   let blockSpawnCount = 0;
   const blockWidth = 60;
   const blockHeight = 40;
-
-  function drawRoundedRect(ctx, x, y, width, height) {
-    const r = height / 2;
-    ctx.beginPath();
-    ctx.arc(x + r, y + r, r, Math.PI * 0.5, Math.PI * 1.5);
-    ctx.arc(x + width - r, y + r, r, Math.PI * 1.5, Math.PI * 0.5);
-    ctx.closePath();
-    ctx.fill();
-  }
 
   function checkCollision(r1, r2, insetX = 4, insetY = 3) {
     const box1 = {
@@ -446,13 +438,7 @@ import {
       }
     }
 
-    for (let i = 0; i < clouds.length; i++) {
-      clouds[i].x -= scrollSpeed * 1.2;
-      if (clouds[i].x + clouds[i].width < 0) {
-        clouds[i].x = canvas.width + Math.random() * 100;
-        clouds[i].y = Math.random() * (canvas.height / 3);
-      }
-    }
+    scenery.update(scrollSpeed, canvas.width);
 
     // 地面当たり判定
     player.onGround = false;
@@ -980,12 +966,8 @@ import {
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 1. Draw Clouds
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    for (const c of clouds) {
-      drawRoundedRect(ctx, c.x, c.y, c.width, c.height);
-      drawRoundedRect(ctx, c.x + c.width * 0.1, c.y - c.height * 0.4, c.width * 0.8, c.height * 0.8);
-    }
+    // 1. Draw Scenery
+    scenery.draw(ctx, canvas.width, canvas.height - blockHeight);
 
     // 2. Draw Blocks (Ground)
     for (const block of blocks) {
@@ -1246,15 +1228,7 @@ import {
     enemies = [];
     coins = [];
 
-    clouds = [];
-    for (let i = 0; i < 4; i++) {
-      clouds.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * (canvas.height / 3),
-        width: 80 + Math.random() * 60,
-        height: 25 + Math.random() * 10,
-      });
-    }
+    scenery.reset(canvas.width);
 
     if (mode === 'stage') {
       initStageMap(stageId);
@@ -1794,15 +1768,7 @@ import {
       });
     }
 
-    clouds = [];
-    for (let i = 0; i < 4; i++) {
-      clouds.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * (canvas.height / 3),
-        width: 80 + Math.random() * 60,
-        height: 25 + Math.random() * 10,
-      });
-    }
+    scenery.reset(canvas.width);
   }
 
   initWorld();
