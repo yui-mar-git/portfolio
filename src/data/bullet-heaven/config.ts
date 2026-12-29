@@ -1,5 +1,5 @@
-export const VIEW_WIDTH = 480;
-export const VIEW_HEIGHT = 720;
+export const VIEW_WIDTH = 800;
+export const VIEW_HEIGHT = 600;
 
 /** ボスが出るまでの秒数。1回の長さを変えるときは、ここと WAVES を直す */
 export const BOSS_TIME = 300;
@@ -21,11 +21,11 @@ interface EnemyConfig {
 }
 
 export const ENEMIES: Record<EnemyType, EnemyConfig> = {
-  round: { radius: 13, hp: 10, speed: 46, damage: 7, exp: 1, color: '#5ed3a4' },
-  quick: { radius: 10, hp: 7, speed: 84, damage: 5, exp: 1, color: '#ffb84d' },
-  heavy: { radius: 21, hp: 60, speed: 34, damage: 13, exp: 4, color: '#9b7bea' },
-  shooter: { radius: 15, hp: 24, speed: 40, damage: 8, exp: 3, color: '#f0719a' },
-  boss: { radius: 46, hp: 5000, speed: 52, damage: 22, exp: 0, color: '#e2574c' },
+  round: { radius: 13, hp: 10, speed: 46, damage: 7, exp: 1, color: '#a855f7' },
+  quick: { radius: 10, hp: 7, speed: 84, damage: 5, exp: 1, color: '#22c55e' },
+  heavy: { radius: 21, hp: 60, speed: 34, damage: 13, exp: 4, color: '#f97316' },
+  shooter: { radius: 15, hp: 24, speed: 40, damage: 8, exp: 3, color: '#ef4444' },
+  boss: { radius: 46, hp: 4200, speed: 52, damage: 22, exp: 0, color: '#ef4444' },
 };
 
 export const ENEMY_BULLET = { radius: 6, speed: 125, damage: 9, life: 5 };
@@ -42,13 +42,15 @@ export const WAVES: Wave[] = [
   { from: 0, target: 14, weights: { round: 1 } },
   { from: 30, target: 35, weights: { round: 4, quick: 1 } },
   { from: 75, target: 80, weights: { round: 5, quick: 2, heavy: 0.4 } },
-  { from: 130, target: 140, weights: { round: 5, quick: 3, heavy: 0.8, shooter: 0.4 } },
-  { from: 190, target: 230, weights: { round: 6, quick: 3, heavy: 1.2, shooter: 0.5 } },
-  { from: 250, target: 340, weights: { round: 6, quick: 4, heavy: 1.6, shooter: 0.6 } },
+  { from: 130, target: 180, weights: { round: 5, quick: 3, heavy: 0.8, shooter: 0.8 } },
+  { from: 190, target: 290, weights: { round: 6, quick: 3, heavy: 1.4, shooter: 1 } },
+  { from: 250, target: 380, weights: { round: 6, quick: 4, heavy: 1.6, shooter: 1 } },
+  // ボス戦は、弾をよける余地を残すために減らす
+  { from: BOSS_TIME, target: 230, weights: { round: 6, quick: 3, heavy: 1 } },
 ];
 
 /** 敵の体力の倍率。時間とともに上がる */
-export const enemyHpScale = (time: number) => 1 + time / 190 + Math.max(0, time - BOSS_TIME) / 45;
+export const enemyHpScale = (time: number) => 1 + time / 140 + Math.max(0, time - BOSS_TIME) / 45;
 
 export const expForLevel = (level: number) => Math.round(3 + level * 2 + level ** 1.6 * 0.4);
 
@@ -87,11 +89,11 @@ export const BURST_LEVELS = [
 ];
 
 export const LANCE_LEVELS = [
-  { interval: 1.5, count: 1, damage: 18, pierce: 6 },
-  { interval: 1.3, count: 1, damage: 26, pierce: 8 },
-  { interval: 1.2, count: 2, damage: 28, pierce: 9 },
-  { interval: 1.05, count: 2, damage: 38, pierce: 12 },
-  { interval: 0.8, count: 3, damage: 46, pierce: 16 },
+  { interval: 1.3, count: 1, damage: 22, pierce: 7 },
+  { interval: 1.2, count: 2, damage: 24, pierce: 8 },
+  { interval: 1.05, count: 2, damage: 32, pierce: 10 },
+  { interval: 0.95, count: 3, damage: 38, pierce: 12 },
+  { interval: 0.75, count: 3, damage: 50, pierce: 16 },
 ];
 
 export const upgradeIds = [
@@ -161,8 +163,8 @@ export const UPGRADES: Record<UpgradeId, UpgradeText> = {
   speed: {
     name: '足の速さ',
     kind: '能力',
-    first: '動く速さが8%上がる',
-    next: '動く速さが、さらに8%上がる',
+    first: '動く速さが10%上がる',
+    next: '動く速さが、さらに10%上がる',
   },
   vitality: {
     name: '体力',
@@ -173,7 +175,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeText> = {
   magnet: {
     name: '引き寄せ',
     kind: '能力',
-    first: '経験値を集める範囲が35%広がる',
-    next: '経験値を集める範囲が、さらに35%広がる',
+    first: '経験値を集める範囲が12%広がる',
+    next: '経験値を集める範囲が、さらに12%広がる',
   },
 };

@@ -1,12 +1,12 @@
 import {
   ENEMIES,
   ENEMY_BULLET,
-  PLAYER,
   VIEW_HEIGHT,
   VIEW_WIDTH,
   enemyTypes,
 } from '../../data/bullet-heaven/config';
-import { BULLET_LANCE, GEM_HEAL } from './engine';
+import { BULLET_BURST, GEM_HEAL } from './engine';
+import type { EnemyType } from '../../data/bullet-heaven/config';
 import type { Engine } from './engine';
 
 export interface Stick {
@@ -15,11 +15,13 @@ export interface Stick {
   originY: number;
   x: number;
   y: number;
+  range: number;
 }
 
-const SQUASH_FRAMES = 6;
-const TILE = 96;
-const PLAYER_COLOR = '#fff6e0';
+const WALK_FRAMES = 2;
+const TILE = 256;
+const BACKGROUND_COLOR = '#0b0f19';
+const CYAN = '#00f2fe';
 
 interface Sprite {
   image: HTMLCanvasElement;
@@ -41,7 +43,7 @@ export class Renderer {
   private enemyBulletSprite!: Sprite;
   private gemSprites: Sprite[] = [];
   private healSprite!: Sprite;
-  private background!: Sprite;
+  private starLayers: Sprite[] = [];
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -70,106 +72,113 @@ export class Renderer {
     return { image, size };
   }
 
+  // 自機・敵・弾・回復の形と色は、レトロシューティング（createGameTextures）にそろえている
   private createSprites() {
     this.enemySprites = enemyTypes.map((type) =>
-      Array.from({ length: SQUASH_FRAMES }, (_, frame) => {
-        const squash = Math.sin((frame / SQUASH_FRAMES) * Math.PI * 2) * 0.09;
-        return this.blob(ENEMIES[type].radius, ENEMIES[type].color, squash, type === 'boss');
-      }),
+      Array.from({ length: WALK_FRAMES }, (_, frame) =>
+        this.enemy(type, ENEMIES[type].color, frame),
+      ),
     );
     // 真っ白にすると、大群に当てたときに画面がちらつくため、元の色を明るくするだけにする
     this.flashSprites = enemyTypes.map((type) =>
-      this.blob(
-        ENEMIES[type].radius,
-        `color-mix(in srgb, ${ENEMIES[type].color}, white 45%)`,
-        0.06,
-      ),
+      this.enemy(type, `color-mix(in srgb, ${ENEMIES[type].color}, white 50%)`, 0),
     );
-    this.playerSprite = this.sprite(48, (c) => {
-      circle(c, 0, 0, PLAYER.radius + 2, '#2b3a67');
-      circle(c, 0, 0, PLAYER.radius, PLAYER_COLOR);
-      c.fillStyle = '#ff7a59';
-      c.fillRect(-PLAYER.radius + 1, 4, PLAYER.radius * 2 - 2, 4);
-      circle(c, -4, -2, 1.8, '#2b3a67');
-      circle(c, 4, -2, 1.8, '#2b3a67');
+    this.playerSprite = this.sprite(44, (c) => {
+      c.scale(0.8, 0.8);
+      c.translate(-22, -24);
+      polygon(c, '#ff8c00', [17, 36, 27, 36, 22, 48]);
+      polygon(c, '#ffeb3b', [19, 36, 25, 36, 22, 44]);
+      polygon(c, '#00d2ff', [22, 2, 42, 32, 32, 34, 22, 38, 12, 34, 2, 32]);
+      polygon(c, '#ffffff', [22, 6, 30, 28, 14, 28]);
+      circle(c, 22, 18, 5, CYAN);
     });
     this.bulletSprites = [
-      this.glow(6, '#7fe3ff'),
-      this.glow(5, '#ffe27a'),
-      this.sprite(40, (c) => {
-        c.fillStyle = '#b7f5d2';
-        c.beginPath();
-        c.moveTo(18, 0);
-        c.lineTo(-6, 6);
-        c.lineTo(-14, 0);
-        c.lineTo(-6, -6);
-        c.fill();
+      this.laser(16, 5, CYAN),
+      this.sprite(12, (c) => {
+        circle(c, 0, 0, 5, '#ffd700');
+        circle(c, 0, 0, 2.5, '#ffffff');
       }),
+      this.laser(34, 8, '#22c55e'),
     ];
-    this.orbitSprite = this.glow(9, '#c9b6ff');
-    this.enemyBulletSprite = this.sprite(20, (c) => {
-      circle(c, 0, 0, ENEMY_BULLET.radius + 2, '#ff3b3b');
-      circle(c, 0, 0, ENEMY_BULLET.radius - 2, '#ffffff');
+    this.orbitSprite = this.sprite(22, (c) => {
+      circle(c, 0, 0, 10, CYAN);
+      circle(c, 0, 0, 5, '#ffffff');
     });
-    this.gemSprites = [this.gem(4, '#6fd3ff'), this.gem(5.5, '#8ff0a4'), this.gem(7, '#ffd166')];
-    this.healSprite = this.sprite(24, (c) => {
-      circle(c, 0, 0, 10, '#ffffff');
-      c.fillStyle = '#e2574c';
-      c.fillRect(-2, -6, 4, 12);
-      c.fillRect(-6, -2, 12, 4);
+    this.enemyBulletSprite = this.sprite(16, (c) => {
+      circle(c, 0, 0, ENEMY_BULLET.radius, '#ef4444');
+      circle(c, 0, 0, ENEMY_BULLET.radius / 2, '#ffffff');
     });
-    this.background = this.sprite(TILE, (c) => {
-      c.fillStyle = '#1b2742';
-      c.fillRect(-TILE / 2, -TILE / 2, TILE, TILE);
-      circle(c, -24, -24, 2, '#2b3b60');
-      circle(c, 24, 24, 2, '#2b3b60');
-      circle(c, 22, -26, 7, '#1f2d4d');
+    this.gemSprites = [this.gem(4, '#00bfff'), this.gem(5.5, '#86efac'), this.gem(7, '#ffd700')];
+    this.healSprite = this.sprite(28, (c) => {
+      circle(c, 0, 0, 13, '#22c55e');
+      c.fillStyle = '#ffffff';
+      c.fillRect(-3, -8, 6, 16);
+      c.fillRect(-8, -3, 16, 6);
     });
+    this.starLayers = [this.stars(26, 2, 0.45), this.stars(9, 3, 0.8)];
   }
 
-  private blob(radius: number, color: string, squash: number, angry = false) {
-    return this.sprite(radius * 2.6, (c) => {
-      c.scale(1 + squash, 1 - squash);
-      c.fillStyle = color;
-      c.beginPath();
-      c.ellipse(0, 0, radius, radius * 0.94, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = 'rgb(255 255 255 / 35%)';
-      c.beginPath();
-      c.ellipse(-radius * 0.35, -radius * 0.45, radius * 0.28, radius * 0.16, -0.6, 0, Math.PI * 2);
-      c.fill();
-      for (const side of [-1, 1]) {
-        circle(c, side * radius * 0.34, 0, radius * 0.13, '#1b2742');
-        if (!angry) continue;
-        c.strokeStyle = '#1b2742';
-        c.lineWidth = 4;
+  private enemy(type: EnemyType, color: string, frame: number) {
+    const { radius } = ENEMIES[type];
+    const size = radius * 2.8;
+    if (type === 'shooter') {
+      return this.sprite(size, (c) => {
+        c.scale(size / 52, size / 52);
+        c.translate(-24, -13);
+        circle(c, 24, 10, 8, CYAN);
+        c.fillStyle = color;
         c.beginPath();
-        c.moveTo(side * radius * 0.55, -radius * 0.32);
-        c.lineTo(side * radius * 0.16, -radius * 0.18);
-        c.stroke();
-      }
+        c.ellipse(24, 16, 23, 7, 0, 0, Math.PI * 2);
+        c.fill();
+        for (const x of [12, 24, 36]) circle(c, x, 16, 3, frame === 0 ? '#ffeb3b' : '#ffffff');
+      });
+    }
+    const isCrab = type === 'quick';
+    return this.sprite(size, (c) => {
+      c.scale(size / 42, size / 42);
+      c.translate(-18, -16);
+      c.fillStyle = color;
+      const body = isCrab
+        ? [6, 0, 24, 24, 0, 8, 36, 10, 4, 18, 28, 8]
+        : [8, 0, 20, 24, 0, 6, 36, 12, 4, 18, 28, 8];
+      // 足（はさみ）の位置を1コマごとに変えて、歩いているように見せる
+      const limbs = isCrab
+        ? [0, frame * 5, 6, 8, 30, frame * 5, 6, 8]
+        : [2 + frame * 3, 26, 8, 6, 14, 26, 8, 6 - frame * 3, 26 - frame * 3, 26, 8, 6];
+      rects(c, [...body, ...limbs]);
+      const eyeY = isCrab ? 6 : 8;
+      c.fillStyle = '#ffffff';
+      rects(c, [8, eyeY, 6, 6, 22, eyeY, 6, 6]);
+      c.fillStyle = '#000000';
+      rects(c, [10, eyeY + 2, 3, 3, 24, eyeY + 2, 3, 3]);
     });
   }
 
-  private glow(radius: number, color: string) {
-    return this.sprite(radius * 3, (c) => {
-      c.globalAlpha = 0.35;
-      circle(c, 0, 0, radius * 1.4, color);
-      c.globalAlpha = 1;
-      circle(c, 0, 0, radius * 0.9, color);
-      circle(c, 0, 0, radius * 0.45, '#ffffff');
+  /** 右向きに描き、貼るときに進む向きへ回す */
+  private laser(length: number, width: number, color: string) {
+    return this.sprite(length + 4, (c) => {
+      c.fillStyle = color;
+      c.fillRect(-length / 2, -width / 2, length, width);
+      c.fillStyle = '#ffffff';
+      c.fillRect(-length / 2 + 2, -width / 4, length - 4, width / 2);
     });
   }
 
   private gem(size: number, color: string) {
     return this.sprite(size * 3, (c) => {
-      c.fillStyle = color;
-      c.beginPath();
-      c.moveTo(0, -size * 1.2);
-      c.lineTo(size, 0);
-      c.lineTo(0, size * 1.2);
-      c.lineTo(-size, 0);
-      c.fill();
+      polygon(c, color, [0, -size * 1.2, size, 0, 0, size * 1.2, -size, 0]);
+    });
+  }
+
+  private stars(count: number, size: number, alpha: number) {
+    return this.sprite(TILE, (c) => {
+      c.fillStyle = '#ffffff';
+      for (let i = 0; i < count; i++) {
+        c.globalAlpha = alpha * (0.4 + Math.random() * 0.6);
+        // 端にかかると継ぎ目で欠けるため、内側にだけ置く
+        const position = () => (Math.random() - 0.5) * (TILE - size * 2);
+        c.fillRect(position(), position(), size, size);
+      }
     });
   }
 
@@ -197,22 +206,35 @@ export class Renderer {
     this.context.drawImage(sprite.image, x - half, y - half, sprite.size, sprite.size);
   }
 
+  private pasteRotated(sprite: Sprite, x: number, y: number, angle: number) {
+    const { context: c } = this;
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.drawImage(sprite.image, -sprite.size / 2, -sprite.size / 2, sprite.size, sprite.size);
+    c.restore();
+  }
+
   private drawBackground(originX: number, originY: number) {
-    const startX = (((originX % TILE) + TILE) % TILE) - TILE;
-    const startY = (((originY % TILE) + TILE) % TILE) - TILE;
-    for (let y = startY; y < VIEW_HEIGHT; y += TILE) {
-      for (let x = startX; x < VIEW_WIDTH; x += TILE) {
-        // 継ぎ目に線が出ないよう、1px だけ重ねる
-        this.context.drawImage(this.background.image, x, y, TILE + 1, TILE + 1);
+    const { context: c } = this;
+    c.fillStyle = BACKGROUND_COLOR;
+    c.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+    this.starLayers.forEach((layer, i) => {
+      // 奥の星ほどゆっくり動かして、進んでいる感じを出す
+      const depth = i === 0 ? 0.5 : 1;
+      const startX = wrap(originX * depth) - TILE;
+      const startY = wrap(originY * depth) - TILE;
+      for (let y = startY; y < VIEW_HEIGHT; y += TILE) {
+        for (let x = startX; x < VIEW_WIDTH; x += TILE) c.drawImage(layer.image, x, y, TILE, TILE);
       }
-    }
+    });
   }
 
   private drawRipple({ ripple }: Engine, originX: number, originY: number) {
     if (!ripple.active) return;
     const { context: c } = this;
     c.globalAlpha = 1 - (ripple.radius / ripple.maxRadius) * 0.7;
-    c.strokeStyle = '#7fe3ff';
+    c.strokeStyle = CYAN;
     c.lineWidth = 6;
     c.beginPath();
     c.arc(ripple.x + originX, ripple.y + originY, ripple.radius, 0, Math.PI * 2);
@@ -234,7 +256,7 @@ export class Renderer {
   private drawEnemies({ enemies, time }: Engine, originX: number, originY: number) {
     const { x, y, type, flash, phase } = enemies.data;
     for (let i = 0; i < enemies.count; i++) {
-      const frame = Math.floor(time * 9 + phase[i]) % SQUASH_FRAMES;
+      const frame = Math.floor(time * 3 + phase[i]) % WALK_FRAMES;
       const sprite = flash[i] > 0 ? this.flashSprites[type[i]] : this.enemySprites[type[i]][frame];
       this.paste(sprite, x[i] + originX, y[i] + originY);
     }
@@ -246,14 +268,14 @@ export class Renderer {
     const x = VIEW_WIDTH / 2;
     const y = VIEW_HEIGHT / 2;
     c.globalAlpha = player.invincible > 0 ? 0.55 : 1;
-    this.paste(this.playerSprite, x, y);
+    this.pasteRotated(this.playerSprite, x, y, Math.atan2(player.dirY, player.dirX) + Math.PI / 2);
     c.globalAlpha = 1;
 
     c.fillStyle = '#0d1526';
-    c.fillRect(x - 20, y + 20, 40, 5);
+    c.fillRect(x - 20, y + 26, 40, 5);
     const rate = player.hp / player.maxHp;
-    c.fillStyle = rate > 0.35 ? '#5ed3a4' : '#ff6b5e';
-    c.fillRect(x - 19, y + 21, 38 * rate, 3);
+    c.fillStyle = rate > 0.35 ? '#22c55e' : '#ef4444';
+    c.fillRect(x - 19, y + 27, 38 * rate, 3);
 
     if (!orbitLevel) return;
     for (let n = 0; n < orbitLevel.count; n++) {
@@ -267,21 +289,13 @@ export class Renderer {
   }
 
   private drawBullets({ bullets }: Engine, originX: number, originY: number) {
-    const { context: c } = this;
     const b = bullets.data;
     for (let i = 0; i < bullets.count; i++) {
       const x = b.x[i] + originX;
       const y = b.y[i] + originY;
       const sprite = this.bulletSprites[b.kind[i]];
-      if (b.kind[i] !== BULLET_LANCE) {
-        this.paste(sprite, x, y);
-        continue;
-      }
-      c.save();
-      c.translate(x, y);
-      c.rotate(Math.atan2(b.vy[i], b.vx[i]));
-      c.drawImage(sprite.image, -sprite.size / 2, -sprite.size / 2, sprite.size, sprite.size);
-      c.restore();
+      if (b.kind[i] === BULLET_BURST) this.paste(sprite, x, y);
+      else this.pasteRotated(sprite, x, y, Math.atan2(b.vy[i], b.vx[i]));
     }
   }
 
@@ -316,9 +330,9 @@ export class Renderer {
   private drawStick(stick: Stick) {
     const { context: c } = this;
     c.globalAlpha = 0.28;
-    circle(c, stick.originX, stick.originY, 46, '#ffffff');
+    circle(c, stick.originX, stick.originY, stick.range, '#ffffff');
     c.globalAlpha = 0.6;
-    circle(c, stick.x, stick.y, 20, '#ffffff');
+    circle(c, stick.x, stick.y, stick.range * 0.43, '#ffffff');
     c.globalAlpha = 1;
   }
 }
@@ -328,4 +342,23 @@ function circle(c: CanvasRenderingContext2D, x: number, y: number, radius: numbe
   c.beginPath();
   c.arc(x, y, radius, 0, Math.PI * 2);
   c.fill();
+}
+
+/** x, y, x, y… の順に並べた点を結んで塗る */
+function polygon(c: CanvasRenderingContext2D, color: string, points: number[]) {
+  c.fillStyle = color;
+  c.beginPath();
+  for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
+  c.fill();
+}
+
+/** x, y, 幅, 高さ… の順に並べた四角を塗る */
+function rects(c: CanvasRenderingContext2D, values: number[]) {
+  for (let i = 0; i < values.length; i += 4) {
+    c.fillRect(values[i], values[i + 1], values[i + 2], values[i + 3]);
+  }
+}
+
+function wrap(value: number) {
+  return ((value % TILE) + TILE) % TILE;
 }

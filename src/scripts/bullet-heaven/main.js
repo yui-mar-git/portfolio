@@ -11,6 +11,7 @@ const EMPTY_RECORD = { bestTime: 0, bestKills: 0, bestLevel: 0, totalKills: 0, c
 const STEP = 1 / 60;
 /** 処理が追いつかないときに、1回の描画でまとめて進める上限。超えたぶんは捨てて、固まるのを防ぐ */
 const MAX_STEPS = 4;
+/** スティックの半径。画面の縮小に関係なく、指の動きに対する効き方をそろえるため、表示上の px で決める */
 const STICK_RANGE = 46;
 const PAUSE_MODALS = ['config-modal', 'credits-modal', 'howto-modal', 'retire-modal'];
 const MOVE_KEYS = {
@@ -27,12 +28,20 @@ const MOVE_KEYS = {
 const element = (id) => document.getElementById(id);
 const canvas = element('bullet-heaven-canvas');
 const renderer = new Renderer(canvas);
-const hud = element('survival-hud');
+const backButton = element('global-back-btn');
 const levelUpScreen = element('levelup-screen');
 const resultScreen = element('result-screen');
 const startScreen = element('start-screen');
 
-const stick = { active: false, pointerId: -1, originX: 0, originY: 0, x: 0, y: 0 };
+const stick = {
+  active: false,
+  pointerId: -1,
+  originX: 0,
+  originY: 0,
+  x: 0,
+  y: 0,
+  range: STICK_RANGE,
+};
 const pressedKeys = new Set();
 let engine = null;
 let lastTime = 0;
@@ -89,21 +98,22 @@ function startGame() {
   releaseControls();
   renderer.resize();
   showScreen(null);
-  hud.style.display = 'block';
+  backButton.style.display = 'flex';
+  setText('hud-best', formatTime(record.bestTime));
   playBGM('main');
 }
 
 function backToTitle() {
   if (engine) saveRecord();
   engine = null;
-  hud.style.display = 'none';
+  backButton.style.display = 'none';
   showScreen(startScreen);
   stopBGM();
 }
 
 function showLevelUp() {
   releaseControls();
-  setText('levelup-title', `レベル ${engine.level}`);
+  setText('levelup-title', `LEVEL ${engine.level}`);
   const list = element('levelup-choices');
   list.replaceChildren(...engine.choices.map(createChoiceButton));
   showScreen(levelUpScreen);
@@ -143,10 +153,9 @@ function showResult() {
   const previousBest = record.bestTime;
   saveRecord({ cleared });
   releaseControls();
-  setText('result-title', cleared ? 'クリア！' : 'ゲームオーバー');
+  setText('result-title', cleared ? 'STAGE CLEAR' : 'GAME OVER');
   setText('result-time', formatTime(engine.time));
-  setText('result-kills', `${engine.kills.toLocaleString()}体`);
-  setText('result-level', String(engine.level));
+  setText('result-kills', engine.kills.toLocaleString());
   setText('result-best', formatTime(record.bestTime));
   element('new-record-tag').style.display = record.bestTime > previousBest ? 'block' : 'none';
   element('btn-continue').style.display = cleared ? 'inline-flex' : 'none';
@@ -156,8 +165,8 @@ function showResult() {
 
 function updateHud() {
   setText('hud-time', formatTime(engine.time));
-  setText('hud-level', `Lv ${engine.level}`);
-  setText('hud-kills', `${engine.kills.toLocaleString()}体`);
+  setText('hud-level', String(engine.level));
+  setText('hud-kills', engine.kills.toLocaleString());
   element('hud-exp').style.width = `${Math.min(100, (engine.exp / engine.expNeeded) * 100)}%`;
   const hasBoss = engine.bossIndex >= 0;
   element('hud-boss').style.display = hasBoss ? 'block' : 'none';
@@ -166,7 +175,7 @@ function updateHud() {
 
 function readInput() {
   if (stick.active) {
-    return [(stick.x - stick.originX) / STICK_RANGE, (stick.y - stick.originY) / STICK_RANGE];
+    return [(stick.x - stick.originX) / stick.range, (stick.y - stick.originY) / stick.range];
   }
   let x = 0;
   let y = 0;
@@ -223,16 +232,24 @@ canvas.addEventListener('pointerdown', (e) => {
   if (stick.active || engine?.state !== 'playing') return;
   canvas.setPointerCapture(e.pointerId);
   const [x, y] = pointerPosition(e);
-  Object.assign(stick, { active: true, pointerId: e.pointerId, originX: x, originY: y, x, y });
+  Object.assign(stick, {
+    active: true,
+    pointerId: e.pointerId,
+    originX: x,
+    originY: y,
+    x,
+    y,
+    range: (STICK_RANGE * VIEW_WIDTH) / canvas.getBoundingClientRect().width,
+  });
 });
 
 canvas.addEventListener('pointermove', (e) => {
   if (!stick.active || e.pointerId !== stick.pointerId) return;
   const [x, y] = pointerPosition(e);
   const distance = Math.hypot(x - stick.originX, y - stick.originY);
-  if (distance > STICK_RANGE) {
+  if (distance > stick.range) {
     // 指が離れすぎたら起点を引き寄せ、向きを変えたときにすぐ反応するようにする
-    const rate = 1 - STICK_RANGE / distance;
+    const rate = 1 - stick.range / distance;
     stick.originX += (x - stick.originX) * rate;
     stick.originY += (y - stick.originY) * rate;
   }

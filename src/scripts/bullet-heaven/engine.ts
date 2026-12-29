@@ -10,6 +10,8 @@ import {
   PLAYER,
   RIPPLE_LEVELS,
   SHOT_LEVELS,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
   WAVES,
   enemyHpScale,
   enemyTypes,
@@ -34,10 +36,11 @@ export type GameState = 'playing' | 'levelup' | 'clear' | 'over';
 /** 選べる強化がなくなったときに出す選択肢 */
 export type Choice = UpgradeId | 'recover';
 
-const SPAWN_DISTANCE = 460;
+/** 画面の端から、敵を出す位置までの余白 */
+const SPAWN_MARGIN = 45;
 /** これより離れた敵は消さずに、進む先へ置き直す（逃げ続けても敵が減らないようにするため） */
-const RECYCLE_DISTANCE = 640;
-const BULLET_RANGE = 520;
+const RECYCLE_DISTANCE = 660;
+const BULLET_RANGE = 540;
 
 // 画面のまわりだけを区切り、近くの敵とだけ当たり判定をする
 const CELL = 48;
@@ -89,8 +92,8 @@ class Pool<K extends string> {
 }
 
 const BULLET_SHOT = 0;
-const BULLET_BURST = 1;
-export const BULLET_LANCE = 2;
+export const BULLET_BURST = 1;
+const BULLET_LANCE = 2;
 const bulletRadius = [6, 5, 8];
 
 const GEM_EXP = 0;
@@ -223,7 +226,7 @@ export class Engine {
     const length = Math.hypot(inputX, inputY);
     if (length > 0.05) {
       const rate = Math.min(1, length) / length;
-      const speed = PLAYER.speed * (1 + this.upgrades.speed * 0.08);
+      const speed = PLAYER.speed * (1 + this.upgrades.speed * 0.1);
       player.x += inputX * rate * speed * dt;
       player.y += inputY * rate * speed * dt;
       player.dirX = inputX / length;
@@ -281,9 +284,12 @@ export class Engine {
   }
 
   private placeAround(index: number, angle: number) {
-    const distance = SPAWN_DISTANCE + this.random() * 60;
-    this.enemies.data.x[index] = this.player.x + Math.cos(angle) * distance;
-    this.enemies.data.y[index] = this.player.y + Math.sin(angle) * distance;
+    const dirX = Math.cos(angle);
+    const dirY = Math.sin(angle);
+    const toEdge = Math.min(VIEW_WIDTH / 2 / Math.abs(dirX), VIEW_HEIGHT / 2 / Math.abs(dirY));
+    const distance = toEdge + SPAWN_MARGIN + this.random() * 60;
+    this.enemies.data.x[index] = this.player.x + dirX * distance;
+    this.enemies.data.y[index] = this.player.y + dirY * distance;
   }
 
   private cellAt(x: number, y: number) {
@@ -637,7 +643,7 @@ export class Engine {
   private moveGems(dt: number) {
     const g = this.gems.data;
     const { player } = this;
-    const magnet = PLAYER.magnet * (1 + this.upgrades.magnet * 0.35);
+    const magnet = PLAYER.magnet * (1 + this.upgrades.magnet * 0.12);
     for (let i = this.gems.count - 1; i >= 0; i--) {
       const dx = player.x - g.x[i];
       const dy = player.y - g.y[i];
