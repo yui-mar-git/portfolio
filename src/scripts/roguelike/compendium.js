@@ -157,7 +157,7 @@ function renderCompendium() {
       (id) => !ITEM_DB[id].notForSale || id === 'sandwich',
     );
     const totalItems = allItemIds.length;
-    const unlockedCount = unlockedItems.filter((id) => ITEM_DB[id]).length;
+    const unlockedCount = allItemIds.filter((id) => unlockedItems.includes(id)).length;
     const percent = Math.floor((unlockedCount / totalItems) * 100);
 
     if (countEl) countEl.textContent = `${unlockedCount} / ${totalItems}`;
