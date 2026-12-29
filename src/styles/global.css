@@ -808,6 +808,19 @@ section p {
   text-align: center;
 }
 
+/* 背景にうっすら敷くサイトのロゴ。文字の後ろに置き、読みやすさを損なわない濃さにする */
+.config-modal::before,
+.achieve-card::before {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  z-index: -1;
+  background: var(--text-main);
+  opacity: 0.04;
+  mask: url('../assets/icons/site-logo.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
 .config-modal.active {
   display: block;
 }
@@ -1277,6 +1290,8 @@ section p {
 }
 
 .achieve-card {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-width: 0;
   aspect-ratio: 90 / 145;

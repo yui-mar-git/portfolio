@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import HowToPlayModal from '../components/common/HowToPlayModal.astro';
+import GameSplash from '../components/common/GameSplash.astro';
 import ConfigPanel from '../components/common/ConfigPanel.astro';
 import GameContainer from '../components/common/GameContainer.astro';
 import GameVideos from '../components/GameVideos.astro';
@@ -49,6 +50,7 @@ const {
 const pageDescription = projectData?.description.replace(/\s+/g, ' ');
 
 const materialGroups = getGameMaterialGroups(pageId);
+const usesPhaser = techStack.some(({ items }) => items.startsWith('Phaser'));
 ---
 
 <BaseLayout title={title} pageId={pageId} description={pageDescription}>
@@ -66,6 +68,8 @@ const materialGroups = getGameMaterialGroups(pageId);
 
         <!-- モーダル・オーバーレイ（ゲーム枠内に重なる） -->
         <div slot="overlay">
+          <GameSplash usesPhaser={usesPhaser} />
+
           <!-- 遊び方モーダル -->
           {
             hasHowToPlay && (
@@ -125,6 +129,7 @@ const materialGroups = getGameMaterialGroups(pageId);
             if (!container.dataset.modalsMoved) {
               container.dataset.modalsMoved = 'true';
               const modals = [
+                'game-splash',
                 'modal-overlay',
                 'config-modal',
                 'credits-modal',
