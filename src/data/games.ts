@@ -4,6 +4,7 @@ export const gameTitles = {
   'tower-defense': 'タワーディフェンス',
   'run-action': '横スクロールアクション',
   'retro-shooting': 'レトロシューティング',
+  'bullet-heaven': 'バレットヘブン',
   minigame: 'タップでスコアアタック！',
 };
 

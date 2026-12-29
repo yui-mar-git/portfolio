@@ -1,0 +1,358 @@
+---
+import { VIEW_HEIGHT, VIEW_WIDTH } from '@/data/bullet-heaven/config';
+
+interface Props {
+  gameTitle: string;
+}
+
+const { gameTitle } = Astro.props;
+---
+
+<div class="survival-wrapper">
+  <canvas
+    id="bullet-heaven-canvas"
+    width={VIEW_WIDTH}
+    height={VIEW_HEIGHT}
+    aria-label={`${gameTitle}のゲーム画面`}></canvas>
+
+  <!-- ゲーム中の表示 -->
+  <div id="survival-hud" class="survival-hud">
+    <div class="exp-track"><div id="hud-exp" class="exp-bar"></div></div>
+    <div class="hud-row">
+      <button type="button" id="global-back-btn" class="hud-button" aria-label="中断する">◀</button>
+      <span id="hud-level">Lv 1</span>
+      <span id="hud-time" class="hud-time">0:00</span>
+      <span id="hud-kills">0体</span>
+      <button type="button" class="hud-button icon-config" aria-label="コンフィグ">⚙️</button>
+    </div>
+    <div id="hud-boss" class="hud-boss">
+      <div class="boss-track"><div id="hud-boss-hp" class="boss-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- レベルアップ -->
+  <div id="levelup-screen" class="overlay" role="dialog" aria-labelledby="levelup-title">
+    <h2 id="levelup-title" class="screen-title">レベル 2</h2>
+    <p class="screen-lead">強化を1つ選んでください</p>
+    <div id="levelup-choices" class="levelup-choices"></div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="result-screen" class="overlay" role="dialog" aria-labelledby="result-title">
+    <h2 id="result-title" class="screen-title">ゲームオーバー</h2>
+    <dl class="result-list">
+      <dt>生存時間</dt>
+      <dd id="result-time">0:00</dd>
+      <dt>倒した数</dt>
+      <dd id="result-kills">0体</dd>
+      <dt>レベル</dt>
+      <dd id="result-level">1</dd>
+      <dt>最長記録</dt>
+      <dd id="result-best">0:00</dd>
+    </dl>
+    <p id="new-record-tag" class="new-record-tag">記録更新！</p>
+    <div class="screen-buttons">
+      <button type="button" id="btn-continue" class="btn btn-primary">このまま続ける</button>
+      <button type="button" id="btn-retry" class="btn btn-primary">もう一度挑戦</button>
+      <button type="button" id="btn-to-start" class="btn btn-secondary">タイトルへ</button>
+    </div>
+  </div>
+
+  <!-- タイトル -->
+  <div id="start-screen" class="overlay start-screen">
+    <h2 class="screen-title">{gameTitle}</h2>
+    <p class="screen-lead">
+      スワイプで動くだけ。攻撃は自動です。<br />5分生き残って、ボスを倒そう！<br
+      />※スタートするとBGMが鳴ります
+    </p>
+    <div class="screen-buttons">
+      <button type="button" id="start-btn" class="btn btn-primary">スタート</button>
+      <button type="button" id="howto-btn" class="btn btn-secondary">遊び方</button>
+    </div>
+    <div class="start-bottom-actions">
+      <button type="button" id="btn-reset-data" class="btn btn-sub-reset">データリセット</button>
+      <button type="button" id="btn-open-achievements" class="btn btn-sub-achieve">実績</button>
+    </div>
+    <button type="button" class="hud-button icon-config start-config" aria-label="コンフィグ"
+      >⚙️</button
+    >
+  </div>
+
+  <!-- 実績 -->
+  <div id="achievements-screen" class="overlay achieve-page-overlay">
+    <button
+      type="button"
+      id="btn-back-achievements"
+      class="hud-button achievements-back"
+      aria-label="戻る">◀</button
+    >
+    <div class="achievements-page-container">
+      <div class="achievements-page-header">
+        <h2 class="modal-title">実績</h2>
+        <div id="achievements-summary-box" class="achieve-summary-box"></div>
+      </div>
+      <div class="achieve-tab-bar" id="survival-achieve-tab-bar">
+        <button type="button" class="achieve-tab active" data-tab="all">すべて</button>
+        <button type="button" class="achieve-tab" data-tab="survive">生存</button>
+        <button type="button" class="achieve-tab" data-tab="defeat">撃破</button>
+      </div>
+      <div class="achieve-card-grid" id="achievements-card-grid"></div>
+    </div>
+  </div>
+
+  <div id="achieve-detail-modal" class="overlay achieve-detail-overlay">
+    <div class="modal-inner achieve-detail-modal-inner">
+      <div id="achieve-detail-badge" class="achieve-detail-badge"></div>
+      <h3 id="achieve-detail-title" class="modal-title">実績</h3>
+      <div class="achieve-detail-box">
+        <div class="achieve-detail-label">【解放条件】</div>
+        <div id="achieve-detail-cond" class="achieve-detail-text"></div>
+        <div class="achieve-detail-label">【詳細・解説】</div>
+        <div id="achieve-detail-desc" class="achieve-detail-text"></div>
+      </div>
+      <button type="button" id="btn-achieve-detail-close" class="btn btn-secondary btn-full"
+        >閉じる</button
+      >
+    </div>
+  </div>
+
+  <div id="data-reset-modal" class="overlay data-reset-modal-overlay">
+    <div class="modal-inner data-reset-modal-card">
+      <h2 class="modal-title reset-modal-title">データリセット</h2>
+      <p class="reset-modal-desc">最長記録と実績を初期化しますか？</p>
+      <p class="reset-modal-warning">※この操作は取り消せません。</p>
+      <div class="reset-modal-btn-row">
+        <button type="button" id="btn-cancel-reset" class="btn btn-secondary">キャンセル</button>
+        <button type="button" id="btn-confirm-reset" class="btn btn-danger">リセットする</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 指1本で遊べるよう、ほかのゲームと違って縦長にする（config.ts の VIEW_WIDTH・VIEW_HEIGHT と同じ大きさ） */
+  :global(#game-container) {
+    --game-width: 480px;
+    --game-height: 720px;
+
+    box-sizing: content-box;
+  }
+
+  .survival-wrapper {
+    position: absolute;
+    inset: 0;
+    user-select: none;
+  }
+
+  #bullet-heaven-canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .survival-hud {
+    display: none;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    pointer-events: none;
+    font-weight: bold;
+  }
+
+  .exp-track {
+    height: 8px;
+    background: rgb(13 21 38 / 80%);
+  }
+
+  .exp-bar {
+    width: 0;
+    height: 100%;
+    background: #6fd3ff;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-time {
+    font-size: 1.5rem;
+  }
+
+  .hud-button {
+    position: static;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: rgb(13 21 38 / 60%);
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .hud-button.start-config,
+  .hud-button.achievements-back {
+    position: absolute;
+    top: 0.75rem;
+  }
+
+  .hud-button.start-config {
+    right: 0.75rem;
+  }
+
+  .hud-button.achievements-back {
+    left: 0.75rem;
+  }
+
+  .hud-boss {
+    display: none;
+    padding: 0 1rem;
+  }
+
+  .boss-track {
+    height: 12px;
+    border: 2px solid #0d1526;
+    border-radius: 6px;
+    background: #0d1526;
+    overflow: hidden;
+  }
+
+  .boss-bar {
+    height: 100%;
+    background: #e2574c;
+  }
+
+  .overlay {
+    display: none;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    background: rgb(13 21 38 / 82%);
+    text-align: center;
+  }
+
+  .start-screen {
+    display: flex;
+    background: #1b2742;
+  }
+
+  .overlay.achieve-page-overlay,
+  .overlay.data-reset-modal-overlay {
+    z-index: 200;
+    background: rgb(15 23 42 / 96%);
+  }
+
+  .overlay.achieve-detail-overlay {
+    z-index: 250;
+  }
+
+  /* 共通の6列は横長の画面向けのため、縦長に合わせて減らす */
+  .achieve-page-overlay .achieve-card-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-height: 480px;
+  }
+
+  .achieve-card-grid :global(.achieve-card) {
+    aspect-ratio: 1;
+    color: inherit;
+    font: inherit;
+  }
+
+  .screen-title {
+    margin: 0 0 0.75rem;
+    color: #fff;
+    font-size: 2rem;
+  }
+
+  .screen-lead {
+    margin: 0 0 1.5rem;
+    color: #cbd5e1;
+    line-height: 1.8;
+  }
+
+  .screen-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: 75%;
+  }
+
+  .levelup-choices {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  /* 選択肢は JS で作るため、スコープ付きの指定が当たらない */
+  .levelup-choices :global(.levelup-choice) {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 2px solid #4a5f92;
+    border-radius: 12px;
+    background: #26355a;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .levelup-choices :global(.levelup-choice:hover),
+  .levelup-choices :global(.levelup-choice:focus-visible) {
+    border-color: #ffd166;
+    background: #30426f;
+  }
+
+  .levelup-choices :global(.choice-kind) {
+    color: #ffd166;
+    font-size: 0.85rem;
+  }
+
+  .levelup-choices :global(.choice-name) {
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+
+  .levelup-choices :global(.choice-description) {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+  }
+
+  .result-list {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.5rem 2rem;
+    margin: 0 0 1.25rem;
+    padding: 1.1rem 1.75rem;
+    border-radius: 12px;
+    background: #26355a;
+    font-size: 1.1rem;
+  }
+
+  .result-list dt {
+    color: #cbd5e1;
+    text-align: left;
+  }
+
+  .result-list dd {
+    margin: 0;
+    font-weight: bold;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .new-record-tag {
+    display: none;
+    margin: 0 0 1rem;
+    color: #ffd166;
+    font-weight: bold;
+  }
+</style>
