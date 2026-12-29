@@ -65,6 +65,7 @@ AI を使って開発していますが、共通のコーディング規約（[`
   - `/portfolio/roguelike`
   - `/portfolio/tower-defense`
   - `/portfolio/run-action`
+  - `/portfolio/bullet-heaven`
   - `/portfolio/minigame`
   - `/portfolio/retro-shooting`
 - `/notes` - 備忘録（外部ブログ記事の一覧）

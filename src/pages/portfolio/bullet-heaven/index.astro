@@ -1,0 +1,53 @@
+---
+import GameLayout from '@/layouts/GameLayout.astro';
+import BulletHeavenUI from '@/components/portfolio/BulletHeavenUI.astro';
+import { gameTitles } from '@/data/games';
+import { fetchMicroCMS } from '@/lib/microcms';
+import type { MicroCMSListResponse, MicroCMSPortfolio } from '@/types/microcms';
+
+const portfolioResponse = await fetchMicroCMS<MicroCMSListResponse<MicroCMSPortfolio>>('portfolio');
+const projectData = portfolioResponse.contents.find((c) => c.url?.includes('/bullet-heaven/'));
+const title = projectData?.title ?? gameTitles['bullet-heaven'];
+
+const techStack = [
+  { category: '言語', items: 'TypeScript, JavaScript' },
+  { category: '描画', items: 'Canvas API（ゲームエンジンは不使用）' },
+  { category: 'データ保存', items: 'Web Storage API（localStorage）' },
+];
+
+const learningThemes = [
+  '型付き配列を使い回し、数百体の敵と弾を動かしても重くならない作り方',
+  '画面をマスに区切り、近くの敵とだけ行う当たり判定',
+  '計算と描画の分離と、画面なしの自動プレイによる難しさの調整',
+];
+---
+
+<GameLayout
+  title={title}
+  pageId="bullet-heaven"
+  pageLabel="BULLET HEAVEN"
+  projectData={projectData}
+  descriptionFallback=""
+  techStack={techStack}
+  learningThemes={learningThemes}
+  hasRetire={true}
+>
+  <div class="game-container" id="game-container">
+    <BulletHeavenUI gameTitle={title} />
+  </div>
+  <div slot="howto-content">
+    <div class="howto-page">
+      <p>【操作方法】</p>
+      <p>画面のどこかに触れ、動きたい向きへスワイプします。指を離すと止まります。</p>
+      <p>キーボードでは、矢印キーか W・A・S・D で動きます。攻撃は自動です。</p>
+    </div>
+    <div class="howto-page">
+      <p>【ルール】</p>
+      <p>倒した敵が落とす経験値を集めると、レベルが上がり、強化を1つ選べます。</p>
+      <p>緑の丸のアイテムは、体力を回復します。赤い弾は敵の攻撃です。</p>
+      <p>5分たつとボスが現れます。倒せばクリアで、そのまま続けることもできます。</p>
+    </div>
+  </div>
+</GameLayout>
+
+<script src="../../../scripts/bullet-heaven/main.js"></script>

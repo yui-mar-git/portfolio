@@ -4,7 +4,14 @@
 // 必要なもの：同じフォルダに puppeteer-core、Chrome（CHROME_PATH で場所を変えられる）
 import puppeteer from 'puppeteer-core';
 
-const ALL_GAMES = ['minigame', 'retro-shooting', 'run-action', 'roguelike', 'tower-defense'];
+const ALL_GAMES = [
+  'minigame',
+  'retro-shooting',
+  'run-action',
+  'roguelike',
+  'tower-defense',
+  'bullet-heaven',
+];
 const CHROME_PATH =
   process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
