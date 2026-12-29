@@ -85,6 +85,28 @@ const { gameTitle } = Astro.props;
     <div id="levelup-choices" class="levelup-choices"></div>
   </div>
 
+  <!-- Upgrade Detail Modal -->
+  <div
+    id="upgrade-detail-modal"
+    class="overlay achieve-detail-overlay"
+    role="dialog"
+    aria-labelledby="upgrade-detail-title"
+  >
+    <div class="modal-inner achieve-detail-modal-inner">
+      <img id="upgrade-detail-icon" class="upgrade-detail-icon" alt="" />
+      <h3 id="upgrade-detail-title" class="modal-title"></h3>
+      <div class="achieve-detail-box">
+        <div class="achieve-detail-label">【効果】</div>
+        <div id="upgrade-detail-effect" class="achieve-detail-text"></div>
+        <div id="upgrade-detail-now-label" class="achieve-detail-label"></div>
+        <div id="upgrade-detail-now" class="achieve-detail-text"></div>
+        <div class="achieve-detail-label">【次のレベル】</div>
+        <div id="upgrade-detail-next" class="achieve-detail-text"></div>
+      </div>
+      <button id="btn-upgrade-detail-close" class="btn btn-secondary btn-full">ゲームに戻る</button>
+    </div>
+  </div>
+
   <!-- Result Screen -->
   <div class="overlay" id="result-screen">
     <h2 id="result-title" class="result-win">GAME OVER</h2>
@@ -112,6 +134,7 @@ const { gameTitle } = Astro.props;
     </div>
     <div class="exp-track"><div id="hud-exp" class="exp-bar"></div></div>
     <div id="hud-boss" class="boss-track"><div id="hud-boss-hp" class="boss-bar"></div></div>
+    <div id="hud-upgrades" class="upgrade-bar"></div>
   </div>
 </div>
 
@@ -288,6 +311,55 @@ const { gameTitle } = Astro.props;
     background: #ef4444;
   }
 
+  /* 手に入れた強化。敵が隠れないよう、枠を半透明にする */
+  .upgrade-bar {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .upgrade-bar :global(.upgrade-item) {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    padding: 6px;
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 8px;
+    background: rgb(15 23 42 / 65%);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .upgrade-bar :global(.upgrade-item:hover),
+  .upgrade-bar :global(.upgrade-item:focus-visible) {
+    border-color: #ffd700;
+  }
+
+  .upgrade-bar :global(.upgrade-item img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upgrade-bar :global(.upgrade-level) {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    min-width: 18px;
+    border-radius: 9px;
+    background: #0f172a;
+    color: #ffd700;
+    font-size: 0.8rem;
+    font-weight: bold;
+    line-height: 18px;
+  }
+
+  .upgrade-detail-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+  }
+
   .levelup-choices {
     display: grid;
     grid-auto-columns: 220px;
@@ -314,6 +386,11 @@ const { gameTitle } = Astro.props;
   .levelup-choices :global(.levelup-choice:hover),
   .levelup-choices :global(.levelup-choice:focus-visible) {
     border-color: #ffd700;
+  }
+
+  .levelup-choices :global(.choice-icon) {
+    width: 44px;
+    height: 44px;
   }
 
   .levelup-choices :global(.choice-kind) {

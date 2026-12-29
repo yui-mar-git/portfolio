@@ -110,6 +110,15 @@ export const upgradeIds = [
 ] as const;
 export type UpgradeId = (typeof upgradeIds)[number];
 
+/** 能力の強化1段階ぶんの効き目 */
+export const ABILITY_STEPS = {
+  power: 0.12,
+  haste: 0.08,
+  speed: 0.1,
+  magnet: 0.12,
+  maxHp: 20,
+};
+
 interface UpgradeText {
   name: string;
   kind: '武器' | '能力';
@@ -179,3 +188,48 @@ export const UPGRADES: Record<UpgradeId, UpgradeText> = {
     next: '経験値を集める範囲が、さらに12%広がる',
   },
 };
+
+const percent = (rate: number) => `${Math.round(rate * 100)}%`;
+
+type UpgradeLevels = Record<UpgradeId, number>;
+
+/** そのレベルでの効果を、攻撃力や連射の強化も含めた実際の数字で説明する */
+export function describeUpgrade(id: UpgradeId, level: number, levels: UpgradeLevels): string {
+  const damage = (base: number) =>
+    `威力${Math.round(base * (1 + levels.power * ABILITY_STEPS.power))}`;
+  const every = (base: number) =>
+    `${(base * (1 - levels.haste * ABILITY_STEPS.haste)).toFixed(2)}秒ごと`;
+
+  switch (id) {
+    case 'shot': {
+      const weapon = SHOT_LEVELS[level - 1];
+      return `${weapon.count}発・${damage(weapon.damage)}・${every(weapon.interval)}`;
+    }
+    case 'orbit': {
+      const weapon = ORBIT_LEVELS[level - 1];
+      return `玉${weapon.count}個・${damage(weapon.damage)}・回る半径${weapon.radius}`;
+    }
+    case 'ripple': {
+      const weapon = RIPPLE_LEVELS[level - 1];
+      return `${damage(weapon.damage)}・届く半径${weapon.radius}・${every(weapon.interval)}`;
+    }
+    case 'burst': {
+      const weapon = BURST_LEVELS[level - 1];
+      return `${weapon.count}発・${damage(weapon.damage)}・${every(weapon.interval)}`;
+    }
+    case 'lance': {
+      const weapon = LANCE_LEVELS[level - 1];
+      return `${weapon.count}発・${damage(weapon.damage)}・${weapon.pierce}体まで・${every(weapon.interval)}`;
+    }
+    case 'power':
+      return `すべての武器の威力 +${percent(level * ABILITY_STEPS.power)}`;
+    case 'haste':
+      return `攻撃の間隔 -${percent(level * ABILITY_STEPS.haste)}`;
+    case 'speed':
+      return `動く速さ +${percent(level * ABILITY_STEPS.speed)}`;
+    case 'vitality':
+      return `体力の上限 +${level * ABILITY_STEPS.maxHp}`;
+    case 'magnet':
+      return `経験値を集める範囲 +${percent(level * ABILITY_STEPS.magnet)}`;
+  }
+}

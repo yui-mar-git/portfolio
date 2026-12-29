@@ -1,4 +1,11 @@
-import { UPGRADES, VIEW_WIDTH } from '../../data/bullet-heaven/config';
+import {
+  MAX_UPGRADE_LEVEL,
+  UPGRADES,
+  VIEW_WIDTH,
+  describeUpgrade,
+  upgradeIds,
+} from '../../data/bullet-heaven/config';
+import { upgradeIcon } from '../../data/bullet-heaven/upgrade-icons';
 import { BULLET_HEAVEN_ACHIEVEMENTS } from '../../data/bullet-heaven/achievements';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 import { bindModalButton, closeModal, isModalOpen, openModal } from '../common/game-modals.js';
@@ -32,6 +39,7 @@ const backButton = element('global-back-btn');
 const levelUpScreen = element('levelup-screen');
 const resultScreen = element('result-screen');
 const startScreen = element('start-screen');
+const upgradeModal = element('upgrade-detail-modal');
 
 const stick = {
   active: false,
@@ -100,6 +108,7 @@ function startGame() {
   showScreen(null);
   backButton.style.display = 'flex';
   setText('hud-best', formatTime(record.bestTime));
+  renderUpgradeBar();
   playBGM('main');
 }
 
@@ -120,6 +129,52 @@ function showLevelUp() {
   list.firstElementChild.focus({ preventScroll: true });
 }
 
+function createUpgradeIcon(id, className) {
+  const icon = document.createElement('img');
+  icon.src = upgradeIcon(id);
+  icon.alt = '';
+  icon.className = className;
+  return icon;
+}
+
+function renderUpgradeBar() {
+  const owned = upgradeIds.filter((id) => engine.upgrades[id] > 0);
+  const buttons = owned.map((id) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'upgrade-item';
+    button.title = UPGRADES[id].name;
+    button.setAttribute('aria-label', `${UPGRADES[id].name} レベル${engine.upgrades[id]}`);
+    const level = document.createElement('span');
+    level.className = 'upgrade-level';
+    level.textContent = engine.upgrades[id];
+    button.append(createUpgradeIcon(id, 'upgrade-icon'), level);
+    button.addEventListener('click', () => showUpgradeDetail(id));
+    return button;
+  });
+  element('hud-upgrades').replaceChildren(...buttons);
+}
+
+/** 開いている間は isPaused でゲームが止まる */
+function showUpgradeDetail(id) {
+  if (engine?.state !== 'playing') return;
+  playSE('confirm');
+  releaseControls();
+  const level = engine.upgrades[id];
+  element('upgrade-detail-icon').src = upgradeIcon(id);
+  setText('upgrade-detail-title', `${UPGRADES[id].name}（${UPGRADES[id].kind}）`);
+  setText('upgrade-detail-effect', UPGRADES[id].first);
+  setText('upgrade-detail-now-label', `【今のレベル】 ${level} / ${MAX_UPGRADE_LEVEL}`);
+  setText('upgrade-detail-now', describeUpgrade(id, level, engine.upgrades));
+  const next = { ...engine.upgrades, [id]: level + 1 };
+  setText(
+    'upgrade-detail-next',
+    level < MAX_UPGRADE_LEVEL ? describeUpgrade(id, level + 1, next) : 'これ以上は上がりません',
+  );
+  upgradeModal.style.display = 'flex';
+  element('btn-upgrade-detail-close').focus({ preventScroll: true });
+}
+
 function createChoiceButton(choice) {
   const current = engine.upgrades[choice] ?? 0;
   const upgrade = UPGRADES[choice] ?? { name: '回復', kind: '回復', first: '体力が40回復する' };
@@ -137,11 +192,13 @@ function createChoiceButton(choice) {
   const description = document.createElement('span');
   description.className = 'choice-description';
   description.textContent = current > 0 ? upgrade.next : upgrade.first;
+  if (choice in UPGRADES) button.append(createUpgradeIcon(choice, 'choice-icon'));
   button.append(kind, name, description);
 
   button.addEventListener('click', () => {
     playSE('confirm');
     engine.choose(choice);
+    renderUpgradeBar();
     if (engine.state === 'levelup') showLevelUp();
     else showScreen(null);
   });
@@ -186,7 +243,10 @@ function readInput() {
   return [Math.sign(x), Math.sign(y)];
 }
 
-const isPaused = () => document.hidden || PAUSE_MODALS.some((id) => isModalOpen(id));
+const isPaused = () =>
+  document.hidden ||
+  upgradeModal.style.display === 'flex' ||
+  PAUSE_MODALS.some((id) => isModalOpen(id));
 
 function handleEvents() {
   for (const event of engine.events) playSE(event);
@@ -291,6 +351,11 @@ bindModalButton('btn-continue', () => {
   playSE('confirm');
   engine.continueEndless();
   showScreen(null);
+});
+
+bindModalButton('btn-upgrade-detail-close', () => {
+  playSE('cancel');
+  upgradeModal.style.display = 'none';
 });
 
 bindModalButton('global-back-btn', () => {

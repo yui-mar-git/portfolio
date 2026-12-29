@@ -1,0 +1,55 @@
+---
+import { UPGRADES } from '@/data/bullet-heaven/config';
+import type { UpgradeId } from '@/data/bullet-heaven/config';
+import { upgradeIcon } from '@/data/bullet-heaven/upgrade-icons';
+
+interface Props {
+  ids: UpgradeId[];
+}
+
+const { ids } = Astro.props;
+---
+
+<ul class="upgrade-list">
+  {
+    ids.map((id) => (
+      <li class="upgrade-row">
+        <img class="upgrade-row-icon" src={upgradeIcon(id)} alt="" width="32" height="32" />
+        <div>
+          <strong class="upgrade-row-name">{UPGRADES[id].name}</strong>
+          <div>{UPGRADES[id].first}</div>
+          <div class="upgrade-row-next">レベルアップ: {UPGRADES[id].next}</div>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .upgrade-list {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .upgrade-row {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.3rem 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .upgrade-row-icon {
+    flex-shrink: 0;
+  }
+
+  .upgrade-row-name {
+    color: var(--text-main);
+  }
+
+  .upgrade-row-next {
+    color: #7dd3fc;
+  }
+</style>
