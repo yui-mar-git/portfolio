@@ -110,6 +110,14 @@ const materials: Material[] = [
     category: 'アイコン',
   },
   {
+    name: 'Phaser ロゴ',
+    author: '© Phaser Studio Inc.',
+    url: 'https://phaser.io/',
+    usedIn: ['tower-defense', 'retro-shooting'],
+    license: 'Phaser Studio Inc. の商標',
+    category: 'アイコン',
+  },
+  {
     name: 'Phaser 3',
     author: '© Photon Storm Ltd.',
     url: 'https://phaser.io/',
