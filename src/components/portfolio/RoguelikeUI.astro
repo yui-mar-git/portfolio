@@ -1388,6 +1388,10 @@ const { gameTitle } = Astro.props;
     font-size: 2.3rem;
   }
 
+  :global(.card-effect-piece) {
+    background: center / contain no-repeat;
+  }
+
   :global(.card-effect-number.is-resist) {
     color: #eef3fb;
     font-size: 1.6rem;
@@ -3344,49 +3348,6 @@ const { gameTitle } = Astro.props;
     border-radius: 3px;
     background: rgb(255 255 255 / 5%);
     cursor: pointer;
-  }
-
-  :global(.rl-js-style-2) {
-    border: 2px solid #ffd700;
-    width: 96px;
-    min-width: 96px;
-    height: 128px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0.4rem;
-    position: relative;
-    background: rgb(15 12 5 / 90%);
-    border-radius: 8px;
-    box-shadow: 0 0 12px rgb(255 215 0 / 30%);
-    transition: transform 0.15s;
-    flex-shrink: 0;
-  }
-
-  :global(.rl-js-style-3) {
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-    margin-top: 0.3rem;
-    margin-bottom: 0.2rem;
-  }
-
-  :global(.rl-js-style-4) {
-    font-size: 0.55rem;
-    font-weight: bold;
-    color: #ffd700;
-    text-align: center;
-    line-height: 1.2;
-    margin-bottom: 0.15rem;
-  }
-
-  :global(.rl-js-style-5) {
-    font-size: 0.52rem;
-    color: var(--text-muted);
-    text-align: center;
-    line-height: 1.2;
-    padding: 0 2px;
   }
 
   :global(.rl-js-style-6) {

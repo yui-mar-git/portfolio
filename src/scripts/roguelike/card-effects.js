@@ -508,3 +508,95 @@ export function showEnemyImpact({ type, hits = 1 }, { damage, heal, defenseChang
   }
   if (ENEMY_SPECIALS.has(type) && type !== 'drain') shake(container, 6);
 }
+
+/** カードを1枚ずつ配る間隔 */
+export const DEAL_INTERVAL_MS = 80;
+const DEAL_MS = 300;
+
+/** firstIndex 枚目から後ろの手札を、画面の左から順に滑り込ませる。動いている間も選べる */
+export function dealCards(handEl, firstIndex = 0) {
+  if (reducedMotion.matches) return;
+  [...handEl.children].slice(firstIndex).forEach((cardEl, order) => {
+    const distance = cardEl.offsetLeft - handEl.offsetLeft + cardEl.offsetWidth * 1.5;
+    cardEl.animate(
+      [
+        { transform: `translateX(-${distance}px) rotate(-10deg)` },
+        { transform: 'translateX(6px) rotate(1deg)', offset: 0.8 },
+        { transform: 'none' },
+      ],
+      {
+        duration: DEAL_MS,
+        delay: order * DEAL_INTERVAL_MS,
+        easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)',
+        fill: 'backwards',
+      },
+    );
+  });
+}
+
+// 敵を倒したとき: 最後の一撃を見せる間（pause）を置いてから、崩れて消える（crumble）
+const DEFEAT_TIMING = { pause: 350, crumble: 650 };
+const BOSS_DEFEAT_TIMING = { pause: 700, crumble: 1000 };
+const PIECE_COLUMNS = 6;
+const PIECE_ROWS = 6;
+let hiddenEnemy = null;
+
+function crumbleEnemy({ pause, crumble }) {
+  const { offsetWidth: width, offsetHeight: height } = enemyEl;
+  const center = getCenter(enemyEl);
+  for (let i = 0; i < PIECE_COLUMNS * PIECE_ROWS; i++) {
+    const column = i % PIECE_COLUMNS;
+    const row = Math.floor(i / PIECE_COLUMNS);
+    const piece = addEffect('card-effect-piece', center);
+    piece.style.width = `${width}px`;
+    piece.style.height = `${height}px`;
+    piece.style.backgroundImage = `url("${enemyEl.src}")`;
+    piece.style.clipPath = `inset(${(row / PIECE_ROWS) * 100}% ${100 - ((column + 1) / PIECE_COLUMNS) * 100}% ${100 - ((row + 1) / PIECE_ROWS) * 100}% ${(column / PIECE_COLUMNS) * 100}%)`;
+    // 上の列から順に、外側へ散りながら落ちる
+    const drift = (column - (PIECE_COLUMNS - 1) / 2) * 9;
+    const fall = 26 + ((i * 7) % 5) * 7;
+    const wait = (row / PIECE_ROWS) * 0.4;
+    animateOnce(
+      piece,
+      [
+        { transform: 'translate(-50%, -50%)', opacity: 1 },
+        { transform: 'translate(-50%, -50%)', opacity: 1, offset: wait, easing: 'ease-in' },
+        {
+          transform: `translate(calc(-50% + ${drift}px), calc(-50% + ${fall}px))`,
+          opacity: 0,
+        },
+      ],
+      { duration: crumble, delay: pause, fill: 'forwards' },
+    );
+  }
+}
+
+/** 敵を倒した演出を始め、崩れ始めるまでと、終わるまでの時間（ミリ秒）を返す */
+export function startEnemyDefeat(isBoss) {
+  const timing = isBoss ? BOSS_DEFEAT_TIMING : DEFEAT_TIMING;
+  const { pause, crumble } = timing;
+  const result = { crumbleAt: pause, duration: pause + crumble };
+  // 本体は崩れ始めるときに隠し、次の戦闘で戻す
+  hiddenEnemy = enemyEl.animate([{ opacity: 0 }, { opacity: 0 }], {
+    duration: 1,
+    delay: pause,
+    fill: 'forwards',
+  });
+  if (reducedMotion.matches || !enemyEl.offsetParent) return result;
+
+  crumbleEnemy(timing);
+  const center = getCenter(enemyEl);
+  showRing(center, '#fff', { to: 1.8, delay: pause });
+  if (isBoss) {
+    showFlash(center, '#fff');
+    showRing(center, WEAK_COLOR, { to: 2.6, delay: pause / 2 });
+    showRing(center, WEAK_COLOR, { to: 3.2, delay: pause });
+  }
+  return result;
+}
+
+/** 倒した演出で隠した敵の絵を、次の戦闘のために戻す */
+export function restoreEnemy() {
+  hiddenEnemy?.cancel();
+  hiddenEnemy = null;
+}

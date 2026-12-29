@@ -19,9 +19,13 @@ import { MAP_EVENTS } from '../../data/roguelike/events';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import {
+  DEAL_INTERVAL_MS,
+  dealCards,
+  restoreEnemy,
   showCardImpact,
   showEnemyImpact,
   startCardEffect,
+  startEnemyDefeat,
   startEnemyEffect,
 } from './card-effects.js';
 
@@ -853,6 +857,19 @@ function updateHeaderBar() {
   }
 }
 
+/** 選べるレリックを、図鑑と同じカードの形で作る */
+function createRelicCard(relic) {
+  const el = document.createElement('div');
+  el.className = 'battle-card comp-relic-card';
+  el.innerHTML = `
+    <div class="card-cost comp-relic-badge">宝</div>
+    <div class="card-image-wrap"><img src="${relic.image}" alt="" /></div>
+    <div class="card-name">${relic.name}</div>
+    <div class="card-desc">${relic.desc}</div>
+  `;
+  return el;
+}
+
 // --- 7. 王様遇遇レリックイベント (Floor 0) ---
 function showKingEvent() {
   playBGM('castle');
@@ -864,33 +881,7 @@ function showKingEvent() {
 
   picks.forEach((relicId) => {
     const relic = RELIC_DB[relicId];
-    const el = document.createElement('div');
-    el.classList.add('rl-js-style-2');
-
-    const imgEl = document.createElement('img');
-    imgEl.src = relic.image || '';
-    imgEl.alt = relic.name;
-    imgEl.classList.add('rl-js-style-3');
-
-    const nameEl = document.createElement('div');
-    nameEl.classList.add('rl-js-style-4');
-    nameEl.textContent = relic.name;
-
-    const descEl = document.createElement('div');
-    descEl.classList.add('rl-js-style-5');
-    descEl.innerHTML = relic.desc;
-
-    el.appendChild(imgEl);
-    el.appendChild(nameEl);
-    el.appendChild(descEl);
-
-    el.addEventListener('mouseenter', () => {
-      el.style.transform = 'scale(1.07)';
-    });
-    el.addEventListener('mouseleave', () => {
-      el.style.transform = 'none';
-    });
-
+    const el = createRelicCard(relic);
     el.addEventListener('click', () => {
       showGameConfirm(
         'レリック選択',
@@ -3050,7 +3041,8 @@ function drawCards(count) {
       logMessage('山札を再構築しました', 'log-system');
     }
     player.hand.push(player.deck.pop());
-    playSE('draw');
+    // 配る演出に合わせて、音も1枚ずつずらす
+    setTimeout(() => playSE('draw'), i * DEAL_INTERVAL_MS);
   }
 }
 
@@ -3111,6 +3103,7 @@ function startTurn() {
   }
   drawCards(drawCount);
   updateUI();
+  if (handArea) dealCards(handArea);
   logMessage('【あなたのターン】', 'log-system');
   if (btnEndTurn) btnEndTurn.disabled = false;
 }
@@ -3376,6 +3369,7 @@ function playCard(index) {
 function applyCard(card) {
   const enemyHpBefore = enemy.hp;
   const playerHpBefore = player.hp;
+  const handSizeBefore = player.hand.length;
 
   if (card.id === 'strike' || card.id === 'strike_plus') playSE('strike');
   else if (card.id === 'smite' || card.id === 'smite_plus') playSE('smite');
@@ -3465,6 +3459,7 @@ function applyCard(card) {
     applyEnemyStatus('buff_down', card.buffDown);
   }
   updateUI();
+  if (card.draw && handArea) dealCards(handArea, handSizeBefore);
   showCardImpact(card, {
     damage: enemyHpBefore - enemy.hp,
     heal: player.hp - playerHpBefore,
@@ -3519,7 +3514,13 @@ function giveFixedRelic(relicId, cutsceneScenes, onDone) {
   });
 }
 
+const BOSS_PATH_TYPES = new Set(['midboss', 'boss', 'lastboss']);
+/** 敵が消えてから、次の画面に進むまでの間 */
+const AFTER_DEFEAT_MS = 300;
+
 function handleVictory() {
+  // 演出の間にアイテムを使っても、勝利の処理を二重に行わない
+  if (isGameOver) return;
   isGameOver = true;
 
   // デッキ・手札・捨て札・除外カードをすべて山札に戻す
@@ -3529,7 +3530,11 @@ function handleVictory() {
   player.exhausted = [];
 
   if (btnEndTurn) btnEndTurn.disabled = true;
-  playSE('victory');
+  const defeat = startEnemyDefeat(BOSS_PATH_TYPES.has(currentPathType));
+  const resultDelay = defeat.duration + AFTER_DEFEAT_MS;
+  setTimeout(() => playSE('victory'), defeat.crumbleAt);
+  enemy.intent = null;
+  if (enemyIntentEl) enemyIntentEl.textContent = `${enemy.name}を倒した！`;
   logMessage(enemy.name + ' を倒した！', 'log-system');
   if (enemy && enemy.name) {
     unlockMonster(enemy.name);
@@ -3683,7 +3688,7 @@ function handleVictory() {
         ];
         giveRandomRelic(postScenes, () => proceedNextFloor());
       }
-    }, 800);
+    }, resultDelay);
     return;
   }
 
@@ -3757,15 +3762,15 @@ function handleVictory() {
       } else {
         showBossRelicReward();
       }
-    }, 800);
+    }, resultDelay);
     return;
   }
 
   if (currentPathType === 'lastboss') {
-    setTimeout(() => showGameClearScreen(), 800);
+    setTimeout(() => showGameClearScreen(), resultDelay);
     return;
   }
-  setTimeout(() => showReward(), 800);
+  setTimeout(() => showReward(), resultDelay);
 }
 
 function showReward() {
@@ -3818,14 +3823,7 @@ function showBossRelicReward() {
   const picks = unownedRelics.slice(0, 3);
   picks.forEach((relicId) => {
     const relic = RELIC_DB[relicId];
-    const el = document.createElement('div');
-    el.className = 'battle-card reward-card comp-relic-card';
-    el.innerHTML = `
-          <div class="card-cost comp-relic-badge">宝</div>
-          <div class="card-image-wrap"><img src="${relic.image}" alt="" /></div>
-          <div class="card-name">${relic.name}</div>
-          <div class="card-desc">${relic.desc}</div>
-        `;
+    const el = createRelicCard(relic);
     el.addEventListener('click', () => {
       addRelic(relicId);
       logMessage(`ボス報酬：レリック「${relic.name}」を獲得！`, 'log-system');
@@ -3933,6 +3931,7 @@ function startBattle() {
   enemy = { ...tpl, hp: tpl.hp, maxHp: tpl.maxHp, poison: 0, paralyze: 0, buffUp: 0, buffDown: 0 };
   if (enemyNameEl) enemyNameEl.textContent = enemy.name;
   if (enemyImageEl) enemyImageEl.src = enemy.image;
+  restoreEnemy();
   player.items.forEach((i) => (i.used = false));
 
   // 戦闘開始前に山札をシャッフル（初回以外はhandleVictoryで山札に全て戻っているため、シャッフルのみ行う）
