@@ -80,7 +80,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
     resistances: [],
     immunities: [],
     statusSureHit: ['dazzle'],
-    skills: ['攻撃'],
+    skills: ['攻撃', '盗む'],
     flavor: 'カラスが泣いたぞ。帰りな。',
     pools: ['early'],
   },
@@ -275,7 +275,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   bandit: {
     id: 'bandit',
     name: 'バンディット',
-    hp: 20,
+    hp: 18,
     rewardGold: 50,
     attackBase: 2,
     image: new URL(
@@ -286,7 +286,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
     resistances: [],
     immunities: [],
     statusResistances: ['poison'],
-    skills: ['強撃', '連撃', '能昇', '毒計'],
+    skills: ['強撃', '連撃', '能昇', '毒計', '盗む'],
     flavor: 'エリア1のボス。毒への心得があり耐性を持つ山賊。',
     pools: ['boss'],
   },
@@ -311,7 +311,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   golem: {
     id: 'golem',
     name: 'ゴーレム',
-    hp: 40,
+    hp: 34,
     rewardGold: 70,
     attackBase: 2,
     image: new URL(
@@ -350,7 +350,7 @@ export const MONSTER_DB: Record<string, MonsterMeta> = {
   leviathan: {
     id: 'leviathan',
     name: 'リヴァイアサン',
-    hp: 60,
+    hp: 50,
     rewardGold: 120,
     attackBase: 2,
     image: new URL(

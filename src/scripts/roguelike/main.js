@@ -848,7 +848,7 @@ function updateHeaderBar() {
         const img = document.createElement('img');
         img.src = relic.image;
         img.className = 'relic-icon';
-        img.title = `${relic.name}\n${relic.desc}`;
+        img.title = `${relic.name}\n${relic.desc.replaceAll('<br>', '')}`;
         img.addEventListener('click', () => showItemDetailModal(relic, 'relic'));
         img.classList.add('rl-js-style-1');
         headerRelicsList.appendChild(img);
@@ -920,7 +920,7 @@ const CLASS_INFO = {
   yuusya: { hp: 20, mp: 10, effect: '開始時に王様からレリックを2つ貰える' },
   kenshi: { hp: 20, mp: 8, effect: '毎ターン開始時にHPが1回復する' },
   mahoutsukai: { hp: 15, mp: 10, effect: '毎ターン開始時にMPが1回復する' },
-  butouka: { hp: 15, mp: 6, effect: '毎ターンの行動回数が+1' },
+  butouka: { hp: 16, mp: 7, effect: '毎ターンの行動回数が+1' },
 };
 const CLASS_NAMES = {
   yuusya: '勇者',
@@ -2411,7 +2411,7 @@ function renderRelicsAndItems() {
       if (footerPlayerItemsEl) {
         const btnF = document.createElement('button');
         btnF.className = 'btn-item';
-        btnF.title = `${item.name}: ${item.desc}`;
+        btnF.title = `${item.name}: ${item.desc.replaceAll('<br>', '')}`;
         const battleLayout = document.querySelector('.battle-layout');
         const inBattle = battleLayout && battleLayout.style.display !== 'none';
         const canClick = inBattle && !itemState.used && isPlayerTurn && !isGameOver;
@@ -2755,7 +2755,8 @@ function buildCardMainText(card) {
   } else if (card.buffDown) {
     return `${fmt(card.buffDown, base.buffDown)}ターン 能降`;
   }
-  return card.desc || '';
+  // 回数の制限は追加効果の行に出すので、本文からは外す
+  return (card.desc || '').replace('(戦闘中1回のみ使用可能)', '').trim();
 }
 
 function buildCardSubTexts(card) {
@@ -2766,6 +2767,7 @@ function buildCardSubTexts(card) {
   const lines = [];
   if (card.poison) lines.push(`毒${fmt(card.poison, base.poison)}付与`);
   if (card.paralyze) lines.push('30%で麻痺');
+  if (baseId === 'steal') lines.push(`${STEAL_GOLD}G盗む`);
   if (card.oncePerBattle) lines.push('1戦闘1回のみ');
   return lines;
 }
@@ -2777,6 +2779,7 @@ const VICTORY_HEAL = 2; // 勝つたびに回復するHPとMP
 const PARALYZE_CHANCE = 0.3; // 雷撃で麻痺させる確率
 const DAZZLE_MISS_CHANCE = 0.5; // 幻惑のとき、物理カードが外れる確率
 const ENEMY_HEAL = 3; // 敵の「快癒」で回復するHP
+const STEAL_GOLD = 5; // 敵の「盗む」で失うゴールド
 const MAOU_METEOR_DAMAGE = 4; // 魔王の「流星群+」の1回分
 
 // --- 15. バトルシステム & ダメージ計算 ---
@@ -2855,6 +2858,8 @@ function setEnemyIntent() {
       hits: 2,
       desc: '連撃',
     };
+  } else if (chosen === '盗む') {
+    enemy.intent = { type: 'steal', damage: dmg, desc: '盗む' };
   } else if (chosen === 'smite' || chosen === '強撃') {
     enemy.intent = { type: 'attack', damage: dmg + 2, desc: '強撃' };
   } else if (chosen === 'paralyze' || chosen === '麻痺') {
@@ -3177,6 +3182,7 @@ function enemyTurn() {
       buff_up: 'buff_up',
       buff_down: 'buff_down',
       rush: 'rush',
+      steal: 'steal',
       ankoku_ken: 'ankoku_ken',
       daikaisho: 'daikaisho',
       drain: 'drain',
@@ -3193,6 +3199,7 @@ function enemyTurn() {
       const playerHpBefore = player.hp;
       const enemyHpBefore = enemy.hp;
       const defenseChange = getDefenseChange();
+      let stolenGold = 0;
 
       if (enemy.intent.type === 'ankoku_ken') {
         playSE('boss_attack');
@@ -3295,11 +3302,22 @@ function enemyTurn() {
           player.hp = Math.max(0, player.hp - calculatedDmg);
           logMessage('プレイヤーに ' + calculatedDmg + ' のダメージ！', 'log-damage');
         }
+        if (enemy.intent.type === 'steal') {
+          stolenGold = Math.min(player.gold, STEAL_GOLD);
+          player.gold -= stolenGold;
+          logMessage(
+            stolenGold > 0
+              ? `${enemy.name} に ${stolenGold}G 盗まれた！`
+              : '盗まれるゴールドがなかった。',
+            'log-damage',
+          );
+        }
       }
       showEnemyImpact(enemy.intent, {
         damage: playerHpBefore - player.hp,
         heal: enemy.hp - enemyHpBefore,
         defenseChange,
+        stolenGold,
       });
       if (player.hp <= 0) {
         handleGameOver();
@@ -4571,6 +4589,14 @@ function showEnemySkillCardModal(intent) {
       type: 'skill',
       element: 'paralyze',
       desc: 'プレイヤーを麻痺状態にする',
+      color: 'yellow',
+    },
+    steal: {
+      name: '盗む',
+      category: 'physical',
+      type: 'attack',
+      element: 'none',
+      desc: `プレイヤーに ${intent.damage} ダメージを与え、ゴールドを ${STEAL_GOLD} 盗む`,
       color: 'yellow',
     },
     poison: {

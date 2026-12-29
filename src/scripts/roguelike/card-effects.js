@@ -449,7 +449,7 @@ export function startEnemyEffect(type) {
  * @param {{ type: string, hits?: number }} intent 敵の技
  * @param {{ damage: number, heal: number, defenseChange: number }} result 自分が受けたダメージ、敵の回復、受けるダメージの増減
  */
-export function showEnemyImpact({ type, hits = 1 }, { damage, heal, defenseChange }) {
+export function showEnemyImpact({ type, hits = 1 }, { damage, heal, defenseChange, stolenGold = 0 }) {
   const enemyCenter = getCenter(enemyEl);
   const target = getCenter(playerEl);
 
@@ -506,6 +506,7 @@ export function showEnemyImpact({ type, hits = 1 }, { damage, heal, defenseChang
       );
     }
   }
+  if (stolenGold > 0) showNumber(enemyEl, `+${stolenGold}G`, 'is-gold');
   if (ENEMY_SPECIALS.has(type) && type !== 'drain') shake(container, 6);
 }
 
