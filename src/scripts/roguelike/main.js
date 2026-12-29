@@ -1315,14 +1315,14 @@ function getMapImageForType(type) {
 function applyMapBackground(wrapper) {
   if (!wrapper) return;
   if (currentArea === 1) {
-    // 昼の空と草原
-    wrapper.style.background = 'linear-gradient(to bottom, #4a86a8, #5f9a78)';
+    // 昼
+    wrapper.style.background = '#5e937c';
   } else if (currentArea === 2) {
-    // 夕焼けの空
-    wrapper.style.background = 'linear-gradient(to bottom, #6f6a96, #c08a66)';
+    // 夕
+    wrapper.style.background = '#b07458';
   } else {
-    // 月明かりの夜空
-    wrapper.style.background = 'linear-gradient(to bottom, #2f3d6b, #5a6494)';
+    // 夜
+    wrapper.style.background = '#3a4672';
   }
 }
 
