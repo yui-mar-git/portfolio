@@ -128,34 +128,34 @@ interface UpgradeText {
 
 export const UPGRADES: Record<UpgradeId, UpgradeText> = {
   shot: {
-    name: 'ねらい弾',
+    name: '通常弾',
     kind: '武器',
-    first: 'いちばん近い敵をねらって撃つ',
+    first: 'いちばん近い敵の方向へ、まっすぐ撃つ',
     next: '弾の数・威力・速さが上がる',
   },
   orbit: {
     name: 'まわる玉',
     kind: '武器',
-    first: '自分のまわりを回り、触れた敵を攻撃する',
+    first: '玉が自分のまわりを回り、触れた敵を攻撃する',
     next: '玉の数・威力・範囲が上がる',
   },
   ripple: {
-    name: '波紋',
+    name: '衝撃波',
     kind: '武器',
-    first: '一定時間ごとに、まわりの敵をまとめて攻撃する',
+    first: '自分から輪が広がり、近くの敵をまとめて攻撃する',
     next: '範囲・威力・速さが上がる',
   },
   burst: {
-    name: 'はじけ弾',
+    name: '全方向弾',
     kind: '武器',
-    first: '一定時間ごとに、全方向へ弾を撃つ',
+    first: '自分から全方向へ、一度に弾を撃つ',
     next: '弾の数・威力・速さが上がる',
   },
   lance: {
-    name: 'つらぬき弾',
+    name: '貫通弾',
     kind: '武器',
-    first: '進む向きに、敵をつらぬく弾を撃つ',
-    next: '威力・つらぬく数・速さが上がる',
+    first: '進む向きへ、敵を突き抜ける弾を撃つ',
+    next: '威力・突き抜ける数・速さが上がる',
   },
   power: {
     name: '攻撃力',
@@ -164,28 +164,28 @@ export const UPGRADES: Record<UpgradeId, UpgradeText> = {
     next: 'すべての武器の威力が、さらに12%上がる',
   },
   haste: {
-    name: '連射',
+    name: '連射速度',
     kind: '能力',
-    first: '攻撃の間隔が8%短くなる',
-    next: '攻撃の間隔が、さらに8%短くなる',
+    first: 'すべての武器の攻撃の間隔が8%短くなる',
+    next: 'すべての武器の攻撃の間隔が、さらに8%短くなる',
   },
   speed: {
-    name: '足の速さ',
+    name: '移動速度',
     kind: '能力',
     first: '動く速さが10%上がる',
     next: '動く速さが、さらに10%上がる',
   },
   vitality: {
-    name: '体力',
+    name: '最大体力',
     kind: '能力',
-    first: '体力の上限が20増え、40回復する',
-    next: '体力の上限がさらに20増え、40回復する',
+    first: '体力の上限が20増え、その場で40回復する',
+    next: '体力の上限がさらに20増え、その場で40回復する',
   },
   magnet: {
-    name: '引き寄せ',
+    name: '回収範囲',
     kind: '能力',
-    first: '経験値を集める範囲が12%広がる',
-    next: '経験値を集める範囲が、さらに12%広がる',
+    first: '経験値を集められる範囲が12%広がる',
+    next: '経験値を集められる範囲が、さらに12%広がる',
   },
 };
 
@@ -230,6 +230,6 @@ export function describeUpgrade(id: UpgradeId, level: number, levels: UpgradeLev
     case 'vitality':
       return `体力の上限 +${level * ABILITY_STEPS.maxHp}`;
     case 'magnet':
-      return `経験値を集める範囲 +${percent(level * ABILITY_STEPS.magnet)}`;
+      return `経験値を集められる範囲 +${percent(level * ABILITY_STEPS.magnet)}`;
   }
 }

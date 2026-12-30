@@ -354,6 +354,12 @@ const { gameTitle } = Astro.props;
     line-height: 18px;
   }
 
+  /* プレイ中に開くため、ほかのポーズと同じ濃さにして、止まっているゲームを透かして見せる */
+  #upgrade-detail-modal {
+    background: rgb(0 0 0 / 60%);
+    backdrop-filter: none;
+  }
+
   .upgrade-detail-icon {
     width: 64px;
     height: 64px;
