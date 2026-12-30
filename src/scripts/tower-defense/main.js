@@ -267,6 +267,8 @@ const BASE_GROUND_Y = 380;
 const HORIZON_Y = 330;
 /** 塔の左端。左の4分の1を画面の外に出し、門の中心をユニットの出てくる位置に合わせる */
 const BASE_TOWER_X = -50;
+/** 攻撃の演出の重なり順。味方と敵（20）より手前に出す */
+const ATTACK_EFFECT_DEPTH = 21;
 
 /** ステージごとの時間帯（昼・夕・夜） */
 const STAGE_SCENES = {
@@ -874,6 +876,7 @@ class MainScene extends Phaser.Scene {
         const tex = attacker.unitData.texture;
         if (tex === 'unit_mage') {
           const proj = this.projectiles.create(attacker.x, attacker.y - 40, 'magic_orb');
+          proj.setDepth(ATTACK_EFFECT_DEPTH);
           proj.body.setVelocityX(600);
           proj.body.setAllowGravity(false);
           proj.attackPower = attackPower;
@@ -881,6 +884,7 @@ class MainScene extends Phaser.Scene {
           return;
         } else if (tex === 'unit_sword') {
           const fx = this.add.image(attacker.x + 50, attacker.y - 40, 'fx_slash_long');
+          fx.setDepth(ATTACK_EFFECT_DEPTH);
           this.tweens.add({
             targets: fx,
             alpha: 0,
@@ -890,6 +894,7 @@ class MainScene extends Phaser.Scene {
           });
         } else if (tex === 'unit_shield') {
           const fx = this.add.image(attacker.x + 30, attacker.y - 40, 'fx_slash');
+          fx.setDepth(ATTACK_EFFECT_DEPTH);
           this.tweens.add({
             targets: fx,
             alpha: 0,
@@ -906,6 +911,7 @@ class MainScene extends Phaser.Scene {
                 attacker.y - 20 - Math.random() * 30,
                 'fx_burst',
               );
+              fx.setDepth(ATTACK_EFFECT_DEPTH);
               this.tweens.add({
                 targets: fx,
                 alpha: 0,
