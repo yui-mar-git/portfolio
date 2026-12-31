@@ -480,10 +480,10 @@ class MainScene extends Phaser.Scene {
     // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
     draw('enemy_fast', 44, 42, (g) => {
       paintBody(g, 0xf97316, 4);
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(23, 4, 14, 14);
+      // 仮面のふちは、左の頬の下から鼻を通って右目の上まで、なだらかに上がる
+      const maskEdge = [8, 24, 11, 23.5, 14, 22, 17, 19.5, 19, 16.5, 20, 13, 20.5, 9, 22, 6, 25, 4];
+      polygon(g, 0xffffff, [...maskEdge, 37, 4, 37, 18, 36, 18, 36, 26, 8, 26]);
       g.fillRect(37, 7, 6, 8);
-      g.fillRect(8, 17, 28, 9);
       g.fillRect(19, 26, 6, 16);
       g.fillStyle(0x000000, 1);
       g.fillRect(26, 7, 8, 8);
