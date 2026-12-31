@@ -30,10 +30,11 @@ export const starIconHtml = (isFilled) =>
 export function stageButtonHtml(saveData, stage) {
   const count = achievedGoals(saveData, stage.id).length;
   const stars = GOAL_KINDS.map((_, i) => starIconHtml(i < count)).join('');
+  const isComplete = count === GOAL_KINDS.length;
   let status = '';
-  if (count > 0) status = count === GOAL_KINDS.length ? 'COMPLETE' : 'CLEAR';
+  if (count > 0) status = isComplete ? 'COMPLETE' : 'CLEAR';
   return `
-    <span class="stage-status">${status}</span>
+    <span class="stage-status ${isComplete ? 'is-complete' : ''}">${status}</span>
     <span>${stage.name}</span>
     <span class="stage-stars">${stars}</span>`;
 }

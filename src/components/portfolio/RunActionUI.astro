@@ -318,8 +318,13 @@ const { gameTitle } = Astro.props;
 
     :global(.stage-status) {
       height: 1em;
+      color: #86efac;
       font-size: 0.72rem;
       letter-spacing: 0.08em;
+    }
+
+    :global(.stage-status.is-complete) {
+      color: #fde68a;
     }
 
     .stage-confirm-overlay {
@@ -499,25 +504,19 @@ const { gameTitle } = Astro.props;
       transform: translateY(-2px);
     }
 
+    /* 紺色にして、取った星を目立たせる */
     :global(.btn-stage-td.stage-cleared) {
-      background: #bbf7d0;
-      color: #14532d;
-      border-color: #86efac;
+      background: #1e3a5f;
+      border-color: #48698f;
     }
 
     :global(.btn-stage-td.stage-cleared:hover) {
-      background: #dcfce7;
-    }
-
-    /* まだゴールしていない最新のステージ。枠だけをほんのり光らせる */
-    :global(.btn-stage-td.stage-latest) {
-      background: #1e3a5f;
-      border-color: #7dd3fc;
-      box-shadow: 0 0 12px rgb(125 211 252 / 45%);
-    }
-
-    :global(.btn-stage-td.stage-latest:hover) {
       background: #27496d;
+    }
+
+    /* まだゴールしていない最新のステージ。枠をほんのり光らせる */
+    :global(.btn-stage-td.stage-latest) {
+      box-shadow: 0 0 12px rgb(125 211 252 / 55%);
     }
 
     :global(.btn-stage-td:disabled) {
