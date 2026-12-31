@@ -26,13 +26,16 @@ export function recordGoals(saveData, stageId, { pickedCoins, hasStar }) {
 export const starIconHtml = (isFilled) =>
   `<img class="star-icon" src="${isFilled ? STAR_IMAGES.filled : STAR_IMAGES.empty}" alt="${isFilled ? '達成' : '未達成'}" />`;
 
-/** ステージ選択に出す、達成した目標の数の星と、ゴール済み（CLEAR）・全部達成（COMPLETE）の印 */
-export function stageStatusHtml(saveData, stageId) {
-  const count = achievedGoals(saveData, stageId).length;
+/** ステージ選択のボタンの中身。上から、ゴール済み（CLEAR）・全部達成（COMPLETE）の印、名前、達成した目標の数の星 */
+export function stageButtonHtml(saveData, stage) {
+  const count = achievedGoals(saveData, stage.id).length;
   const stars = GOAL_KINDS.map((_, i) => starIconHtml(i < count)).join('');
   let status = '';
   if (count > 0) status = count === GOAL_KINDS.length ? 'COMPLETE' : 'CLEAR';
-  return `<span class="stage-stars">${stars}</span><span class="stage-status">${status}</span>`;
+  return `
+    <span class="stage-status">${status}</span>
+    <span>${stage.name}</span>
+    <span class="stage-stars">${stars}</span>`;
 }
 
 /** 始める前の確認に出す、クリア条件の一覧 */

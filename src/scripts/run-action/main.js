@@ -39,7 +39,7 @@ import {
   goalListHtml,
   isReleased,
   recordGoals,
-  stageStatusHtml,
+  stageButtonHtml,
   starIconHtml,
 } from './goals.js';
 import {
@@ -1210,10 +1210,11 @@ import {
       const isUnlocked = stage.id <= saveData.unlockedStages;
       const isCleared = stage.id < saveData.unlockedStages;
       const btn = document.createElement('button');
-      btn.className = `btn-stage-td ${isCleared ? 'stage-cleared' : ''}`;
+      btn.className = 'btn-stage-td';
+      if (isUnlocked) btn.classList.add(isCleared ? 'stage-cleared' : 'stage-latest');
       if (!isUnlocked) btn.disabled = true;
 
-      btn.innerHTML = `<span>${stage.name}</span>${stageStatusHtml(saveData, stage.id)}`;
+      btn.innerHTML = stageButtonHtml(saveData, stage);
 
       if (isUnlocked) {
         btn.onclick = (e) => {
