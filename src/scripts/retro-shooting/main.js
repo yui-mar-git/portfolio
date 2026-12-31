@@ -138,12 +138,22 @@ if (btnWaveStart) {
 
 /** 当てられた頑丈な敵を白く光らせる時間（ミリ秒） */
 const TOUGH_FLASH_MS = 60;
-/** 頑丈な敵のひび。当たるたびに1本ずつ増やす */
+/** 頑丈な敵の盾に入るひび。当たるたびに1本ずつ増やす */
 const TOUGH_CRACKS = [
-  [22, 2, 18, 9, 23, 13, 20, 18],
-  [3, 21, 10, 19, 13, 25, 18, 27],
-  [33, 24, 26, 22, 25, 28, 20, 33],
+  [28, 29, 24, 33, 28, 38],
+  [11, 23, 11, 28, 6, 30],
+  [41, 23, 41, 28, 46, 30],
 ];
+/** 扇状に撃つ敵の、3つの砲口の位置 */
+const FAN_MUZZLES = [
+  [5, 31],
+  [22, 38],
+  [39, 31],
+];
+/** 砲口の光の半径。光の絵は、敵の絵よりこの分だけ外へ広い */
+const FAN_LIGHT_RADIUS = 9;
+/** 新しい敵の絵の中での、体の中心の高さ。生えている物の長さによらず、体を隊列にそろえる */
+const INVADER_BODY_CENTER_Y = 16;
 
 // Phaser依存コード全体を関数化し、Phaserロード済みの場合のみ実行する
 function __initGame() {
@@ -441,15 +451,36 @@ class MainScene extends Phaser.Scene {
       g.fillPath();
     };
 
-    // 弾が速い敵: 下へとがったオレンジの細い機体
-    draw('enemy_fast', 30, 40, (g) => {
-      polygon(g, 0xffffff, [0, 7, 11, 16, 8, 23]);
-      polygon(g, 0xffffff, [30, 7, 19, 16, 22, 23]);
-      g.fillRect(12, 0, 6, 6);
-      polygon(g, 0xf97316, [10, 5, 20, 5, 23, 23, 15, 40, 7, 23]);
+    // 体と目は普通の敵と同じ形にそろえ、下に生えている物だけで攻撃の違いを見せる
+    const paintBody = (g, color, left) => {
+      g.fillStyle(color, 1);
+      g.fillRoundedRect(left + 6, 0, 24, 26, 6);
+      g.fillRoundedRect(left, 6, 36, 14, 5);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(left + 8, 8, 6, 6);
+      g.fillRect(left + 22, 8, 6, 6);
       g.fillStyle(0x000000, 1);
-      g.fillRect(10, 18, 4, 5);
-      g.fillRect(16, 18, 4, 5);
+      g.fillRect(left + 10, 10, 3, 3);
+      g.fillRect(left + 24, 10, 3, 3);
+    };
+    // 中心から見た角度の範囲（度。90 が真下）を、弧の形に塗る
+    const paintArc = (g, color, { x, y, inner, outer, from, to }) => {
+      const points = [];
+      const add = (radius, degree) => {
+        const radian = Phaser.Math.DegToRad(degree);
+        points.push(x + Math.cos(radian) * radius, y + Math.sin(radian) * radius);
+      };
+      for (let degree = from; degree <= to; degree += 5) add(outer, degree);
+      for (let degree = to; degree >= from; degree -= 5) add(inner, degree);
+      polygon(g, color, points);
+    };
+
+    // 弾が速い敵: 長いノズル
+    draw('enemy_fast', 36, 43, (g) => {
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(15, 22, 6, 18);
+      g.fillRoundedRect(12, 37, 12, 6, 2);
+      paintBody(g, 0xf97316, 0);
     });
     draw('enemy_fast_bullet', 6, 24, (g) => {
       g.fillStyle(0xf97316, 1);
@@ -458,18 +489,11 @@ class MainScene extends Phaser.Scene {
       g.fillRect(2, 6, 2, 15);
     });
 
-    // 頑丈な敵: 白い枠の青い八角形。受けた弾の数だけ、黒いひびを入れた絵を用意する
+    // 頑丈な敵: 前に構えた曲がった盾。受けた弾の数だけ、黒いひびを入れた絵を用意する
     for (let damage = 0; damage <= TOUGH_CRACKS.length; damage++) {
-      draw(`enemy_tough_${damage}`, 36, 36, (g) => {
-        polygon(g, 0xffffff, [9, 0, 27, 0, 36, 9, 36, 27, 27, 36, 9, 36, 0, 27, 0, 9]);
-        polygon(g, 0x3b82f6, [10, 3, 26, 3, 33, 10, 33, 26, 26, 33, 10, 33, 3, 26, 3, 10]);
-        g.fillStyle(0xffffff, 1);
-        g.fillRect(9, 13, 7, 6);
-        g.fillRect(20, 13, 7, 6);
-        g.fillRect(8, 24, 20, 4);
-        g.fillStyle(0x000000, 1);
-        g.fillRect(12, 15, 4, 4);
-        g.fillRect(22, 15, 4, 4);
+      draw(`enemy_tough_${damage}`, 52, 38, (g) => {
+        paintBody(g, 0x3b82f6, 8);
+        paintArc(g, 0xffffff, { x: 26, y: 12, inner: 19, outer: 26, from: 15, to: 165 });
         g.lineStyle(2, 0x000000, 1);
         TOUGH_CRACKS.slice(0, damage).forEach((points) => {
           g.beginPath();
@@ -480,34 +504,27 @@ class MainScene extends Phaser.Scene {
       });
     }
 
-    // 扇状に撃つ敵: ピンクの扇形で、砲口が3つ
-    const paintFan = (muzzleColor) => (g) => {
-      polygon(g, 0xec4899, [21, 0, 42, 21, 35, 27, 27, 30, 15, 30, 7, 27, 0, 21]);
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(13, 12, 6, 6);
-      g.fillRect(23, 12, 6, 6);
-      g.fillStyle(0x000000, 1);
-      g.fillRect(16, 14, 3, 4);
-      g.fillRect(24, 14, 3, 4);
-      polygon(g, muzzleColor, [6, 22, 11, 26, 1, 31]);
-      polygon(g, muzzleColor, [21, 27, 25, 36, 17, 36]);
-      polygon(g, muzzleColor, [36, 22, 31, 26, 41, 31]);
-    };
-    draw('enemy_fan', 42, 36, paintFan(0xffffff));
+    // 扇状に撃つ敵: 開いた扇の骨組み。骨の先の3つが砲口になる
+    draw('enemy_fan', 44, 42, (g) => {
+      paintArc(g, 0xf9a8d4, { x: 22, y: 12, inner: 4, outer: 27, from: 45, to: 135 });
+      g.lineStyle(3, 0xffffff, 1);
+      FAN_MUZZLES.forEach(([x, y]) => {
+        g.lineBetween(22, 12, x, y);
+        g.fillStyle(0xffffff, 1);
+        g.fillCircle(x, y, 3.5);
+      });
+      paintBody(g, 0xec4899, 4);
+    });
 
     // ためている間だけ砲口に重ねる光
-    draw('enemy_fan_charge', 54, 48, (g) => {
-      [
-        [10, 34],
-        [27, 39],
-        [44, 34],
-      ].forEach(([x, y]) => {
+    draw('enemy_fan_charge', 62, 60, (g) => {
+      FAN_MUZZLES.forEach(([x, y]) => {
         g.fillStyle(0xfde047, 0.35);
-        g.fillCircle(x, y, 9);
+        g.fillCircle(x + FAN_LIGHT_RADIUS, y + FAN_LIGHT_RADIUS, FAN_LIGHT_RADIUS);
         g.fillStyle(0xfde047, 1);
-        g.fillCircle(x, y, 5);
+        g.fillCircle(x + FAN_LIGHT_RADIUS, y + FAN_LIGHT_RADIUS, 5);
         g.fillStyle(0xffffff, 1);
-        g.fillCircle(x, y, 2.5);
+        g.fillCircle(x + FAN_LIGHT_RADIUS, y + FAN_LIGHT_RADIUS, 2.5);
       });
     });
   }
@@ -516,11 +533,13 @@ class MainScene extends Phaser.Scene {
     const key = specialKey ?? normalKey;
     const invader = this.enemies.create(x, y, key === 'enemy_tough' ? 'enemy_tough_0' : key);
     invader.body.setAllowGravity(false);
+    if (specialKey) invader.setOrigin(0.5, INVADER_BODY_CENTER_Y / invader.height);
     invader.points = ENEMY_SCORES[key];
     invader.kind = key;
     invader.hp = key === 'enemy_tough' ? getToughHp(this.currentWave) : 1;
     if (key === 'enemy_fan') {
       invader.chargeLight = this.add.image(x, y, 'enemy_fan_charge').setDepth(1).setVisible(false);
+      invader.chargeLight.setOrigin(0.5, (INVADER_BODY_CENTER_Y + FAN_LIGHT_RADIUS) / invader.chargeLight.height);
       invader.once('destroy', () => invader.chargeLight.destroy());
     }
   }
