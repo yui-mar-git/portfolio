@@ -148,9 +148,9 @@ const TOUGH_CRACKS = [
 const FAST_BARREL_X = 8;
 /** 扇状に撃つ敵の、3つの砲口の位置 */
 const FAN_MUZZLES = [
-  [5, 31],
-  [22, 38],
-  [39, 31],
+  [7, 33],
+  [26, 40],
+  [45, 33],
 ];
 /** 砲口の光の半径。光の絵は、敵の絵よりこの分だけ外へ広い */
 const FAN_LIGHT_RADIUS = 9;
@@ -513,21 +513,33 @@ class MainScene extends Phaser.Scene {
       });
     }
 
-    // 扇状に撃つ敵: 開いた扇の骨組み。骨の先の3つが砲口になる
-    draw('enemy_fan', 44, 42, (g) => {
-      paintArc(g, 0xf9a8d4, { x: 22, y: 12, inner: 4, outer: 26, from: 48, to: 132 });
-      paintArc(g, 0xffffff, { x: 22, y: 12, inner: 24, outer: 27, from: 48, to: 132 });
+    // 扇状に撃つ敵: 3本の矢をつがえた弓。矢の先が砲口になる
+    draw('enemy_fan', 52, 44, (g) => {
+      const nock = { x: 26, y: 12 };
+      const bow = { x: 26, y: -4 };
+      paintArc(g, 0xf9a8d4, { ...bow, inner: 24, outer: 37, from: 60, to: 120 });
+      paintArc(g, 0xffffff, { ...bow, inner: 35, outer: 38, from: 49, to: 131 });
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(0, 19, 3, 6);
+      g.fillRect(49, 19, 3, 6);
       g.lineStyle(3, 0xffffff, 1);
       FAN_MUZZLES.forEach(([x, y]) => {
-        g.lineBetween(22, 12, x, y);
-        g.fillStyle(0xffffff, 1);
-        g.fillCircle(x, y, 3.5);
+        g.lineBetween(nock.x, nock.y, x, y);
+        const { x: dx, y: dy } = new Phaser.Math.Vector2(x - nock.x, y - nock.y).normalize();
+        polygon(g, 0xffffff, [
+          x + dx * 4,
+          y + dy * 4,
+          x - dx * 4 - dy * 5,
+          y - dy * 4 + dx * 5,
+          x - dx * 4 + dy * 5,
+          y - dy * 4 - dx * 5,
+        ]);
       });
-      paintBody(g, 0xec4899, 4);
+      paintBody(g, 0xec4899, 8);
     });
 
     // ためている間だけ砲口に重ねる光
-    draw('enemy_fan_charge', 62, 60, (g) => {
+    draw('enemy_fan_charge', 70, 62, (g) => {
       FAN_MUZZLES.forEach(([x, y]) => {
         g.fillStyle(0xfde047, 0.35);
         g.fillCircle(x + FAN_LIGHT_RADIUS, y + FAN_LIGHT_RADIUS, FAN_LIGHT_RADIUS);
