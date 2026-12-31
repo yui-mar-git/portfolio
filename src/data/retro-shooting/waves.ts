@@ -59,8 +59,8 @@ export function getEnemyFireConfig(wave: number) {
   };
 }
 
-export type NormalEnemyKey = 'enemy_type_a' | 'enemy_type_b' | 'enemy_type_c';
-export type SpecialEnemyKey = 'enemy_fast' | 'enemy_tough' | 'enemy_fan';
+type NormalEnemyKey = 'enemy_type_a' | 'enemy_type_b' | 'enemy_type_c';
+type SpecialEnemyKey = 'enemy_fast' | 'enemy_tough' | 'enemy_fan';
 
 interface FormationCell {
   key: NormalEnemyKey | SpecialEnemyKey;
