@@ -11,6 +11,8 @@ import { calculateUnitStats } from '../../data/tower-defense/units';
 import { STAGE_CONFIGS, STAGE_ENEMY_BUFF } from '../../data/tower-defense/stages';
 import { CLOUD_KEYS, SCENERY_COLORS, SCENERY_IMAGES } from '../../data/common/scenery';
 import imgBaseTower from '../../assets/games/tower-defense/images/base-tower.svg?url&no-inline';
+import imgFenceStakes from '../../assets/games/tower-defense/images/fence-stakes.svg?url&no-inline';
+import imgMagicCircle from '../../assets/games/tower-defense/images/magic-circle.svg?url&no-inline';
 
 const STORAGE_KEY = 'td_save_data';
 let saveData = {
@@ -269,6 +271,33 @@ const HORIZON_Y = 330;
 const BASE_TOWER_X = -50;
 /** 攻撃の演出の重なり順。味方と敵（20）より手前に出す */
 const ATTACK_EFFECT_DEPTH = 21;
+/** 魔法使いの玉の速さ（1秒に進む長さ）。2倍速でも、当たるまでの軌道を目で追える速さにする */
+const MAGIC_ORB_SPEED = 360;
+/** 味方が止まる位置。戦士たちは柵の手前、魔法使いは玉が敵の領域に届く後ろ */
+const STOP_X = { front: 555, mage: 425 };
+
+/** 敵の領域の左の境目。奥（上）から手前（下）へ斜めに下りる */
+const ENEMY_AREA = { topX: 570, bottomX: 730, topY: HORIZON_Y, bottomY: 600 };
+const ENEMY_AREA_ALPHA = 0.22;
+const enemyAreaEdgeX = (y) =>
+  ENEMY_AREA.topX +
+  ((ENEMY_AREA.bottomX - ENEMY_AREA.topX) * (y - ENEMY_AREA.topY)) /
+    (ENEMY_AREA.bottomY - ENEMY_AREA.topY);
+
+/** 境目に並べる柵。敵の通る高さ（BASE_GROUND_Y）を広く空け、奥を小さく手前を大きくする。手前は倍速ボタンの下から並べる */
+const FENCE_STAKES = [
+  { y: 350, scale: 0.6 },
+  { y: 482, scale: 0.85 },
+  { y: 548, scale: 1.15 },
+];
+/** 柵の絵の下端で横木が通る位置（左端が0、右端が1）。境目の線に横木を重ねるのに使う */
+const FENCE_BEAM_X = 0.842;
+/** 味方と敵（20）に対する、奥の柵と手前の柵の重なり順 */
+const FENCE_DEPTH = { back: 4, front: 22 };
+/** 魔法陣が出きるまでの時間（ミリ秒） */
+const MAGIC_CIRCLE_FADE = 250;
+/** 魔法使いの絵の中での足元の位置（左上が0、右下が1）。杖を持つ分、体が絵の中央より右にある */
+const MAGE_FEET = { x: 0.576, y: 0.96 };
 
 /** ステージごとの時間帯（昼・夕・夜） */
 const STAGE_SCENES = {
@@ -343,6 +372,8 @@ class MainScene extends Phaser.Scene {
     this.load.image('enemy_orc', imgEnemyOrc.src);
 
     this.load.svg('base_tower', imgBaseTower);
+    this.load.svg('fence_stakes', imgFenceStakes);
+    this.load.svg('magic_circle', imgMagicCircle);
     Object.entries(SCENERY_IMAGES).forEach(([key, url]) => this.load.svg(key, url));
   }
 
@@ -411,7 +442,6 @@ class MainScene extends Phaser.Scene {
     コスト = Math.floor(100 * costBuff);
     this.isGameOver = false;
     this.isFogClearing = false;
-    this.fogPulseAlpha = 0.23;
     this.battleTime = 0;
 
     this.maxBaseHp = 3 + (baseHpLv - 1);
@@ -423,7 +453,8 @@ class MainScene extends Phaser.Scene {
 
     this.fogGraphics = this.add.graphics();
     this.fogGraphics.setDepth(2);
-    this.drawEnemyFog(1.0);
+    this.drawEnemyFog(ENEMY_AREA_ALPHA);
+    this.createFence();
 
     const btnSpeed = document.getElementById('btn-speed-toggle');
     if (btnSpeed) {
@@ -547,6 +578,22 @@ class MainScene extends Phaser.Scene {
     });
   }
 
+  createFence() {
+    this.fence = FENCE_STAKES.map(({ y, scale }) => {
+      const depth = y < BASE_GROUND_Y ? FENCE_DEPTH.back : FENCE_DEPTH.front;
+      const addStakes = () =>
+        this.add
+          .image(enemyAreaEdgeX(y), y, 'fence_stakes')
+          .setOrigin(FENCE_BEAM_X, 1)
+          .setScale(scale)
+          .setDepth(depth + y / 1000);
+      const stakes = addStakes().setTint(STAGE_SCENES[activeStage].towerTint);
+      // 色は少しずつ白くできないため、白く塗った同じ絵を重ねて濃くしていく
+      const glow = addStakes().setTintFill(0xffffff).setAlpha(0);
+      return { stakes, glow };
+    });
+  }
+
   resetCloud(cloud, x) {
     cloud.setTexture(Phaser.Utils.Array.GetRandom(CLOUD_KEYS));
     cloud.setScale(Phaser.Math.FloatBetween(0.6, 1.1));
@@ -602,7 +649,7 @@ class MainScene extends Phaser.Scene {
         }
       } else {
         ally.lastAttackTime = null; // 射程外離脱でチャージリセット
-        const stopX = ally.unitData.texture === 'unit_mage' ? 425 : 555;
+        const stopX = ally.unitData.texture === 'unit_mage' ? STOP_X.mage : STOP_X.front;
         if (ally.x >= stopX) {
           ally.state = 'idle';
           ally.body.setVelocityX(0);
@@ -611,6 +658,7 @@ class MainScene extends Phaser.Scene {
           ally.body.setVelocityX(ally.unitData.speed);
         }
       }
+      if (ally.magicCircle) this.updateMagicCircle(ally, delta);
     });
 
     this.enemies.getChildren().forEach((enemy) => {
@@ -698,12 +746,19 @@ class MainScene extends Phaser.Scene {
         }
       });
     }
+  }
 
-    // 地面の色変え（濃淡パルス点滅：0.24〜0.40）
-    if (!this.isFogClearing) {
-      this.fogPulseAlpha = 0.32 + Math.sin(time / 450) * 0.08;
-      this.drawEnemyFog(this.fogPulseAlpha, 0, 0);
-    }
+  /** 立ち止まっている間だけ、足元の魔法陣を出す */
+  updateMagicCircle(ally, delta) {
+    const { magicCircle } = ally;
+    const change = (delta * this.gameSpeedMultiplier) / MAGIC_CIRCLE_FADE;
+    magicCircle.setPosition(
+      ally.x + (MAGE_FEET.x - ally.originX) * ally.displayWidth,
+      ally.y + (MAGE_FEET.y - ally.originY) * ally.displayHeight,
+    );
+    magicCircle.setAlpha(
+      Phaser.Math.Clamp(magicCircle.alpha + (ally.state === 'walk' ? -change : change), 0, 1),
+    );
   }
 
   drawEnemyFog(alphaScale = 1.0, whiteRatio = 0.0) {
@@ -711,12 +766,7 @@ class MainScene extends Phaser.Scene {
     this.fogGraphics.clear();
     if (alphaScale <= 0) return;
 
-    const yTop = 330;
-    const yBottom = 600;
-
-    // 敵領域境界: ユニット停止位置(555)の右側(570)、バックスラッシュ「\」型にしっかり傾斜
-    const topX = 570;
-    const bottomX = 730;
+    const { topX, bottomX, topY, bottomY } = ENEMY_AREA;
 
     // 白色発光（浄化）と通常の暗い赤紫色の補間
     let fillColor = 0x4a1230;
@@ -729,10 +779,10 @@ class MainScene extends Phaser.Scene {
 
     this.fogGraphics.fillStyle(fillColor, Math.min(0.9, alphaScale));
     this.fogGraphics.beginPath();
-    this.fogGraphics.moveTo(topX, yTop);
-    this.fogGraphics.lineTo(800, yTop);
-    this.fogGraphics.lineTo(800, yBottom);
-    this.fogGraphics.lineTo(bottomX, yBottom);
+    this.fogGraphics.moveTo(topX, topY);
+    this.fogGraphics.lineTo(800, topY);
+    this.fogGraphics.lineTo(800, bottomY);
+    this.fogGraphics.lineTo(bottomX, bottomY);
     this.fogGraphics.closePath();
     this.fogGraphics.fillPath();
   }
@@ -810,6 +860,10 @@ class MainScene extends Phaser.Scene {
     ally.hp = unitData.hp;
     ally.lastAttackTime = 0;
     ally.state = 'walk';
+    if (unitData.texture === 'unit_mage') {
+      ally.magicCircle = this.add.image(ally.x, ally.y, 'magic_circle').setDepth(5).setAlpha(0);
+      ally.once('destroy', () => ally.magicCircle.destroy());
+    }
     this.allies.add(ally);
   }
 
@@ -877,7 +931,7 @@ class MainScene extends Phaser.Scene {
         if (tex === 'unit_mage') {
           const proj = this.projectiles.create(attacker.x, attacker.y - 40, 'magic_orb');
           proj.setDepth(ATTACK_EFFECT_DEPTH);
-          proj.body.setVelocityX(600);
+          proj.body.setVelocityX(MAGIC_ORB_SPEED);
           proj.body.setAllowGravity(false);
           proj.attackPower = attackPower;
           proj.hitEnemies = new Set();
@@ -999,7 +1053,7 @@ class MainScene extends Phaser.Scene {
           if (this.isGameOver) return;
 
           // フェーズ1: 徐々に白く発光 (600ms)
-          const phase1 = { white: 0.0, alpha: 0.35 };
+          const phase1 = { white: 0.0, alpha: ENEMY_AREA_ALPHA };
           this.tweens.add({
             targets: phase1,
             white: 1.0,
@@ -1007,8 +1061,11 @@ class MainScene extends Phaser.Scene {
             duration: 600,
             onUpdate: () => {
               this.drawEnemyFog(phase1.alpha, phase1.white);
+              this.fence.forEach(({ glow }) => glow.setAlpha(phase1.white));
             },
             onComplete: () => {
+              // 白い絵の下に元の柵が残ると、薄くなるときに透けて見える
+              this.fence.forEach(({ stakes }) => stakes.setVisible(false));
               playSE('heal'); // 第2段階（粒子がさらさらと崩れて上へ消え去る時）に「回復魔法1.mp3」を再生！
 
               // フェーズ2: 四角枠自体は固定したままフェードアウト＋さらさらと上へ崩れ散る光粒子の大量発生 (1050ms)
@@ -1034,6 +1091,11 @@ class MainScene extends Phaser.Scene {
                 });
               }
 
+              this.tweens.add({
+                targets: this.fence.map(({ glow }) => glow),
+                alpha: 0,
+                duration: 1050,
+              });
               const phase2 = { alpha: 0.65 };
               this.tweens.add({
                 targets: phase2,
