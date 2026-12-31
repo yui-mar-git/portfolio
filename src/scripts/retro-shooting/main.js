@@ -24,7 +24,8 @@ import {
   getEnemyFireConfig,
   getFastFireConfig,
   getFanFireConfig,
-  getSpecialEnemy,
+  getFormation,
+  getBossConfig,
   getToughHp,
   ENEMY_SCORES,
   LIVES,
@@ -112,7 +113,9 @@ function showWaveStartModal(wave, onConfirmCallback) {
 
   if (title) title.textContent = `WAVE ${wave}`;
   if (desc) {
-    desc.textContent = '敵編隊接近中！殲滅せよ！';
+    desc.textContent = getBossConfig(wave)
+      ? 'ボス接近中！撃破せよ！'
+      : '敵編隊接近中！殲滅せよ！';
   }
 
   if (modal) modal.style.display = 'flex';
@@ -144,6 +147,12 @@ const TOUGH_CRACKS = [
   [11, 23, 11, 28, 6, 30],
   [41, 23, 41, 28, 46, 30],
 ];
+/** ボスの左右の盾に入るひび。体力が減るごとに1本ずつ増やす */
+const BOSS_CRACKS = [
+  [1, 8, 5, 11, 3, 15, 7, 18],
+  [55, 4, 51, 8, 54, 12, 49, 14],
+  [2, 21, 6, 19, 5, 24, 9, 26],
+];
 /** 扇状に撃つ敵の、3つの砲口の位置 */
 const FAN_MUZZLES = [
   [7, 33],
@@ -154,6 +163,24 @@ const FAN_MUZZLES = [
 const FAN_LIGHT_RADIUS = 9;
 /** 新しい敵の絵の中での、体の中心の高さ。生えている物の長さによらず、体を隊列にそろえる */
 const INVADER_BODY_CENTER_Y = 16;
+/** 敵の色。2つの性能を持つボスの体は、性能の色を混ぜた、普通の敵の色になる */
+const ENEMY_COLORS = {
+  enemy_type_a: 0xa855f7,
+  enemy_type_b: 0x22c55e,
+  enemy_type_c: 0xf97316,
+  enemy_fast: 0xfacc15,
+  enemy_fan: 0xef4444,
+  enemy_tough: 0x3b82f6,
+};
+/** ボスの絵の大きさ。普通の敵と同じドットの体を3倍にする */
+const BOSS_SCALE = 3;
+const BOSS_ART = { width: 56, height: 44, bodyLeft: 10 };
+/** ボスの体の中心の高さと、一番前の行をボスの武器の分だけ下げる幅 */
+const BOSS_Y = 124;
+const BOSS_FRONT_ROW_GAP = 19;
+/** ボスの体の中心から、砲身や矢の先までの長さ */
+const BOSS_MUZZLE_Y = 78;
+const BOSS_HP_BAR = { width: 120, height: 6, offsetY: 60 };
 
 // Phaser依存コード全体を関数化し、Phaserロード済みの場合のみ実行する
 function __initGame() {
@@ -322,7 +349,7 @@ class MainScene extends Phaser.Scene {
     // Enemy Type A (Classic Purple/Neon Octo Invader)
     if (!this.textures.exists('enemy_type_a')) {
       const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(0xa855f7, 1);
+      g.fillStyle(ENEMY_COLORS.enemy_type_a, 1);
       g.fillRect(8, 0, 20, 24);
       g.fillRect(0, 6, 36, 12);
       g.fillRect(4, 18, 28, 8);
@@ -344,7 +371,7 @@ class MainScene extends Phaser.Scene {
     // Enemy Type B (Green Crab Invader)
     if (!this.textures.exists('enemy_type_b')) {
       const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(0x22c55e, 1);
+      g.fillStyle(ENEMY_COLORS.enemy_type_b, 1);
       g.fillRect(6, 0, 24, 24);
       g.fillRect(0, 8, 36, 10);
       g.fillRect(4, 18, 28, 8);
@@ -360,6 +387,30 @@ class MainScene extends Phaser.Scene {
       g.fillRect(24, 8, 3, 3);
 
       g.generateTexture('enemy_type_b', 36, 32);
+    }
+
+    // Enemy Type C (Orange Squid Invader)
+    if (!this.textures.exists('enemy_type_c')) {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      g.fillStyle(ENEMY_COLORS.enemy_type_c, 1);
+      g.fillRect(14, 0, 8, 4);
+      g.fillRect(8, 4, 20, 16);
+      g.fillRect(2, 8, 32, 12);
+      g.fillRect(6, 20, 24, 4);
+      // Legs
+      g.fillRect(6, 24, 6, 4);
+      g.fillRect(24, 24, 6, 4);
+      g.fillRect(0, 28, 8, 4);
+      g.fillRect(28, 28, 8, 4);
+      // Eyes
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(8, 8, 6, 6);
+      g.fillRect(22, 8, 6, 6);
+      g.fillStyle(0x000000, 1);
+      g.fillRect(10, 10, 3, 3);
+      g.fillRect(24, 10, 3, 3);
+      g.generateTexture('enemy_type_c', 36, 32);
+      g.destroy();
     }
 
     this.createSpecialEnemyTextures();
@@ -477,23 +528,52 @@ class MainScene extends Phaser.Scene {
       polygon(g, color, points);
     };
 
-    // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
-    draw('enemy_fast', 44, 42, (g) => {
-      paintBody(g, 0xf97316, 4);
+    // 性能を表す武器。left は体の左端で、どの大きさの絵でも体に合わせて置ける
+    const paintScope = (g, left, barrelColor, lensColor) => {
       // 仮面のふちは、左の頬の下から鼻を通って右目の上まで、ドットの段で上がる
       g.fillStyle(0xffffff, 1);
-      g.fillRect(23, 4, 14, 3);
-      g.fillRect(20, 7, 17, 8);
-      g.fillRect(17, 15, 20, 3);
-      g.fillRect(14, 18, 22, 3);
-      g.fillRect(11, 21, 25, 3);
-      g.fillRect(8, 24, 28, 2);
-      g.fillRect(37, 7, 6, 8);
-      g.fillRect(19, 26, 6, 16);
+      g.fillRect(left + 19, 4, 14, 3);
+      g.fillRect(left + 16, 7, 17, 8);
+      g.fillRect(left + 13, 15, 20, 3);
+      g.fillRect(left + 10, 18, 22, 3);
+      g.fillRect(left + 7, 21, 25, 3);
+      g.fillRect(left + 4, 24, 28, 2);
+      g.fillStyle(barrelColor, 1);
+      g.fillRect(left + 33, 7, 6, 8);
+      g.fillRect(left + 15, 26, 6, 16);
       g.fillStyle(0x000000, 1);
-      g.fillRect(26, 7, 8, 8);
-      g.fillStyle(0xf97316, 1);
-      g.fillRect(29, 10, 3, 3);
+      g.fillRect(left + 22, 7, 8, 8);
+      g.fillStyle(lensColor, 1);
+      g.fillRect(left + 25, 10, 3, 3);
+    };
+    const paintBow = (g, left, color, fillColor) => {
+      const nock = { x: left + 18, y: 12 };
+      const bow = { x: left + 18, y: -4 };
+      paintArc(g, fillColor, { ...bow, inner: 24, outer: 37, from: 60, to: 120 });
+      paintArc(g, color, { ...bow, inner: 35, outer: 38, from: 49, to: 131 });
+      g.fillStyle(color, 1);
+      g.fillRect(left - 8, 19, 3, 6);
+      g.fillRect(left + 41, 19, 3, 6);
+      g.lineStyle(3, color, 1);
+      FAN_MUZZLES.forEach(([muzzleX, y]) => {
+        const x = muzzleX + left - 8;
+        g.lineBetween(nock.x, nock.y, x, y);
+        const { x: dx, y: dy } = new Phaser.Math.Vector2(x - nock.x, y - nock.y).normalize();
+        polygon(g, color, [
+          x + dx * 4,
+          y + dy * 4,
+          x - dx * 4 - dy * 5,
+          y - dy * 4 + dx * 5,
+          x - dx * 4 + dy * 5,
+          y - dy * 4 - dx * 5,
+        ]);
+      });
+    };
+
+    // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
+    draw('enemy_fast', 44, 42, (g) => {
+      paintBody(g, ENEMY_COLORS.enemy_fast, 4);
+      paintScope(g, 4, 0xffffff, ENEMY_COLORS.enemy_fast);
     });
     // 色は普通の敵の弾と同じ赤にし、自機の弾と同じ縦長の形で見分ける
     draw('enemy_fast_bullet', 10, 18, (g) => {
@@ -506,7 +586,7 @@ class MainScene extends Phaser.Scene {
     // 頑丈な敵: 前に構えた曲がった盾。受けた弾の数だけ、黒いひびを入れた絵を用意する
     for (let damage = 0; damage <= TOUGH_CRACKS.length; damage++) {
       draw(`enemy_tough_${damage}`, 52, 38, (g) => {
-        paintBody(g, 0x3b82f6, 8);
+        paintBody(g, ENEMY_COLORS.enemy_tough, 8);
         paintArc(g, 0xffffff, { x: 26, y: 12, inner: 19, outer: 26, from: 15, to: 165 });
         g.lineStyle(2, 0x000000, 1);
         TOUGH_CRACKS.slice(0, damage).forEach((points) => {
@@ -520,27 +600,8 @@ class MainScene extends Phaser.Scene {
 
     // 扇状に撃つ敵: 3本の矢をつがえた弓。矢の先が砲口になる
     draw('enemy_fan', 52, 44, (g) => {
-      const nock = { x: 26, y: 12 };
-      const bow = { x: 26, y: -4 };
-      paintArc(g, 0xf9a8d4, { ...bow, inner: 24, outer: 37, from: 60, to: 120 });
-      paintArc(g, 0xffffff, { ...bow, inner: 35, outer: 38, from: 49, to: 131 });
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(0, 19, 3, 6);
-      g.fillRect(49, 19, 3, 6);
-      g.lineStyle(3, 0xffffff, 1);
-      FAN_MUZZLES.forEach(([x, y]) => {
-        g.lineBetween(nock.x, nock.y, x, y);
-        const { x: dx, y: dy } = new Phaser.Math.Vector2(x - nock.x, y - nock.y).normalize();
-        polygon(g, 0xffffff, [
-          x + dx * 4,
-          y + dy * 4,
-          x - dx * 4 - dy * 5,
-          y - dy * 4 + dx * 5,
-          x - dx * 4 + dy * 5,
-          y - dy * 4 - dx * 5,
-        ]);
-      });
-      paintBody(g, 0xec4899, 8);
+      paintBow(g, 8, 0xffffff, 0xfca5a5);
+      paintBody(g, ENEMY_COLORS.enemy_fan, 8);
     });
 
     // ためている間だけ砲口に重ねる光
@@ -554,13 +615,119 @@ class MainScene extends Phaser.Scene {
         g.fillCircle(x + FAN_LIGHT_RADIUS, y + FAN_LIGHT_RADIUS, 2.5);
       });
     });
+
+    // ボス: 混ぜた色の体に、2つの性能の武器をその性能の色で付ける
+    this.paintBossTexture = (key, { abilities, normal }, damage) => {
+      const { width, height, bodyLeft: left } = BOSS_ART;
+      draw(key, width * BOSS_SCALE, height * BOSS_SCALE, (g) => {
+        g.scaleCanvas(BOSS_SCALE, BOSS_SCALE);
+        if (abilities.includes('enemy_tough')) {
+          const shield = { x: width / 2, y: 13 };
+          [0, 180].forEach((side) => {
+            const range = { from: side - 38, to: side + 38 };
+            paintArc(g, 0xffffff, { ...shield, inner: 21, outer: 23, ...range });
+            paintArc(g, ENEMY_COLORS.enemy_tough, { ...shield, inner: 23, outer: 28, ...range });
+          });
+          g.lineStyle(1, 0x000000, 1);
+          BOSS_CRACKS.slice(0, damage).forEach((points) => {
+            for (let i = 2; i < points.length; i += 2) {
+              g.lineBetween(points[i - 2], points[i - 1], points[i], points[i + 1]);
+            }
+          });
+        }
+        if (abilities.includes('enemy_fan')) paintBow(g, left, ENEMY_COLORS.enemy_fan, 0xfca5a5);
+        paintBody(g, ENEMY_COLORS[normal], left);
+        g.fillStyle(ENEMY_COLORS[abilities[0]], 1);
+        g.fillRect(left, 6, 5, 12);
+        g.fillStyle(ENEMY_COLORS[abilities[1]], 1);
+        g.fillRect(left + 31, 6, 5, 12);
+        if (abilities.includes('enemy_fast')) {
+          paintScope(g, left, ENEMY_COLORS.enemy_fast, ENEMY_COLORS.enemy_fast);
+        }
+        // 内側へ下がった黒い眉で、強い相手に見せる
+        g.fillStyle(0x000000, 1);
+        g.fillRect(left + 7, 5, 4, 2);
+        g.fillRect(left + 11, 6, 4, 2);
+        g.fillRect(left + 21, 6, 4, 2);
+        g.fillRect(left + 25, 5, 4, 2);
+      });
+    };
   }
 
-  createInvader(x, y, normalKey, specialKey) {
-    const key = specialKey ?? normalKey;
+  createBoss(config) {
+    // 組み合わせは WAVE ごとに変わるため、前のボスの絵は作り直す
+    for (let damage = 0; damage <= BOSS_CRACKS.length; damage++) {
+      const key = `boss_${damage}`;
+      if (this.textures.exists(key)) this.textures.remove(key);
+      this.paintBossTexture(key, config, damage);
+    }
+    const boss = this.enemies.create(400, BOSS_Y, 'boss_0');
+    boss.setOrigin(0.5, (INVADER_BODY_CENTER_Y * BOSS_SCALE) / boss.height);
+    boss.body.setAllowGravity(false);
+    boss.kind = 'boss';
+    boss.points = ENEMY_SCORES.boss;
+    boss.config = config;
+    boss.hp = config.hp;
+    boss.burstElapsed = 0;
+    boss.burstLeft = 0;
+    boss.fanElapsed = config.fan.interval / 2;
+    boss.hpBar = this.add.graphics().setDepth(2);
+    boss.chargeLight = this.add.image(boss.x, boss.y, 'enemy_fan_charge').setDepth(1);
+    boss.chargeLight.setScale(BOSS_SCALE).setVisible(false);
+    boss.chargeLight.setOrigin(
+      0.5,
+      (INVADER_BODY_CENTER_Y + FAN_LIGHT_RADIUS) / boss.chargeLight.height,
+    );
+    boss.once('destroy', () => {
+      boss.hpBar.destroy();
+      boss.chargeLight.destroy();
+    });
+    this.drawBossHpBar(boss);
+  }
+
+  drawBossHpBar(boss) {
+    const { width, height, offsetY } = BOSS_HP_BAR;
+    const left = boss.x - width / 2;
+    const top = boss.y - offsetY;
+    boss.hpBar.clear();
+    boss.hpBar.fillStyle(0xffffff, 1).fillRect(left - 1, top - 1, width + 2, height + 2);
+    boss.hpBar.fillStyle(0x000000, 1).fillRect(left, top, width, height);
+    boss.hpBar.fillStyle(ENEMY_COLORS[boss.config.normal], 1);
+    boss.hpBar.fillRect(left, top, (width * boss.hp) / boss.config.hp, height);
+  }
+
+  updateBoss(boss, delta) {
+    this.drawBossHpBar(boss);
+    const { abilities, burst, fan } = boss.config;
+    const muzzleY = boss.y + BOSS_MUZZLE_Y;
+
+    if (abilities.includes('enemy_fast')) {
+      boss.burstElapsed += delta;
+      if (boss.burstLeft === 0 && boss.burstElapsed > burst.interval) {
+        boss.burstElapsed = 0;
+        boss.burstLeft = burst.shots;
+      } else if (boss.burstLeft > 0 && boss.burstElapsed > burst.gap) {
+        boss.burstElapsed = 0;
+        boss.burstLeft -= 1;
+        const { bulletSpeed } = getFastFireConfig(this.currentWave);
+        this.spawnEnemyBullet(boss.x, muzzleY, 'enemy_fast_bullet', 0, bulletSpeed);
+      }
+    }
+
+    if (abilities.includes('enemy_fan')) {
+      boss.fanElapsed += delta;
+      if (boss.fanElapsed > fan.interval) {
+        boss.fanElapsed = 0;
+        boss.chargeLeft = fan.charge;
+      }
+      this.updateFanCharge(boss, fan, muzzleY, delta);
+    }
+  }
+
+  createInvader(x, y, key) {
     const invader = this.enemies.create(x, y, key === 'enemy_tough' ? 'enemy_tough_0' : key);
     invader.body.setAllowGravity(false);
-    if (specialKey) invader.setOrigin(0.5, INVADER_BODY_CENTER_Y / invader.height);
+    invader.setOrigin(0.5, INVADER_BODY_CENTER_Y / invader.height);
     invader.points = ENEMY_SCORES[key];
     invader.kind = key;
     invader.hp = key === 'enemy_tough' ? getToughHp(this.currentWave) : 1;
@@ -596,22 +763,25 @@ class MainScene extends Phaser.Scene {
       this.fanFireElapsed = 0;
       Phaser.Utils.Array.GetRandom(fanEnemies).chargeLeft = fan.charge;
     }
-    fanEnemies.forEach((enemy) => {
-      if (!enemy.chargeLeft) return;
-      enemy.chargeLeft = Math.max(0, enemy.chargeLeft - delta);
-      enemy.chargeLight.setPosition(enemy.x, enemy.y).setVisible(enemy.chargeLeft > 0);
-      enemy.chargeLight.setAlpha(1 - (0.7 * enemy.chargeLeft) / fan.charge);
-      if (enemy.chargeLeft > 0) return;
-      fan.angles.forEach((angle) => {
-        const radian = Phaser.Math.DegToRad(angle);
-        this.spawnEnemyBullet(
-          enemy.x,
-          enemy.y + 15,
-          'enemy_bullet',
-          Math.sin(radian) * fan.bulletSpeed,
-          Math.cos(radian) * fan.bulletSpeed,
-        );
-      });
+    fanEnemies.forEach((enemy) => this.updateFanCharge(enemy, fan, enemy.y + 15, delta));
+  }
+
+  /** 砲口を光らせてため、ため終わったら扇状に撃つ */
+  updateFanCharge(enemy, fan, muzzleY, delta) {
+    if (!enemy.chargeLeft) return;
+    enemy.chargeLeft = Math.max(0, enemy.chargeLeft - delta);
+    enemy.chargeLight.setPosition(enemy.x, enemy.y).setVisible(enemy.chargeLeft > 0);
+    enemy.chargeLight.setAlpha(1 - (0.7 * enemy.chargeLeft) / fan.charge);
+    if (enemy.chargeLeft > 0) return;
+    fan.angles.forEach((angle) => {
+      const radian = Phaser.Math.DegToRad(angle);
+      this.spawnEnemyBullet(
+        enemy.x,
+        muzzleY,
+        'enemy_bullet',
+        Math.sin(radian) * fan.bulletSpeed,
+        Math.cos(radian) * fan.bulletSpeed,
+      );
     });
   }
 
@@ -632,18 +802,16 @@ class MainScene extends Phaser.Scene {
 
     const startX = (800 - config.cols * config.spacingX) / 2 + 25;
 
-    for (let r = 0; r < config.rows; r++) {
-      const textureKey = r % 2 === 0 ? 'enemy_type_a' : 'enemy_type_b';
-
-      for (let c = 0; c < config.cols; c++) {
-        this.createInvader(
-          startX + c * config.spacingX,
-          config.startY + r * config.spacingY,
-          textureKey,
-          getSpecialEnemy(wave, r, c),
-        );
-      }
-    }
+    const bossConfig = getBossConfig(wave);
+    getFormation(wave).forEach(({ row, col, key }) => {
+      const gap = bossConfig && row === config.rows - 1 ? BOSS_FRONT_ROW_GAP : 0;
+      this.createInvader(
+        startX + col * config.spacingX,
+        config.startY + row * config.spacingY + gap,
+        key,
+      );
+    });
+    if (bossConfig) this.createBoss(bossConfig);
 
     // WAVE開始時のポーズ＆アナウンス演出
     this.isWavePaused = true;
@@ -761,9 +929,10 @@ class MainScene extends Phaser.Scene {
       // Check edge hit
       activeEnemies.forEach((e) => {
         e.x += moveDistance;
-        if (e.x > 760 && this.invaderDir > 0) {
+        const margin = Math.max(40, e.displayWidth / 2);
+        if (e.x > 800 - margin && this.invaderDir > 0) {
           moveDown = true;
-        } else if (e.x < 40 && this.invaderDir < 0) {
+        } else if (e.x < margin && this.invaderDir < 0) {
           moveDown = true;
         }
       });
@@ -773,7 +942,8 @@ class MainScene extends Phaser.Scene {
         activeEnemies.forEach((e) => {
           e.y += 18;
           // Game Over if invaders breach bottom line
-          if (e.y >= 500) {
+          const reach = e.kind === 'boss' ? BOSS_MUZZLE_Y : 0;
+          if (e.y + reach >= 500) {
             this.triggerGameOver();
           }
         });
@@ -784,7 +954,7 @@ class MainScene extends Phaser.Scene {
       if (time - this.lastEnemyFireTime > interval) {
         this.lastEnemyFireTime = time;
         const shooters = activeEnemies.filter(
-          (e) => e.kind !== 'enemy_fast' && e.kind !== 'enemy_fan',
+          (e) => !['enemy_fast', 'enemy_fan', 'boss'].includes(e.kind),
         );
         Phaser.Utils.Array.Shuffle(shooters)
           .slice(0, shotCount)
@@ -793,6 +963,8 @@ class MainScene extends Phaser.Scene {
           });
       }
       this.updateSpecialEnemies(activeEnemies, delta);
+      const boss = activeEnemies.find((e) => e.kind === 'boss');
+      if (boss) this.updateBoss(boss, delta);
     } else {
       // Wave Cleared!
       this.currentWave += 1;
@@ -801,11 +973,35 @@ class MainScene extends Phaser.Scene {
     }
   }
 
+  createSparks(x, y, count, spread = 1) {
+    const scatter = (range) => (Math.random() * 2 - 1) * range * spread;
+    for (let i = 0; i < count; i++) {
+      const spark = this.add.image(x + scatter(10), y + scatter(10), 'fx_spark');
+      spark.setAlpha(0.9);
+      this.tweens.add({
+        targets: spark,
+        x: spark.x + scatter(20),
+        y: spark.y + scatter(20),
+        alpha: 0,
+        scale: 0.2,
+        duration: 300,
+        onComplete: () => spark.destroy(),
+      });
+    }
+  }
+
   handleBulletHitEnemy(bullet, enemy) {
     if (!bullet.active || !enemy.active) return;
     bullet.destroy();
 
     enemy.hp -= 1;
+    if (enemy.hp > 0 && enemy.kind === 'boss') {
+      const damage = Math.floor((1 - enemy.hp / enemy.config.hp) * (BOSS_CRACKS.length + 1));
+      enemy.setTexture(`boss_${damage}`);
+      this.createSparks(bullet.x, bullet.y, 3);
+      playSE('hit');
+      return;
+    }
     if (enemy.hp > 0) {
       const damage = getToughHp(this.currentWave) - enemy.hp;
       enemy.setTexture(`enemy_tough_${damage}`).setTintFill(0xffffff);
@@ -816,23 +1012,11 @@ class MainScene extends Phaser.Scene {
       return;
     }
 
-    // Create Explosion Particles
-    for (let i = 0; i < 8; i++) {
-      const spark = this.add.image(
-        enemy.x + (Math.random() * 20 - 10),
-        enemy.y + (Math.random() * 20 - 10),
-        'fx_spark',
-      );
-      spark.setAlpha(0.9);
-      this.tweens.add({
-        targets: spark,
-        x: spark.x + (Math.random() * 40 - 20),
-        y: spark.y + (Math.random() * 40 - 20),
-        alpha: 0,
-        scale: 0.2,
-        duration: 300,
-        onComplete: () => spark.destroy(),
-      });
+    if (enemy.kind === 'boss') {
+      this.createSparks(enemy.x, enemy.y, 40, BOSS_SCALE * 2);
+      playSE('explosion');
+    } else {
+      this.createSparks(enemy.x, enemy.y, 8);
     }
 
     this.score += enemy.points || 50;
