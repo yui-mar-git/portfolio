@@ -215,12 +215,8 @@ const NORMAL_BODIES = {
   },
 };
 
-/** 性能のある敵の体の形 */
-const SPECIAL_BODY = [
-  [8, 0, 20, 24],
-  [0, 6, 36, 12],
-  [4, 18, 28, 8],
-];
+/** 性能のある敵の体。形と目の高さは紫の敵と同じ */
+const SPECIAL_BODY = NORMAL_BODIES.enemy_type_a;
 /** 仮面で覆う範囲（[上端, 下端, 左端] の並び）。右と下は体の輪郭までを覆う */
 const MASK_ROWS = [
   [6, 7, 19],
@@ -235,19 +231,26 @@ function paintRects(g, color, rects, left) {
   rects.forEach(([x, y, width, height]) => g.fillRect(left + x, y, width, height));
 }
 
-/** 普通の敵の体を描く。left は体の左端、pupils は左右の黒目の色。足は武器と重なるため、ボスには描かない */
-function paintNormalBody(
+/** 敵の体と目を描く。left は体の左端、pupils は左右の黒目の色。足は武器と重なるため、ここでは描かない */
+function paintBody(
   g,
-  key,
+  color,
+  { rects, eyeY: bodyEyeY },
   left,
-  { pupils = [0x000000, 0x000000], eyeY = NORMAL_BODIES[key].eyeY } = {},
+  { pupils = [0x000000, 0x000000], eyeY = bodyEyeY } = {},
 ) {
-  const { rects } = NORMAL_BODIES[key];
-  paintRects(g, ENEMY_COLORS[key], rects, left);
+  paintRects(g, color, rects, left);
   [8, 22].forEach((x, i) => {
     paintRects(g, 0xffffff, [[x, eyeY, 6, 6]], left);
     paintRects(g, pupils[i], [[x + 2, eyeY + 2, 3, 3]], left);
   });
+}
+
+/** 折れ線を引く。points は x と y を交互に並べたもの */
+function tracePath(g, points) {
+  g.beginPath();
+  g.moveTo(points[0], points[1]);
+  for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
 }
 
 /** ボスの絵の大きさ。普通の敵と同じドットの体を3倍にする */
@@ -431,7 +434,7 @@ class MainScene extends Phaser.Scene {
       if (this.textures.exists(key)) return;
       const g = this.make.graphics({ x: 0, y: 0, add: false });
       paintRects(g, ENEMY_COLORS[key], NORMAL_BODIES[key].legs, 0);
-      paintNormalBody(g, key, 0);
+      paintBody(g, ENEMY_COLORS[key], NORMAL_BODIES[key], 0);
       g.generateTexture(key, 36, 32);
       g.destroy();
     });
@@ -518,23 +521,11 @@ class MainScene extends Phaser.Scene {
     };
     const polygon = (g, color, points) => {
       g.fillStyle(color, 1);
-      g.beginPath();
-      g.moveTo(points[0], points[1]);
-      for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
+      tracePath(g, points);
       g.closePath();
       g.fillPath();
     };
 
-    // 体と目は普通の敵と同じ形にそろえ、下に生えている物だけで攻撃の違いを見せる
-    const paintBody = (g, color, left) => {
-      paintRects(g, color, SPECIAL_BODY, left);
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(left + 8, 8, 6, 6);
-      g.fillRect(left + 22, 8, 6, 6);
-      g.fillStyle(0x000000, 1);
-      g.fillRect(left + 10, 10, 3, 3);
-      g.fillRect(left + 24, 10, 3, 3);
-    };
     // 中心から見た角度の範囲（度。90 が真下）を、弧の形に塗る
     const paintArc = (g, color, { x, y, inner, outer, from, to }) => {
       const points = [];
@@ -597,8 +588,8 @@ class MainScene extends Phaser.Scene {
 
     // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
     draw('enemy_fast', 44, 42, (g) => {
-      paintBody(g, ENEMY_COLORS.enemy_fast, 4);
-      paintScope(g, 4, SPECIAL_BODY, 0xffffff, ENEMY_COLORS.enemy_fast);
+      paintBody(g, ENEMY_COLORS.enemy_fast, SPECIAL_BODY, 4);
+      paintScope(g, 4, SPECIAL_BODY.rects, 0xffffff, ENEMY_COLORS.enemy_fast);
     });
     // 色は普通の敵の弾と同じ赤にし、自機の弾と同じ縦長の形で見分ける
     draw('enemy_fast_bullet', 10, 18, (g) => {
@@ -611,13 +602,11 @@ class MainScene extends Phaser.Scene {
     // 頑丈な敵: 前に構えた曲がった盾。受けた弾の数だけ、黒いひびを入れた絵を用意する
     for (let damage = 0; damage <= TOUGH_CRACKS.length; damage++) {
       draw(`enemy_tough_${damage}`, 52, 38, (g) => {
-        paintBody(g, ENEMY_COLORS.enemy_tough, 8);
+        paintBody(g, ENEMY_COLORS.enemy_tough, SPECIAL_BODY, 8);
         paintArc(g, 0xffffff, { x: 26, y: 12, inner: 19, outer: 26, from: 15, to: 165 });
         g.lineStyle(2, 0x000000, 1);
         TOUGH_CRACKS.slice(0, damage).forEach((points) => {
-          g.beginPath();
-          g.moveTo(points[0], points[1]);
-          for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
+          tracePath(g, points);
           g.strokePath();
         });
       });
@@ -626,7 +615,7 @@ class MainScene extends Phaser.Scene {
     // 扇状に撃つ敵: 3本の矢をつがえた弓。矢の先が砲口になる
     draw('enemy_fan', 52, 44, (g) => {
       paintBow(g, 8, 0xffffff, 0xfca5a5);
-      paintBody(g, ENEMY_COLORS.enemy_fan, 8);
+      paintBody(g, ENEMY_COLORS.enemy_fan, SPECIAL_BODY, 8);
     });
 
     // ためている間だけ砲口に重ねる光
@@ -668,10 +657,11 @@ class MainScene extends Phaser.Scene {
         // 黒目は2つの性能の色。弾が速い性能の色は、スコープのある右目に固定する
         const colors = abilities.map((ability) => ENEMY_COLORS[ability]);
         const pupils = abilities[0] === 'enemy_fast' ? colors.reverse() : colors;
-        paintNormalBody(g, normal, left, { pupils, eyeY: BOSS_EYE_Y });
+        const body = NORMAL_BODIES[normal];
+        paintBody(g, ENEMY_COLORS[normal], body, left, { pupils, eyeY: BOSS_EYE_Y });
         if (abilities.includes('enemy_fast')) {
           const { enemy_fast: yellow } = ENEMY_COLORS;
-          paintScope(g, left, NORMAL_BODIES[normal].rects, yellow, yellow);
+          paintScope(g, left, body.rects, yellow, yellow);
         }
       });
     };
@@ -695,17 +685,18 @@ class MainScene extends Phaser.Scene {
     boss.burstLeft = 0;
     boss.fanElapsed = config.fan.interval / 2;
     boss.hpBar = this.add.graphics().setDepth(2);
-    boss.chargeLight = this.add.image(boss.x, boss.y, 'enemy_fan_charge').setDepth(1);
-    boss.chargeLight.setScale(BOSS_SCALE).setVisible(false);
-    boss.chargeLight.setOrigin(
-      0.5,
-      (INVADER_BODY_CENTER_Y + FAN_LIGHT_RADIUS) / boss.chargeLight.height,
-    );
-    boss.once('destroy', () => {
-      boss.hpBar.destroy();
-      boss.chargeLight.destroy();
-    });
+    boss.once('destroy', () => boss.hpBar.destroy());
+    this.addChargeLight(boss, BOSS_SCALE);
     this.drawBossHpBar(boss);
+  }
+
+  /** ためている間だけ砲口に重ねる光を、敵に持たせる */
+  addChargeLight(enemy, scale = 1) {
+    const light = this.add.image(enemy.x, enemy.y, 'enemy_fan_charge');
+    light.setDepth(1).setScale(scale).setVisible(false);
+    light.setOrigin(0.5, (INVADER_BODY_CENTER_Y + FAN_LIGHT_RADIUS) / light.height);
+    enemy.once('destroy', () => light.destroy());
+    enemy.chargeLight = light;
   }
 
   drawBossHpBar(boss) {
@@ -754,11 +745,7 @@ class MainScene extends Phaser.Scene {
     invader.points = ENEMY_SCORES[key];
     invader.kind = key;
     invader.hp = key === 'enemy_tough' ? getToughHp(this.currentWave) : 1;
-    if (key === 'enemy_fan') {
-      invader.chargeLight = this.add.image(x, y, 'enemy_fan_charge').setDepth(1).setVisible(false);
-      invader.chargeLight.setOrigin(0.5, (INVADER_BODY_CENTER_Y + FAN_LIGHT_RADIUS) / invader.chargeLight.height);
-      invader.once('destroy', () => invader.chargeLight.destroy());
-    }
+    if (key === 'enemy_fan') this.addChargeLight(invader);
   }
 
   spawnEnemyBullet(x, y, texture, velocityX, velocityY) {
