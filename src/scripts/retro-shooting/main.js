@@ -19,7 +19,16 @@ import seEnergyBall from '../../assets/games/retro-shooting/audio/se/気弾1.mp3
 import bgmMain from '../../assets/games/retro-shooting/audio/bgm/maou_game_town26.mp3';
 import bgmAchieve from '../../assets/games/retro-shooting/audio/bgm/maou_game_town16.mp3';
 import { STG_ACHIEVEMENTS } from '../../data/retro-shooting/achievements';
-import { getWaveConfig, getEnemyFireConfig, ENEMY_SCORES } from '../../data/retro-shooting/waves';
+import {
+  getWaveConfig,
+  getEnemyFireConfig,
+  getFastFireConfig,
+  getFanFireConfig,
+  getSpecialEnemy,
+  getToughHp,
+  ENEMY_SCORES,
+  LIVES,
+} from '../../data/retro-shooting/waves';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 
@@ -127,6 +136,15 @@ if (btnWaveStart) {
   });
 }
 
+/** 当てられた頑丈な敵を白く光らせる時間（ミリ秒） */
+const TOUGH_FLASH_MS = 60;
+/** 頑丈な敵のひび。当たるたびに1本ずつ増やす */
+const TOUGH_CRACKS = [
+  [22, 2, 18, 9, 23, 13, 20, 18],
+  [3, 21, 10, 19, 13, 25, 18, 27],
+  [33, 24, 26, 22, 25, 28, 20, 33],
+];
+
 // Phaser依存コード全体を関数化し、Phaserロード済みの場合のみ実行する
 function __initGame() {
 
@@ -152,7 +170,7 @@ class MainScene extends Phaser.Scene {
 
     // Game Variables
     this.score = 0;
-    this.lives = 3;
+    this.lives = LIVES.start;
     this.currentWave = 1;
     this.isGameOver = false;
     this.isWavePaused = false;
@@ -334,6 +352,8 @@ class MainScene extends Phaser.Scene {
       g.generateTexture('enemy_type_b', 36, 32);
     }
 
+    this.createSpecialEnemyTextures();
+
     // Enemy Bullet (Red Orb)
     if (!this.textures.exists('enemy_bullet')) {
       const g = this.make.graphics({ x: 0, y: 0, add: false });
@@ -404,6 +424,151 @@ class MainScene extends Phaser.Scene {
     }
   }
 
+  createSpecialEnemyTextures() {
+    if (this.textures.exists('enemy_fast')) return;
+    const draw = (key, width, height, paint) => {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      paint(g);
+      g.generateTexture(key, width, height);
+      g.destroy();
+    };
+    const polygon = (g, color, points) => {
+      g.fillStyle(color, 1);
+      g.beginPath();
+      g.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
+      g.closePath();
+      g.fillPath();
+    };
+
+    // 弾が速い敵: 下へとがったオレンジの細い機体
+    draw('enemy_fast', 30, 40, (g) => {
+      polygon(g, 0xffffff, [0, 7, 11, 16, 8, 23]);
+      polygon(g, 0xffffff, [30, 7, 19, 16, 22, 23]);
+      g.fillRect(12, 0, 6, 6);
+      polygon(g, 0xf97316, [10, 5, 20, 5, 23, 23, 15, 40, 7, 23]);
+      g.fillStyle(0x000000, 1);
+      g.fillRect(10, 18, 4, 5);
+      g.fillRect(16, 18, 4, 5);
+    });
+    draw('enemy_fast_bullet', 6, 24, (g) => {
+      g.fillStyle(0xf97316, 1);
+      g.fillRoundedRect(0, 0, 6, 24, 3);
+      g.fillStyle(0xffffff, 0.9);
+      g.fillRect(2, 6, 2, 15);
+    });
+
+    // 頑丈な敵: 白い枠の青い八角形。受けた弾の数だけ、黒いひびを入れた絵を用意する
+    for (let damage = 0; damage <= TOUGH_CRACKS.length; damage++) {
+      draw(`enemy_tough_${damage}`, 36, 36, (g) => {
+        polygon(g, 0xffffff, [9, 0, 27, 0, 36, 9, 36, 27, 27, 36, 9, 36, 0, 27, 0, 9]);
+        polygon(g, 0x3b82f6, [10, 3, 26, 3, 33, 10, 33, 26, 26, 33, 10, 33, 3, 26, 3, 10]);
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(9, 13, 7, 6);
+        g.fillRect(20, 13, 7, 6);
+        g.fillRect(8, 24, 20, 4);
+        g.fillStyle(0x000000, 1);
+        g.fillRect(12, 15, 4, 4);
+        g.fillRect(22, 15, 4, 4);
+        g.lineStyle(2, 0x000000, 1);
+        TOUGH_CRACKS.slice(0, damage).forEach((points) => {
+          g.beginPath();
+          g.moveTo(points[0], points[1]);
+          for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
+          g.strokePath();
+        });
+      });
+    }
+
+    // 扇状に撃つ敵: ピンクの扇形で、砲口が3つ
+    const paintFan = (muzzleColor) => (g) => {
+      polygon(g, 0xec4899, [21, 0, 42, 21, 35, 27, 27, 30, 15, 30, 7, 27, 0, 21]);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(13, 12, 6, 6);
+      g.fillRect(23, 12, 6, 6);
+      g.fillStyle(0x000000, 1);
+      g.fillRect(16, 14, 3, 4);
+      g.fillRect(24, 14, 3, 4);
+      polygon(g, muzzleColor, [6, 22, 11, 26, 1, 31]);
+      polygon(g, muzzleColor, [21, 27, 25, 36, 17, 36]);
+      polygon(g, muzzleColor, [36, 22, 31, 26, 41, 31]);
+    };
+    draw('enemy_fan', 42, 36, paintFan(0xffffff));
+
+    // ためている間だけ砲口に重ねる光
+    draw('enemy_fan_charge', 54, 48, (g) => {
+      [
+        [10, 34],
+        [27, 39],
+        [44, 34],
+      ].forEach(([x, y]) => {
+        g.fillStyle(0xfde047, 0.35);
+        g.fillCircle(x, y, 9);
+        g.fillStyle(0xfde047, 1);
+        g.fillCircle(x, y, 5);
+        g.fillStyle(0xffffff, 1);
+        g.fillCircle(x, y, 2.5);
+      });
+    });
+  }
+
+  createInvader(x, y, normalKey, specialKey) {
+    const key = specialKey ?? normalKey;
+    const invader = this.enemies.create(x, y, key === 'enemy_tough' ? 'enemy_tough_0' : key);
+    invader.body.setAllowGravity(false);
+    invader.points = ENEMY_SCORES[key];
+    invader.kind = key;
+    invader.hp = key === 'enemy_tough' ? getToughHp(this.currentWave) : 1;
+    if (key === 'enemy_fan') {
+      invader.chargeLight = this.add.image(x, y, 'enemy_fan_charge').setDepth(1).setVisible(false);
+      invader.once('destroy', () => invader.chargeLight.destroy());
+    }
+  }
+
+  spawnEnemyBullet(x, y, texture, velocityX, velocityY) {
+    const bullet = this.enemyBullets.create(x, y, texture);
+    bullet.body.setAllowGravity(false);
+    bullet.body.setVelocity(velocityX, velocityY);
+  }
+
+  /** 弾が速い敵と扇状に撃つ敵の攻撃。一時停止中に進まないよう、時刻ではなく経過時間で数える */
+  updateSpecialEnemies(activeEnemies, delta) {
+    const fastEnemies = activeEnemies.filter((e) => e.kind === 'enemy_fast');
+    const fast = getFastFireConfig(this.currentWave);
+    this.fastFireElapsed += delta;
+    if (fastEnemies.length > 0 && this.fastFireElapsed > fast.interval) {
+      this.fastFireElapsed = 0;
+      const shooter = fastEnemies[this.fastShotCount % fastEnemies.length];
+      this.fastShotCount += 1;
+      this.spawnEnemyBullet(shooter.x, shooter.y + 25, 'enemy_fast_bullet', 0, fast.bulletSpeed);
+    }
+
+    const fanEnemies = activeEnemies.filter((e) => e.kind === 'enemy_fan');
+    const fan = getFanFireConfig(this.currentWave);
+    this.fanFireElapsed += delta;
+    if (fanEnemies.length > 0 && this.fanFireElapsed > fan.interval) {
+      this.fanFireElapsed = 0;
+      Phaser.Utils.Array.GetRandom(fanEnemies).chargeLeft = fan.charge;
+    }
+    fanEnemies.forEach((enemy) => {
+      if (!enemy.chargeLeft) return;
+      enemy.chargeLeft = Math.max(0, enemy.chargeLeft - delta);
+      enemy.chargeLight.setPosition(enemy.x, enemy.y).setVisible(enemy.chargeLeft > 0);
+      enemy.chargeLight.setAlpha(1 - (0.7 * enemy.chargeLeft) / fan.charge);
+      if (enemy.chargeLeft > 0) return;
+      fan.angles.forEach((angle) => {
+        const radian = Phaser.Math.DegToRad(angle);
+        this.spawnEnemyBullet(
+          enemy.x,
+          enemy.y + 15,
+          'enemy_bullet',
+          Math.sin(radian) * fan.bulletSpeed,
+          Math.cos(radian) * fan.bulletSpeed,
+        );
+      });
+    });
+  }
+
   spawnWave(wave) {
     this.enemies.clear(true, true);
     this.playerBullets.clear(true, true);
@@ -411,6 +576,10 @@ class MainScene extends Phaser.Scene {
     this.items.clear(true, true);
 
     this.invaderDir = 1;
+    this.fastFireElapsed = 0;
+    this.fastShotCount = 0;
+    const fan = getFanFireConfig(wave);
+    this.fanFireElapsed = fan.interval - fan.firstDelay;
 
     const config = getWaveConfig(wave);
     this.invaderSpeedX = config.invaderSpeedX;
@@ -419,16 +588,14 @@ class MainScene extends Phaser.Scene {
 
     for (let r = 0; r < config.rows; r++) {
       const textureKey = r % 2 === 0 ? 'enemy_type_a' : 'enemy_type_b';
-      const points = ENEMY_SCORES[textureKey] || (r % 2 === 0 ? 100 : 50);
 
       for (let c = 0; c < config.cols; c++) {
-        const invader = this.enemies.create(
+        this.createInvader(
           startX + c * config.spacingX,
           config.startY + r * config.spacingY,
           textureKey,
+          getSpecialEnemy(wave, r, c),
         );
-        invader.body.setAllowGravity(false);
-        invader.points = points;
       }
     }
 
@@ -511,7 +678,7 @@ class MainScene extends Phaser.Scene {
 
     // Clean Out-of-Bounds Enemy Bullets & Items
     this.enemyBullets.getChildren().forEach((eb) => {
-      if (eb.y > 620) eb.destroy();
+      if (eb.y > 620 || eb.x < -20 || eb.x > 820) eb.destroy();
     });
 
     this.items.getChildren().forEach((item) => {
@@ -570,14 +737,16 @@ class MainScene extends Phaser.Scene {
       const { interval, bulletSpeed, shotCount } = getEnemyFireConfig(this.currentWave);
       if (time - this.lastEnemyFireTime > interval) {
         this.lastEnemyFireTime = time;
-        Phaser.Utils.Array.Shuffle(activeEnemies)
+        const shooters = activeEnemies.filter(
+          (e) => e.kind !== 'enemy_fast' && e.kind !== 'enemy_fan',
+        );
+        Phaser.Utils.Array.Shuffle(shooters)
           .slice(0, shotCount)
           .forEach((shooter) => {
-            const eb = this.enemyBullets.create(shooter.x, shooter.y + 15, 'enemy_bullet');
-            eb.body.setAllowGravity(false);
-            eb.body.setVelocityY(bulletSpeed);
+            this.spawnEnemyBullet(shooter.x, shooter.y + 15, 'enemy_bullet', 0, bulletSpeed);
           });
       }
+      this.updateSpecialEnemies(activeEnemies, delta);
     } else {
       // Wave Cleared!
       this.currentWave += 1;
@@ -589,6 +758,17 @@ class MainScene extends Phaser.Scene {
   handleBulletHitEnemy(bullet, enemy) {
     if (!bullet.active || !enemy.active) return;
     bullet.destroy();
+
+    enemy.hp -= 1;
+    if (enemy.hp > 0) {
+      const damage = getToughHp(this.currentWave) - enemy.hp;
+      enemy.setTexture(`enemy_tough_${damage}`).setTintFill(0xffffff);
+      this.time.delayedCall(TOUGH_FLASH_MS, () => {
+        if (enemy.active) enemy.clearTint();
+      });
+      playSE('hit');
+      return;
+    }
 
     // Create Explosion Particles
     for (let i = 0; i < 8; i++) {
@@ -690,7 +870,7 @@ class MainScene extends Phaser.Scene {
     }
 
     if (item.itemType === 'heal') {
-      this.lives = Math.min(3, this.lives + 1);
+      this.lives = Math.min(LIVES.max, this.lives + 1);
       playSE('powerup');
     } else if (item.itemType === 'power') {
       this.has3WayShot = true;
