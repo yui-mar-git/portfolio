@@ -2,17 +2,20 @@ const shoesImg = new URL(
   '../../assets/games/run-action/images/item/shoes_sneaker.png',
   import.meta.url,
 ).href;
-const noImg = new URL(
-  '../../assets/games/run-action/images/item/no_image_square.jpg',
+const coinDoubleImg = new URL(
+  '../../assets/games/run-action/images/item/coin_double.svg',
   import.meta.url,
 ).href;
+const magnetImg = new URL('../../assets/games/run-action/images/item/magnet.svg', import.meta.url)
+  .href;
 
 export interface ShopItem {
   id: string;
   name: string;
   desc: string;
   price: number;
-  unlockStage: number;
+  /** 3つの目標を達成すると入荷するステージ。最初から買える商品には書かない */
+  requiredStage?: number;
   img: string;
 }
 
@@ -22,15 +25,13 @@ export const ITEM_DB: ShopItem[] = [
     name: 'コイン2倍',
     desc: '獲得コイン数が 2倍 に増加',
     price: 40,
-    unlockStage: 1,
-    img: noImg,
+    img: coinDoubleImg,
   },
   {
     id: 'double_jump',
     name: '2段ジャンプ',
     desc: '空中でもう1回ジャンプが可能になる',
     price: 80,
-    unlockStage: 1,
     img: shoesImg,
   },
   {
@@ -38,15 +39,15 @@ export const ITEM_DB: ShopItem[] = [
     name: 'マグネット',
     desc: '近くのコインを自動引き寄せる',
     price: 120,
-    unlockStage: 2,
-    img: noImg,
+    requiredStage: 1,
+    img: magnetImg,
   },
   {
     id: 'high_jump',
     name: 'ハイジャンプ',
     desc: '長押しでより高く跳べる',
     price: 150,
-    unlockStage: 3,
+    requiredStage: 2,
     img: shoesImg,
   },
   {
@@ -54,8 +55,7 @@ export const ITEM_DB: ShopItem[] = [
     name: '無限ジャンプ',
     desc: '空中でも何回でも連続ジャンプが可能',
     price: 250,
-    unlockStage: 4,
+    requiredStage: 3,
     img: shoesImg,
   },
 ];
-

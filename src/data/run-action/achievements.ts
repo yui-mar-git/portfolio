@@ -4,6 +4,8 @@ export interface RunActionAchievement {
   title: string;
   cond: string;
   desc: string;
+  /** 条件に名前が出る商品。入荷するまで名前を伏せる */
+  itemId?: string;
   isUnlocked: (
     saveData: { coins?: number; unlockedStages?: number; ownedItems?: string[] },
     highScore: number,
@@ -96,14 +98,16 @@ export const RUN_ACHIEVEMENTS: RunActionAchievement[] = [
     title: 'コイン2倍入手',
     cond: 'ショップで「コイン2倍」を購入',
     desc: 'コイン獲得効率を劇的に引き上げるお得なアイテムを入手。',
+    itemId: 'double_coins',
     isUnlocked: (s) => (s.ownedItems || []).includes('double_coins'),
   },
   {
     id: 'sh_double_jump',
     cat: 'shop',
     title: '2段ジャンプ入手',
-    cond: 'ショップで「スニーカー（2段ジャンプ）」を購入',
+    cond: 'ショップで「2段ジャンプ」を購入',
     desc: '空中での2段跳躍を会得し、アクションの幅を広げた。',
+    itemId: 'double_jump',
     isUnlocked: (s) => (s.ownedItems || []).includes('double_jump'),
   },
   {
@@ -112,6 +116,7 @@ export const RUN_ACHIEVEMENTS: RunActionAchievement[] = [
     title: 'マグネット入手',
     cond: 'ショップで「マグネット」を購入',
     desc: '磁力でコインを引き寄せ、回収効率を最大化した。',
+    itemId: 'magnet_coin',
     isUnlocked: (s) => (s.ownedItems || []).includes('magnet_coin'),
   },
   {
@@ -120,6 +125,7 @@ export const RUN_ACHIEVEMENTS: RunActionAchievement[] = [
     title: 'ハイジャンプ入手',
     cond: 'ショップで「ハイジャンプ」を購入',
     desc: 'より高く跳ぶ技術を習得し、高所の障害物も容易に飛び越える。',
+    itemId: 'high_jump',
     isUnlocked: (s) => (s.ownedItems || []).includes('high_jump'),
   },
   {
@@ -128,6 +134,7 @@ export const RUN_ACHIEVEMENTS: RunActionAchievement[] = [
     title: '無限ジャンプ入手',
     cond: 'ショップで「無限ジャンプ」を購入',
     desc: '空を自在に舞うが如く連続跳躍を可能にした究極の逸品。',
+    itemId: 'infinite_jump',
     isUnlocked: (s) => (s.ownedItems || []).includes('infinite_jump'),
   },
   {

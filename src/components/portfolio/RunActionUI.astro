@@ -8,7 +8,7 @@ const { gameTitle } = Astro.props;
   <div class="game-hud" id="game-hud">
     <div class="hud-left">
       <div class="time-display"><span id="hud-mode-label">記録</span>: <span id="hud-sub-label"></span><span id="survival-time">0.0</span><span id="hud-unit-label">秒</span></div>
-      <div class="coins-display" id="hud-coins-wrap">コイン: <span id="hud-coins">0</span></div>
+      <div class="coins-display" id="hud-coins-wrap">コイン: <span id="hud-coins">0</span>枚<span class="hud-star-label">星: <span id="hud-star"></span></span></div>
     </div>
     <div class="hud-right">
       <div class="highscore-display hud-highscore-wrap" id="hud-highscore-wrap">
@@ -103,6 +103,19 @@ const { gameTitle } = Astro.props;
     <button id="shop-btn" class="btn btn-secondary btn-to-shop">ショップ</button>
   </div>
 
+  <!-- ステージを始める前の確認 -->
+  <div class="overlay screen-hidden stage-confirm-overlay" id="stage-confirm-modal">
+    <div class="modal-inner achieve-detail-modal-inner">
+      <h3 id="stage-confirm-title" class="modal-title"></h3>
+      <p class="stage-confirm-text">このステージでいいですか？</p>
+      <ul id="stage-confirm-goals" class="stage-confirm-goals"></ul>
+      <div class="reset-modal-btn-row">
+        <button id="stage-confirm-back-btn" class="btn btn-secondary">戻る</button>
+        <button id="stage-confirm-start-btn" class="btn btn-primary">スタート</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ショップ画面 (オーバーレイ) -->
   <div class="overlay screen-hidden" id="shop-screen">
     <div id="shop-back-btn" class="global-back-btn" title="戻る">◀</div>
@@ -123,6 +136,7 @@ const { gameTitle } = Astro.props;
     <h3 id="result-title" class="result-title">ゲームオーバー</h3>
     <p id="result-score-row"><span id="result-label">記録</span>: <span id="final-time" class="highlight">0.0</span> <span id="result-unit">秒</span></p>
     <p id="result-coins-earned-wrap" class="result-coins-earned">獲得コイン: +<span id="result-coins-earned">0</span> G</p>
+    <ul id="result-goals" hidden></ul>
     <div class="result-actions">
       <button id="retry-btn" class="btn btn-secondary btn-full">リトライ</button>
       <button id="stage-select-btn" class="btn btn-secondary btn-full">ステージ選択へ</button>
@@ -213,6 +227,16 @@ const { gameTitle } = Astro.props;
       font-weight: bold;
     }
 
+    .hud-star-label {
+      margin-left: 1rem;
+    }
+
+    :global(.star-icon) {
+      width: 1.35em;
+      height: 1.35em;
+      vertical-align: -0.3em;
+    }
+
     .start-header-info {
       position: absolute;
       top: 1rem;
@@ -278,13 +302,104 @@ const { gameTitle } = Astro.props;
 
     :global(.stage-buttons) {
       display: flex;
-      flex-direction: row;
-      gap: 1rem;
+      flex-flow: row wrap;
+      gap: 0.9rem 1rem;
       justify-content: center;
-      align-items: center;
       width: 90%;
-      max-width: 500px;
-      margin-top: 1.5rem;
+      max-width: 560px;
+      margin-top: 1rem;
+    }
+
+    :global(.stage-stars) {
+      display: flex;
+      gap: 0.25rem;
+      font-size: 1.1rem;
+    }
+
+    :global(.stage-status) {
+      height: 1em;
+      color: #86efac;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+    }
+
+    :global(.stage-status.is-complete) {
+      color: #fde68a;
+    }
+
+    .stage-confirm-overlay {
+      z-index: 30;
+    }
+
+    .stage-confirm-text {
+      margin: 0.6rem 0 1rem;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+    }
+
+    .stage-confirm-goals {
+      margin: 0 0 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      background: rgb(0 0 0 / 25%);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.9;
+      list-style: none;
+      text-align: left;
+    }
+
+    .stage-confirm-goals :global(.star-icon) {
+      margin-right: 0.5rem;
+    }
+
+    /* 結果の画面に出す、3つの目標 */
+    #result-goals {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: 0.2rem;
+      width: 80%;
+      max-width: 300px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    #result-goals[hidden] {
+      display: none;
+    }
+
+    :global(.goal-item) {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      line-height: 1.5;
+    }
+
+    :global(.goal-mark) {
+      width: 3.6em;
+      border-radius: 4px;
+      background: rgb(255 255 255 / 12%);
+      font-size: 0.7rem;
+      text-align: center;
+    }
+
+    :global(.goal-done .goal-mark) {
+      background: #ffd700;
+      color: #1a1a2e;
+      font-weight: bold;
+    }
+
+    :global(.goal-label) {
+      flex: 1;
+      text-align: left;
+    }
+
+    :global(.goal-reward) {
+      color: #fbbf24;
     }
 
     .start-btn-group {
@@ -353,10 +468,14 @@ const { gameTitle } = Astro.props;
 
     /* === 動的生成要素用グローバルスタイル (:global) === */
     :global(.btn-stage-td) {
-      padding: 0.75rem 1rem;
+      height: 92px;
+      padding: 0.4rem;
       font-size: 0.9rem;
       font-weight: bold;
+      line-height: 1.2;
       display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
       align-items: center;
       justify-content: center;
       background: #00d2ff;
@@ -366,9 +485,7 @@ const { gameTitle } = Astro.props;
       cursor: pointer;
       box-shadow: 0 4px 6px rgb(0 0 0 / 30%);
       transition: all 0.2s ease;
-      flex: 1;
-      max-width: 170px;
-      min-width: 0;
+      flex: 0 0 170px;
       box-sizing: border-box;
       white-space: nowrap;
     }
@@ -378,11 +495,19 @@ const { gameTitle } = Astro.props;
       transform: translateY(-2px);
     }
 
+    /* 紺色にして、取った星を目立たせる */
     :global(.btn-stage-td.stage-cleared) {
-      background: #ffd700;
-      color: #1a1a2e;
-      border-color: #fff;
-      font-weight: bold;
+      background: #1e3a5f;
+      border-color: #48698f;
+    }
+
+    :global(.btn-stage-td.stage-cleared:hover) {
+      background: #27496d;
+    }
+
+    /* まだゴールしていない最新のステージ。枠をほんのり光らせる */
+    :global(.btn-stage-td.stage-latest) {
+      box-shadow: 0 0 12px rgb(125 211 252 / 55%);
     }
 
     :global(.btn-stage-td:disabled) {
@@ -426,6 +551,16 @@ const { gameTitle } = Astro.props;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    :global(.shop-item-unknown) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #94a3b8;
+      font-size: 1.4rem;
+      font-weight: bold;
     }
 
     :global(.shop-item-info) {
