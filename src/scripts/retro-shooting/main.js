@@ -480,9 +480,14 @@ class MainScene extends Phaser.Scene {
     // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
     draw('enemy_fast', 44, 42, (g) => {
       paintBody(g, 0xf97316, 4);
-      // 仮面のふちは、左の頬の下から鼻を通って右目の上まで、なだらかに上がる
-      const maskEdge = [8, 24, 11, 23.5, 14, 22, 17, 19.5, 19, 16.5, 20, 13, 20.5, 9, 22, 6, 25, 4];
-      polygon(g, 0xffffff, [...maskEdge, 37, 4, 37, 18, 36, 18, 36, 26, 8, 26]);
+      // 仮面のふちは、左の頬の下から鼻を通って右目の上まで、ドットの段で上がる
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(23, 4, 14, 3);
+      g.fillRect(20, 7, 17, 8);
+      g.fillRect(17, 15, 20, 3);
+      g.fillRect(14, 18, 22, 3);
+      g.fillRect(11, 21, 25, 3);
+      g.fillRect(8, 24, 28, 2);
       g.fillRect(37, 7, 6, 8);
       g.fillRect(19, 26, 6, 16);
       g.fillStyle(0x000000, 1);
@@ -490,11 +495,12 @@ class MainScene extends Phaser.Scene {
       g.fillStyle(0xf97316, 1);
       g.fillRect(29, 10, 3, 3);
     });
-    draw('enemy_fast_bullet', 6, 24, (g) => {
-      g.fillStyle(0xf97316, 1);
-      g.fillRoundedRect(0, 0, 6, 24, 3);
-      g.fillStyle(0xffffff, 0.9);
-      g.fillRect(2, 6, 2, 15);
+    // 色は普通の敵の弾と同じ赤にし、自機の弾と同じ縦長の形で見分ける
+    draw('enemy_fast_bullet', 10, 18, (g) => {
+      g.fillStyle(0xef4444, 1);
+      g.fillRect(2, 0, 6, 18);
+      g.fillStyle(0xffffff, 0.8);
+      g.fillRect(3, 2, 4, 14);
     });
 
     // 頑丈な敵: 前に構えた曲がった盾。受けた弾の数だけ、黒いひびを入れた絵を用意する
