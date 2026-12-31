@@ -286,10 +286,12 @@ import {
 
   /** カウントの間、何も置かずに平らにしておく道の長さ。ステージの配置もこれにそろえている */
   const FLAT_START = 1320;
-  /** 「3、2、1」の長さ。この直後の「スタート！」で、STARTの旗を通り抜ける */
+  /** 「3、2、1」の長さ。この直後の「スタート！」で、STARTの旗を通り抜けて、BGMを流す */
   const START_STEP = 3 * STEPS_PER_SECOND;
-  /** カウントの音が鳴り終わるまでの長さ。ここからBGMを流す */
+  /** カウントの音が鳴り終わるまでの長さ */
   const COUNTDOWN_STEPS = 4.5 * STEPS_PER_SECOND;
+  /** 走るBGMの、頭の無音の長さ（秒）。飛ばして流し、「スタート！」に音の出だしを合わせる */
+  const RUN_BGM_LEAD_IN = 0.5;
   /** ゴールしたあと、右へ走り抜ける速さ */
   const GOAL_RUN_SPEED = 4.5;
   const MAGNET_RADIUS = 140;
@@ -343,7 +345,7 @@ import {
     scenery.update(scrollSpeed, canvas.width);
     startX -= scrollSpeed;
     if (goalX !== null) goalX -= scrollSpeed;
-    if (step === COUNTDOWN_STEPS) startRunBGM();
+    if (step === START_STEP) startRunBGM();
     nextChunkX -= scrollSpeed;
     if (timeElement) {
       timeElement.textContent =
@@ -388,7 +390,7 @@ import {
 
   function startRunBGM() {
     if (!currentBgmAudio) return;
-    currentBgmAudio.currentTime = 0;
+    currentBgmAudio.currentTime = RUN_BGM_LEAD_IN;
     currentBgmAudio.muted = false;
   }
 
