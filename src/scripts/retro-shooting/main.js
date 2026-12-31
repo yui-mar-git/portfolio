@@ -144,6 +144,8 @@ const TOUGH_CRACKS = [
   [11, 23, 11, 28, 6, 30],
   [41, 23, 41, 28, 46, 30],
 ];
+/** 弾が速い敵の砲身の、体の中心からの横のずれ */
+const FAST_BARREL_X = 8;
 /** 扇状に撃つ敵の、3つの砲口の位置 */
 const FAN_MUZZLES = [
   [5, 31],
@@ -454,8 +456,9 @@ class MainScene extends Phaser.Scene {
     // 体と目は普通の敵と同じ形にそろえ、下に生えている物だけで攻撃の違いを見せる
     const paintBody = (g, color, left) => {
       g.fillStyle(color, 1);
-      g.fillRoundedRect(left + 6, 0, 24, 26, 6);
-      g.fillRoundedRect(left, 6, 36, 14, 5);
+      g.fillRect(left + 8, 0, 20, 24);
+      g.fillRect(left, 6, 36, 12);
+      g.fillRect(left + 4, 18, 28, 8);
       g.fillStyle(0xffffff, 1);
       g.fillRect(left + 8, 8, 6, 6);
       g.fillRect(left + 22, 8, 6, 6);
@@ -470,17 +473,23 @@ class MainScene extends Phaser.Scene {
         const radian = Phaser.Math.DegToRad(degree);
         points.push(x + Math.cos(radian) * radius, y + Math.sin(radian) * radius);
       };
-      for (let degree = from; degree <= to; degree += 5) add(outer, degree);
-      for (let degree = to; degree >= from; degree -= 5) add(inner, degree);
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) add(outer, from + ((to - from) * i) / steps);
+      for (let i = steps; i >= 0; i--) add(inner, from + ((to - from) * i) / steps);
       polygon(g, color, points);
     };
 
-    // 弾が速い敵: 長いノズル
-    draw('enemy_fast', 36, 43, (g) => {
+    // 弾が速い敵: 右目を覆うスコープの仮面から、そのまま砲身が下へ伸びる
+    draw('enemy_fast', 44, 42, (g) => {
+      paintBody(g, 0xf97316, 4);
       g.fillStyle(0xffffff, 1);
-      g.fillRect(15, 22, 6, 18);
-      g.fillRoundedRect(12, 37, 12, 6, 2);
-      paintBody(g, 0xf97316, 0);
+      g.fillRect(23, 4, 14, 14);
+      g.fillRect(37, 7, 6, 8);
+      g.fillRect(27, 18, 6, 24);
+      g.fillStyle(0x000000, 1);
+      g.fillRect(26, 7, 8, 8);
+      g.fillStyle(0xf97316, 1);
+      g.fillRect(29, 10, 3, 3);
     });
     draw('enemy_fast_bullet', 6, 24, (g) => {
       g.fillStyle(0xf97316, 1);
@@ -506,7 +515,8 @@ class MainScene extends Phaser.Scene {
 
     // 扇状に撃つ敵: 開いた扇の骨組み。骨の先の3つが砲口になる
     draw('enemy_fan', 44, 42, (g) => {
-      paintArc(g, 0xf9a8d4, { x: 22, y: 12, inner: 4, outer: 27, from: 45, to: 135 });
+      paintArc(g, 0xf9a8d4, { x: 22, y: 12, inner: 4, outer: 26, from: 48, to: 132 });
+      paintArc(g, 0xffffff, { x: 22, y: 12, inner: 24, outer: 27, from: 48, to: 132 });
       g.lineStyle(3, 0xffffff, 1);
       FAN_MUZZLES.forEach(([x, y]) => {
         g.lineBetween(22, 12, x, y);
@@ -559,7 +569,13 @@ class MainScene extends Phaser.Scene {
       this.fastFireElapsed = 0;
       const shooter = fastEnemies[this.fastShotCount % fastEnemies.length];
       this.fastShotCount += 1;
-      this.spawnEnemyBullet(shooter.x, shooter.y + 25, 'enemy_fast_bullet', 0, fast.bulletSpeed);
+      this.spawnEnemyBullet(
+        shooter.x + FAST_BARREL_X,
+        shooter.y + 30,
+        'enemy_fast_bullet',
+        0,
+        fast.bulletSpeed,
+      );
     }
 
     const fanEnemies = activeEnemies.filter((e) => e.kind === 'enemy_fan');
