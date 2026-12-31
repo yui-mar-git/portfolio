@@ -108,7 +108,7 @@ export class Renderer {
       circle(c, 0, 0, ENEMY_BULLET.radius, '#ef4444');
       circle(c, 0, 0, ENEMY_BULLET.radius / 2, '#ffffff');
     });
-    this.gemSprites = [this.gem(4, '#00bfff'), this.gem(5.5, '#86efac'), this.gem(7, '#ffd700')];
+    this.gemSprites = [this.gem(5.5, '#00bfff'), this.gem(7, '#86efac'), this.gem(8.5, '#ffd700')];
     this.healSprite = this.sprite(28, (c) => {
       circle(c, 0, 0, 13, '#22c55e');
       c.fillStyle = '#ffffff';
@@ -164,8 +164,14 @@ export class Renderer {
     });
   }
 
+  /** 背景の星と見分けられるよう、まわりを淡く光らせる */
   private gem(size: number, color: string) {
-    return this.sprite(size * 3, (c) => {
+    const glowRadius = size * 2.4;
+    return this.sprite(glowRadius * 2, (c) => {
+      const glow = c.createRadialGradient(0, 0, 0, 0, 0, glowRadius);
+      glow.addColorStop(0, `${color}80`);
+      glow.addColorStop(1, `${color}00`);
+      circle(c, 0, 0, glowRadius, glow);
       polygon(c, color, [0, -size * 1.2, size, 0, 0, size * 1.2, -size, 0]);
     });
   }
@@ -337,7 +343,13 @@ export class Renderer {
   }
 }
 
-function circle(c: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string) {
+function circle(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  color: string | CanvasGradient,
+) {
   c.fillStyle = color;
   c.beginPath();
   c.arc(x, y, radius, 0, Math.PI * 2);

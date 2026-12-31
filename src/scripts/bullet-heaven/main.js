@@ -261,9 +261,7 @@ function frame(now) {
   lastTime = now;
   if (!engine) return;
 
-  const paused = isPaused();
-  setBGMPaused(paused);
-  if (paused) {
+  if (isPaused()) {
     accumulator = 0;
     releaseControls();
     return;
@@ -330,6 +328,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => pressedKeys.delete(e.code));
 window.addEventListener('blur', releaseControls);
+document.addEventListener('visibilitychange', () => setBGMPaused(document.hidden));
 window.addEventListener('resize', () => {
   renderer.resize();
   if (engine) renderer.draw(engine, stick);
