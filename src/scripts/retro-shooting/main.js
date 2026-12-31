@@ -172,9 +172,89 @@ const ENEMY_COLORS = {
   enemy_fan: 0xef4444,
   enemy_tough: 0x3b82f6,
 };
+/** 普通の敵の体と足の形（[x, y, 幅, 高さ] の並び）と、目の高さ */
+const NORMAL_BODIES = {
+  enemy_type_a: {
+    eyeY: 8,
+    rects: [
+      [8, 0, 20, 24],
+      [0, 6, 36, 12],
+      [4, 18, 28, 8],
+    ],
+    legs: [
+      [2, 26, 8, 6],
+      [14, 26, 8, 6],
+      [26, 26, 8, 6],
+    ],
+  },
+  enemy_type_b: {
+    eyeY: 6,
+    rects: [
+      [6, 0, 24, 24],
+      [0, 8, 36, 10],
+      [4, 18, 28, 8],
+      [0, 0, 6, 8],
+      [30, 0, 6, 8],
+    ],
+    legs: [],
+  },
+  enemy_type_c: {
+    eyeY: 8,
+    rects: [
+      [14, 0, 8, 4],
+      [8, 4, 20, 16],
+      [2, 8, 32, 12],
+      [6, 20, 24, 4],
+    ],
+    legs: [
+      [6, 24, 6, 4],
+      [24, 24, 6, 4],
+      [0, 28, 8, 4],
+      [28, 28, 8, 4],
+    ],
+  },
+};
+
+/** 性能のある敵の体の形 */
+const SPECIAL_BODY = [
+  [8, 0, 20, 24],
+  [0, 6, 36, 12],
+  [4, 18, 28, 8],
+];
+/** 仮面で覆う範囲（[上端, 下端, 左端] の並び）。右と下は体の輪郭までを覆う */
+const MASK_ROWS = [
+  [6, 7, 19],
+  [7, 15, 16],
+  [15, 18, 14],
+  [18, 21, 11],
+  [21, 26, 8],
+];
+
+function paintRects(g, color, rects, left) {
+  g.fillStyle(color, 1);
+  rects.forEach(([x, y, width, height]) => g.fillRect(left + x, y, width, height));
+}
+
+/** 普通の敵の体を描く。left は体の左端、pupils は左右の黒目の色。足は武器と重なるため、ボスには描かない */
+function paintNormalBody(
+  g,
+  key,
+  left,
+  { pupils = [0x000000, 0x000000], eyeY = NORMAL_BODIES[key].eyeY } = {},
+) {
+  const { rects } = NORMAL_BODIES[key];
+  paintRects(g, ENEMY_COLORS[key], rects, left);
+  [8, 22].forEach((x, i) => {
+    paintRects(g, 0xffffff, [[x, eyeY, 6, 6]], left);
+    paintRects(g, pupils[i], [[x + 2, eyeY + 2, 3, 3]], left);
+  });
+}
+
 /** ボスの絵の大きさ。普通の敵と同じドットの体を3倍にする */
 const BOSS_SCALE = 3;
 const BOSS_ART = { width: 56, height: 44, bodyLeft: 10 };
+/** ボスの目の高さ。スコープのレンズと左右の黒目が同じ高さに並ぶ位置 */
+const BOSS_EYE_Y = 8;
 /** ボスの体の中心の高さと、一番前の行をボスの武器の分だけ下げる幅 */
 const BOSS_Y = 124;
 const BOSS_FRONT_ROW_GAP = 19;
@@ -346,72 +426,15 @@ class MainScene extends Phaser.Scene {
       g.generateTexture('laser_bullet', 10, 18);
     }
 
-    // Enemy Type A (Classic Purple/Neon Octo Invader)
-    if (!this.textures.exists('enemy_type_a')) {
+    // 普通の敵（紫・緑・橙）
+    Object.keys(NORMAL_BODIES).forEach((key) => {
+      if (this.textures.exists(key)) return;
       const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(ENEMY_COLORS.enemy_type_a, 1);
-      g.fillRect(8, 0, 20, 24);
-      g.fillRect(0, 6, 36, 12);
-      g.fillRect(4, 18, 28, 8);
-      // Tentacles
-      g.fillRect(2, 26, 8, 6);
-      g.fillRect(14, 26, 8, 6);
-      g.fillRect(26, 26, 8, 6);
-      // Eyes
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(8, 8, 6, 6);
-      g.fillRect(22, 8, 6, 6);
-      g.fillStyle(0x000000, 1);
-      g.fillRect(10, 10, 3, 3);
-      g.fillRect(24, 10, 3, 3);
-
-      g.generateTexture('enemy_type_a', 36, 32);
-    }
-
-    // Enemy Type B (Green Crab Invader)
-    if (!this.textures.exists('enemy_type_b')) {
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(ENEMY_COLORS.enemy_type_b, 1);
-      g.fillRect(6, 0, 24, 24);
-      g.fillRect(0, 8, 36, 10);
-      g.fillRect(4, 18, 28, 8);
-      // Claws
-      g.fillRect(0, 0, 6, 8);
-      g.fillRect(30, 0, 6, 8);
-      // Eyes
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(8, 6, 6, 6);
-      g.fillRect(22, 6, 6, 6);
-      g.fillStyle(0x000000, 1);
-      g.fillRect(10, 8, 3, 3);
-      g.fillRect(24, 8, 3, 3);
-
-      g.generateTexture('enemy_type_b', 36, 32);
-    }
-
-    // Enemy Type C (Orange Squid Invader)
-    if (!this.textures.exists('enemy_type_c')) {
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(ENEMY_COLORS.enemy_type_c, 1);
-      g.fillRect(14, 0, 8, 4);
-      g.fillRect(8, 4, 20, 16);
-      g.fillRect(2, 8, 32, 12);
-      g.fillRect(6, 20, 24, 4);
-      // Legs
-      g.fillRect(6, 24, 6, 4);
-      g.fillRect(24, 24, 6, 4);
-      g.fillRect(0, 28, 8, 4);
-      g.fillRect(28, 28, 8, 4);
-      // Eyes
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(8, 8, 6, 6);
-      g.fillRect(22, 8, 6, 6);
-      g.fillStyle(0x000000, 1);
-      g.fillRect(10, 10, 3, 3);
-      g.fillRect(24, 10, 3, 3);
-      g.generateTexture('enemy_type_c', 36, 32);
+      paintRects(g, ENEMY_COLORS[key], NORMAL_BODIES[key].legs, 0);
+      paintNormalBody(g, key, 0);
+      g.generateTexture(key, 36, 32);
       g.destroy();
-    }
+    });
 
     this.createSpecialEnemyTextures();
 
@@ -504,10 +527,7 @@ class MainScene extends Phaser.Scene {
 
     // 体と目は普通の敵と同じ形にそろえ、下に生えている物だけで攻撃の違いを見せる
     const paintBody = (g, color, left) => {
-      g.fillStyle(color, 1);
-      g.fillRect(left + 8, 0, 20, 24);
-      g.fillRect(left, 6, 36, 12);
-      g.fillRect(left + 4, 18, 28, 8);
+      paintRects(g, color, SPECIAL_BODY, left);
       g.fillStyle(0xffffff, 1);
       g.fillRect(left + 8, 8, 6, 6);
       g.fillRect(left + 22, 8, 6, 6);
@@ -529,24 +549,29 @@ class MainScene extends Phaser.Scene {
     };
 
     // 性能を表す武器。left は体の左端で、どの大きさの絵でも体に合わせて置ける
-    const paintScope = (g, left, barrelColor, lensColor) => {
-      // 仮面のふちは、左の頬の下から鼻を通って右目の上まで、ドットの段で上がる
-      g.fillStyle(0xffffff, 1);
-      g.fillRect(left + 19, 4, 14, 3);
-      g.fillRect(left + 16, 7, 17, 8);
-      g.fillRect(left + 13, 15, 20, 3);
-      g.fillRect(left + 10, 18, 22, 3);
-      g.fillRect(left + 7, 21, 25, 3);
-      g.fillRect(left + 4, 24, 28, 2);
+    const paintScope = (g, left, body, barrelColor, lensColor) => {
+      // 仮面のふちは、左目の下（7時）から鼻を通って右目の上へ上がる。
+      // 7時から3時までは体の輪郭と同じ形にし、体の色がはみ出さないようにする
+      const mask = MASK_ROWS.flatMap(([top, bottom, start]) =>
+        body.map(([x, y, width, height]) => {
+          const maskLeft = Math.max(start, x);
+          const maskTop = Math.max(top, y);
+          const maskWidth = x + width - maskLeft;
+          const maskHeight = Math.min(bottom, y + height) - maskTop;
+          return [maskLeft, maskTop, Math.max(0, maskWidth), Math.max(0, maskHeight)];
+        }),
+      );
+      // 砲身は仮面の裏から出し、体の高さが違っても付け根に隙間を作らない
+      paintRects(g, barrelColor, [[15, 20, 6, 22]], left);
+      paintRects(g, 0xffffff, [[19, 4, 14, 11], ...mask], left);
       g.fillStyle(barrelColor, 1);
       g.fillRect(left + 33, 7, 6, 8);
-      g.fillRect(left + 15, 26, 6, 16);
       g.fillStyle(0x000000, 1);
       g.fillRect(left + 22, 7, 8, 8);
       g.fillStyle(lensColor, 1);
       g.fillRect(left + 25, 10, 3, 3);
     };
-    const paintBow = (g, left, color, fillColor) => {
+    const paintBow = (g, left, color, fillColor, arrows = FAN_MUZZLES) => {
       const nock = { x: left + 18, y: 12 };
       const bow = { x: left + 18, y: -4 };
       paintArc(g, fillColor, { ...bow, inner: 24, outer: 37, from: 60, to: 120 });
@@ -555,7 +580,7 @@ class MainScene extends Phaser.Scene {
       g.fillRect(left - 8, 19, 3, 6);
       g.fillRect(left + 41, 19, 3, 6);
       g.lineStyle(3, color, 1);
-      FAN_MUZZLES.forEach(([muzzleX, y]) => {
+      arrows.forEach(([muzzleX, y]) => {
         const x = muzzleX + left - 8;
         g.lineBetween(nock.x, nock.y, x, y);
         const { x: dx, y: dy } = new Phaser.Math.Vector2(x - nock.x, y - nock.y).normalize();
@@ -573,7 +598,7 @@ class MainScene extends Phaser.Scene {
     // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
     draw('enemy_fast', 44, 42, (g) => {
       paintBody(g, ENEMY_COLORS.enemy_fast, 4);
-      paintScope(g, 4, 0xffffff, ENEMY_COLORS.enemy_fast);
+      paintScope(g, 4, SPECIAL_BODY, 0xffffff, ENEMY_COLORS.enemy_fast);
     });
     // 色は普通の敵の弾と同じ赤にし、自機の弾と同じ縦長の形で見分ける
     draw('enemy_fast_bullet', 10, 18, (g) => {
@@ -616,7 +641,7 @@ class MainScene extends Phaser.Scene {
       });
     });
 
-    // ボス: 混ぜた色の体に、2つの性能の武器をその性能の色で付ける
+    // ボス: 混ぜた色の普通の敵を素体にし、2つの性能の武器と黒目だけを、その性能の色にする
     this.paintBossTexture = (key, { abilities, normal }, damage) => {
       const { width, height, bodyLeft: left } = BOSS_ART;
       draw(key, width * BOSS_SCALE, height * BOSS_SCALE, (g) => {
@@ -635,21 +660,19 @@ class MainScene extends Phaser.Scene {
             }
           });
         }
-        if (abilities.includes('enemy_fan')) paintBow(g, left, ENEMY_COLORS.enemy_fan, 0xfca5a5);
-        paintBody(g, ENEMY_COLORS[normal], left);
-        g.fillStyle(ENEMY_COLORS[abilities[0]], 1);
-        g.fillRect(left, 6, 5, 12);
-        g.fillStyle(ENEMY_COLORS[abilities[1]], 1);
-        g.fillRect(left + 31, 6, 5, 12);
-        if (abilities.includes('enemy_fast')) {
-          paintScope(g, left, ENEMY_COLORS.enemy_fast, ENEMY_COLORS.enemy_fast);
+        if (abilities.includes('enemy_fan')) {
+          // 砲身を持つボスは、弓の中央の矢を砲身に置き換える
+          const arrows = FAN_MUZZLES.filter((_, i) => i !== 1 || !abilities.includes('enemy_fast'));
+          paintBow(g, left, ENEMY_COLORS.enemy_fan, 0xfca5a5, arrows);
         }
-        // 内側へ下がった黒い眉で、強い相手に見せる
-        g.fillStyle(0x000000, 1);
-        g.fillRect(left + 7, 5, 4, 2);
-        g.fillRect(left + 11, 6, 4, 2);
-        g.fillRect(left + 21, 6, 4, 2);
-        g.fillRect(left + 25, 5, 4, 2);
+        // 黒目は2つの性能の色。弾が速い性能の色は、スコープのある右目に固定する
+        const colors = abilities.map((ability) => ENEMY_COLORS[ability]);
+        const pupils = abilities[0] === 'enemy_fast' ? colors.reverse() : colors;
+        paintNormalBody(g, normal, left, { pupils, eyeY: BOSS_EYE_Y });
+        if (abilities.includes('enemy_fast')) {
+          const { enemy_fast: yellow } = ENEMY_COLORS;
+          paintScope(g, left, NORMAL_BODIES[normal].rects, yellow, yellow);
+        }
       });
     };
   }
