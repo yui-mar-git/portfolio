@@ -147,10 +147,11 @@ const CONFETTI_COUNT = 20;
 const CONFETTI_SPREAD = 60;
 const CONFETTI_STEPS = 60;
 
-export function createConfetti(centerX, y) {
+/** 旗のポールの先から散らす紙吹雪 */
+export function createConfetti(poleX, groundY) {
   return Array.from({ length: CONFETTI_COUNT }, (_, i) => ({
-    x: centerX + (Math.random() - 0.5) * CONFETTI_SPREAD,
-    y,
+    x: poleX + (Math.random() - 0.5) * CONFETTI_SPREAD,
+    y: groundY - POLE.height,
     vx: (Math.random() - 0.5) * 5,
     vy: -1 - Math.random() * 2,
     spin: Math.random() * Math.PI,

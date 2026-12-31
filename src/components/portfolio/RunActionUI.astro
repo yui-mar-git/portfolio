@@ -109,7 +109,7 @@ const { gameTitle } = Astro.props;
       <h3 id="stage-confirm-title" class="modal-title"></h3>
       <p class="stage-confirm-text">このステージでいいですか？</p>
       <ul id="stage-confirm-goals" class="stage-confirm-goals"></ul>
-      <div class="stage-confirm-buttons">
+      <div class="reset-modal-btn-row">
         <button id="stage-confirm-back-btn" class="btn btn-secondary">戻る</button>
         <button id="stage-confirm-start-btn" class="btn btn-primary">スタート</button>
       </div>
@@ -136,7 +136,7 @@ const { gameTitle } = Astro.props;
     <h3 id="result-title" class="result-title">ゲームオーバー</h3>
     <p id="result-score-row"><span id="result-label">記録</span>: <span id="final-time" class="highlight">0.0</span> <span id="result-unit">秒</span></p>
     <p id="result-coins-earned-wrap" class="result-coins-earned">獲得コイン: +<span id="result-coins-earned">0</span> G</p>
-    <ul id="result-goals" class="goal-list" hidden></ul>
+    <ul id="result-goals" hidden></ul>
     <div class="result-actions">
       <button id="retry-btn" class="btn btn-secondary btn-full">リトライ</button>
       <button id="stage-select-btn" class="btn btn-secondary btn-full">ステージ選択へ</button>
@@ -338,7 +338,7 @@ const { gameTitle } = Astro.props;
     }
 
     .stage-confirm-goals {
-      margin: 0 0 1.3rem;
+      margin: 0 0 0.8rem;
       padding: 0.8rem 1rem;
       border-radius: 8px;
       background: rgb(0 0 0 / 25%);
@@ -353,17 +353,14 @@ const { gameTitle } = Astro.props;
       margin-right: 0.5rem;
     }
 
-    .stage-confirm-buttons {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-    }
-
     /* 結果の画面に出す、3つの目標 */
-    :global(.goal-list) {
+    #result-goals {
       display: flex;
+      flex: none;
       flex-direction: column;
       gap: 0.2rem;
+      width: 80%;
+      max-width: 300px;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -371,7 +368,7 @@ const { gameTitle } = Astro.props;
       color: #cbd5e1;
     }
 
-    :global(.goal-list[hidden]) {
+    #result-goals[hidden] {
       display: none;
     }
 
@@ -403,12 +400,6 @@ const { gameTitle } = Astro.props;
 
     :global(.goal-reward) {
       color: #fbbf24;
-    }
-
-    #result-goals {
-      flex: none;
-      width: 80%;
-      max-width: 300px;
     }
 
     .start-btn-group {

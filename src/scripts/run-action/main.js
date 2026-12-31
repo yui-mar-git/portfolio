@@ -452,7 +452,7 @@ import {
   function startGoalSequence() {
     isGoalSequence = true;
     playSE('goal');
-    confetti = createConfetti(goalX, groundLine() - 84);
+    confetti = createConfetti(goalX, groundLine());
   }
 
   /** ゴールしたら景色を止め、右へ走り抜けてから暗くして、結果の画面へ進む */

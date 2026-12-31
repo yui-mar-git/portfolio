@@ -60,7 +60,8 @@ export const STAGE_CONFIG: StageInfo[] = [
   },
 ];
 
-const COIN_GAP = 40;
+/** 並べたコインの間隔 */
+export const COIN_GAP = 40;
 /** x から右へ並べたコイン。h は地面からの高さ */
 const coinRow = (x: number, count: number, h = 25) =>
   Array.from({ length: count }, (_, i) => ({ x: x + i * COIN_GAP, h }));

@@ -1,6 +1,6 @@
 /** コースの並べ方。ステージは決まった配置から、エンドレスはその場で作る */
 
-import { PLATFORM_LEVELS } from '../../data/run-action/stages';
+import { COIN_GAP, PLATFORM_LEVELS } from '../../data/run-action/stages';
 import {
   BLOCK,
   JUMP_STEPS,
@@ -98,7 +98,6 @@ const CHUNK_EDGE_BLOCKS = 2;
 const MAX_TRIES = 6;
 const SPAWN_DISTANCE = 220;
 const PLATFORM_CHANCE = 0.45;
-const COIN_GAP = 40;
 
 const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
