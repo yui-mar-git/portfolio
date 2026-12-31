@@ -144,8 +144,6 @@ const TOUGH_CRACKS = [
   [11, 23, 11, 28, 6, 30],
   [41, 23, 41, 28, 46, 30],
 ];
-/** 弾が速い敵の砲身の、体の中心からの横のずれ */
-const FAST_BARREL_X = 8;
 /** 扇状に撃つ敵の、3つの砲口の位置 */
 const FAN_MUZZLES = [
   [7, 33],
@@ -479,13 +477,14 @@ class MainScene extends Phaser.Scene {
       polygon(g, color, points);
     };
 
-    // 弾が速い敵: 右目を覆うスコープの仮面から、そのまま砲身が下へ伸びる
+    // 弾が速い敵: 右目のスコープと口元をつなげて覆う仮面から、中央の砲身が下へ伸びる
     draw('enemy_fast', 44, 42, (g) => {
       paintBody(g, 0xf97316, 4);
       g.fillStyle(0xffffff, 1);
       g.fillRect(23, 4, 14, 14);
       g.fillRect(37, 7, 6, 8);
-      g.fillRect(27, 18, 6, 24);
+      g.fillRect(8, 17, 28, 9);
+      g.fillRect(19, 26, 6, 16);
       g.fillStyle(0x000000, 1);
       g.fillRect(26, 7, 8, 8);
       g.fillStyle(0xf97316, 1);
@@ -581,13 +580,7 @@ class MainScene extends Phaser.Scene {
       this.fastFireElapsed = 0;
       const shooter = fastEnemies[this.fastShotCount % fastEnemies.length];
       this.fastShotCount += 1;
-      this.spawnEnemyBullet(
-        shooter.x + FAST_BARREL_X,
-        shooter.y + 30,
-        'enemy_fast_bullet',
-        0,
-        fast.bulletSpeed,
-      );
+      this.spawnEnemyBullet(shooter.x, shooter.y + 30, 'enemy_fast_bullet', 0, fast.bulletSpeed);
     }
 
     const fanEnemies = activeEnemies.filter((e) => e.kind === 'enemy_fan');
