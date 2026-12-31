@@ -25,7 +25,7 @@ import {
   drawConfetti,
   drawFireballs,
   drawFireEnemy,
-  drawGoalFlag,
+  drawFlag,
   drawPlatforms,
   drawStar,
   moveConfetti,
@@ -273,7 +273,10 @@ import {
 
   /** カウントの間、何も置かずに平らにしておく道の長さ。ステージの配置もこれにそろえている */
   const FLAT_START = 1320;
-  const COUNTDOWN_STEPS = 4 * STEPS_PER_SECOND;
+  /** 「3、2、1」の長さ。この直後の「スタート！」で、STARTの旗を通り抜ける */
+  const START_STEP = 3 * STEPS_PER_SECOND;
+  /** カウントの音が鳴り終わるまでの長さ。ここからBGMを流す */
+  const COUNTDOWN_STEPS = 4.5 * STEPS_PER_SECOND;
   /** ゴールしたあと、右へ走り抜ける速さ */
   const GOAL_RUN_SPEED = 4.5;
   const MAGNET_RADIUS = 140;
@@ -295,6 +298,8 @@ import {
   const scenery = createScenery();
   /** ゴールの旗のポールの位置。エンドレスでは null */
   let goalX = null;
+  /** STARTの旗のポールの位置。走っていないときは null */
+  let startX = null;
   /** エンドレスで、次の区画を置く位置 */
   let nextChunkX = 0;
 
@@ -323,7 +328,9 @@ import {
 
     moveWorld(world, scrollSpeed, step, () => playSE('fire'));
     scenery.update(scrollSpeed, canvas.width);
+    startX -= scrollSpeed;
     if (goalX !== null) goalX -= scrollSpeed;
+    if (step === COUNTDOWN_STEPS) startRunBGM();
     nextChunkX -= scrollSpeed;
     if (timeElement) {
       timeElement.textContent =
@@ -351,6 +358,25 @@ import {
       return;
     }
     if (currentMode === 'endless') addEndlessChunks();
+  }
+
+  /** 「スタート！」の瞬間に、走る人の真ん中が通る位置 */
+  function startFlagX() {
+    let x = PLAYER.x + PLAYER.width / 2;
+    for (let i = 1; i <= START_STEP; i++) x += scrollSpeedAt(i);
+    return x;
+  }
+
+  // 押した瞬間に鳴らし始めないと止められるブラウザがあるので、カウントの間は音を消して流しておく
+  function prepareRunBGM() {
+    playBGM('run');
+    if (currentBgmAudio) currentBgmAudio.muted = true;
+  }
+
+  function startRunBGM() {
+    if (!currentBgmAudio) return;
+    currentBgmAudio.currentTime = 0;
+    currentBgmAudio.muted = false;
   }
 
   function updatePlayerState() {
@@ -773,8 +799,9 @@ import {
 
     drawPlatforms(ctx, world.platforms);
 
-    // 3. Draw Goal Flag (Stage mode)
-    if (goalX !== null) drawGoalFlag(ctx, goalX, groundLine());
+    // 3. Draw Start & Goal Flags
+    if (startX !== null) drawFlag(ctx, 'START', startX, groundLine());
+    if (goalX !== null) drawFlag(ctx, 'GOAL', goalX, groundLine());
 
     // 4. Draw Coins & Star
     drawCoins(ctx, world.coins);
@@ -890,7 +917,9 @@ import {
     isGoalSequence = false;
     fadeAlpha = 0;
     confetti = [];
-    playBGM('run');
+    stopBGM();
+    prepareRunBGM();
+    startX = startFlagX();
     stopCountdown();
     countdownAudio = playSE('countdown');
 

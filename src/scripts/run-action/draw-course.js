@@ -102,7 +102,7 @@ const BASE_STEPS = [
   { width: 38, height: 8 },
   { width: 24, height: 7 },
 ];
-const FLAG = { width: 46, height: 24 };
+const FLAG = { height: 24, padding: 5 };
 
 /** 背景の山と同じく、左を明るく、右を影の色で塗り分ける */
 function fillShaded(ctx, centerX, y, width, height, light, shade) {
@@ -112,8 +112,8 @@ function fillShaded(ctx, centerX, y, width, height, light, shade) {
   ctx.fillRect(centerX, y, width / 2, height);
 }
 
-/** poleX はポールの中心。ここを通るとゴールになる */
-export function drawGoalFlag(ctx, poleX, groundY) {
+/** STARTとGOALの旗。poleX はポールの中心で、ここを通ると始まりとゴールになる */
+export function drawFlag(ctx, text, poleX, groundY) {
   const top = groundY - POLE.height;
   fillShaded(ctx, poleX, top, POLE.width, POLE.height, COLORS.pole, COLORS.poleShade);
 
@@ -131,15 +131,16 @@ export function drawGoalFlag(ctx, poleX, groundY) {
   ctx.fill();
 
   // 雲が左へ流れるので、旗も風に合わせて左へなびかせる
-  const flagLeft = poleX - POLE.width / 2 - FLAG.width;
-  const flagTop = top + 5;
-  ctx.fillStyle = COLORS.flag;
-  ctx.fillRect(flagLeft, flagTop, FLAG.width, FLAG.height);
-  ctx.fillStyle = COLORS.flagText;
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('GOAL', flagLeft + FLAG.width / 2, flagTop + FLAG.height / 2 + 1);
+  const flagWidth = ctx.measureText(text).width + FLAG.padding * 2;
+  const flagLeft = poleX - POLE.width / 2 - flagWidth;
+  const flagTop = top + 5;
+  ctx.fillStyle = COLORS.flag;
+  ctx.fillRect(flagLeft, flagTop, flagWidth, FLAG.height);
+  ctx.fillStyle = COLORS.flagText;
+  ctx.fillText(text, flagLeft + flagWidth / 2, flagTop + FLAG.height / 2 + 1);
 }
 
 const CONFETTI_COUNT = 20;
