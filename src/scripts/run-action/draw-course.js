@@ -16,8 +16,8 @@ const COLORS = {
   stone: '#94a3b8',
   stoneShade: '#64748b',
   stoneEdge: '#cbd5e1',
-  checkLight: '#ffffff',
-  checkDark: '#1f2937',
+  flag: '#ffffff',
+  flagText: '#1f2937',
 };
 const CONFETTI_COLORS = ['#ef4444', '#fbbf24', '#10b981', '#38bdf8', '#f472b6'];
 
@@ -102,7 +102,7 @@ const BASE_STEPS = [
   { width: 38, height: 8 },
   { width: 24, height: 7 },
 ];
-const FLAG = { columns: 5, rows: 4, cell: 6 };
+const FLAG = { width: 46, height: 24 };
 
 /** 背景の山と同じく、左を明るく、右を影の色で塗り分ける */
 function fillShaded(ctx, centerX, y, width, height, light, shade) {
@@ -131,17 +131,15 @@ export function drawGoalFlag(ctx, poleX, groundY) {
   ctx.fill();
 
   // 雲が左へ流れるので、旗も風に合わせて左へなびかせる
-  for (let row = 0; row < FLAG.rows; row++) {
-    for (let column = 0; column < FLAG.columns; column++) {
-      ctx.fillStyle = (row + column) % 2 === 0 ? COLORS.checkLight : COLORS.checkDark;
-      ctx.fillRect(
-        poleX - POLE.width / 2 - (column + 1) * FLAG.cell,
-        top + 5 + row * FLAG.cell,
-        FLAG.cell,
-        FLAG.cell,
-      );
-    }
-  }
+  const flagLeft = poleX - POLE.width / 2 - FLAG.width;
+  const flagTop = top + 5;
+  ctx.fillStyle = COLORS.flag;
+  ctx.fillRect(flagLeft, flagTop, FLAG.width, FLAG.height);
+  ctx.fillStyle = COLORS.flagText;
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GOAL', flagLeft + FLAG.width / 2, flagTop + FLAG.height / 2 + 1);
 }
 
 const CONFETTI_COUNT = 20;
