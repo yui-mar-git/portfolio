@@ -44,7 +44,7 @@ const CHECK_JUMP_INTERVAL = 2;
  * 何も買っていない人の1回のジャンプで、range の始まりから終わりまで地面づたいに抜けられるか。
  * ありえる動きを同時に進め、最後に地面にいる動きが1つでも残れば抜けられる
  */
-export function canPass(sourceWorld, range, startStep, groundY) {
+function canPass(sourceWorld, range, startStep, groundY) {
   const world = structuredClone(sourceWorld);
   const playerRight = PLAYER.x + PLAYER.width;
   let { start, end } = range;

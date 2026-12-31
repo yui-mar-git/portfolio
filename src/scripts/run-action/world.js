@@ -6,7 +6,7 @@
 
 export const STEPS_PER_SECOND = 60;
 const GRAVITY = 0.55;
-export const JUMP_POWER = -10.5;
+const JUMP_POWER = -10.5;
 /** ハイジャンプで長押ししている間の、重力の割合 */
 const HIGH_JUMP_GRAVITY = 0.55;
 /** 敵を踏んだときに跳ね返る強さ */
