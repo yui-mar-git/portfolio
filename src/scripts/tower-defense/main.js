@@ -271,6 +271,8 @@ const HORIZON_Y = 330;
 const BASE_TOWER_X = -50;
 /** 攻撃の演出の重なり順。味方と敵（20）より手前に出す */
 const ATTACK_EFFECT_DEPTH = 21;
+/** 魔法使いの玉の速さ（1秒に進む長さ）。2倍速でも、当たるまでの軌道を目で追える速さにする */
+const MAGIC_ORB_SPEED = 360;
 /** 味方が止まる位置。戦士たちは柵の手前、魔法使いは玉が敵の領域に届く後ろ */
 const STOP_X = { front: 555, mage: 425 };
 
@@ -282,20 +284,20 @@ const enemyAreaEdgeX = (y) =>
   ((ENEMY_AREA.bottomX - ENEMY_AREA.topX) * (y - ENEMY_AREA.topY)) /
     (ENEMY_AREA.bottomY - ENEMY_AREA.topY);
 
-/** 境目に並べる柵。敵の通る高さ（BASE_GROUND_Y）を空けて、敵が前後の柵の間から出てくるように見せる */
+/** 境目に並べる柵。敵の通る高さ（BASE_GROUND_Y）を広く空け、奥を小さく手前を大きくする。手前は倍速ボタンの下から並べる */
 const FENCE_STAKES = [
-  { y: 346, shift: 14, angle: 9 },
-  { y: 370, shift: 2, angle: -12 },
-  { y: 411, shift: 22, angle: 8 },
-  { y: 440, shift: 12, angle: -8 },
-  { y: 468, shift: 30, angle: 14 },
-  { y: 500, shift: 4, angle: -10 },
-  { y: 536, shift: 16, angle: 10 },
+  { y: 350, scale: 0.6 },
+  { y: 482, scale: 0.85 },
+  { y: 548, scale: 1.15 },
 ];
+/** 柵の絵の下端で横木が通る位置（左端が0、右端が1）。境目の線に横木を重ねるのに使う */
+const FENCE_BEAM_X = 0.842;
 /** 味方と敵（20）に対する、奥の柵と手前の柵の重なり順 */
 const FENCE_DEPTH = { back: 4, front: 22 };
 /** 魔法陣が出きるまでの時間（ミリ秒） */
 const MAGIC_CIRCLE_FADE = 250;
+/** 魔法使いの絵の中での足元の位置（左上が0、右下が1）。杖を持つ分、体が絵の中央より右にある */
+const MAGE_FEET = { x: 0.576, y: 0.96 };
 
 /** ステージごとの時間帯（昼・夕・夜） */
 const STAGE_SCENES = {
@@ -577,14 +579,13 @@ class MainScene extends Phaser.Scene {
   }
 
   createFence() {
-    this.fence = FENCE_STAKES.map(({ y, shift, angle }) => {
+    this.fence = FENCE_STAKES.map(({ y, scale }) => {
       const depth = y < BASE_GROUND_Y ? FENCE_DEPTH.back : FENCE_DEPTH.front;
       const addStakes = () =>
         this.add
-          .image(enemyAreaEdgeX(y) + shift, y, 'fence_stakes')
-          .setOrigin(0.5, 1)
-          .setScale(0.75 + (y - ENEMY_AREA.topY) / 450)
-          .setAngle(angle)
+          .image(enemyAreaEdgeX(y), y, 'fence_stakes')
+          .setOrigin(FENCE_BEAM_X, 1)
+          .setScale(scale)
           .setDepth(depth + y / 1000);
       const stakes = addStakes().setTint(STAGE_SCENES[activeStage].towerTint);
       // 色は少しずつ白くできないため、白く塗った同じ絵を重ねて濃くしていく
@@ -751,7 +752,10 @@ class MainScene extends Phaser.Scene {
   updateMagicCircle(ally, delta) {
     const { magicCircle } = ally;
     const change = (delta * this.gameSpeedMultiplier) / MAGIC_CIRCLE_FADE;
-    magicCircle.setPosition(ally.x, ally.y);
+    magicCircle.setPosition(
+      ally.x + (MAGE_FEET.x - ally.originX) * ally.displayWidth,
+      ally.y + (MAGE_FEET.y - ally.originY) * ally.displayHeight,
+    );
     magicCircle.setAlpha(
       Phaser.Math.Clamp(magicCircle.alpha + (ally.state === 'walk' ? -change : change), 0, 1),
     );
@@ -927,7 +931,7 @@ class MainScene extends Phaser.Scene {
         if (tex === 'unit_mage') {
           const proj = this.projectiles.create(attacker.x, attacker.y - 40, 'magic_orb');
           proj.setDepth(ATTACK_EFFECT_DEPTH);
-          proj.body.setVelocityX(600);
+          proj.body.setVelocityX(MAGIC_ORB_SPEED);
           proj.body.setAllowGravity(false);
           proj.attackPower = attackPower;
           proj.hitEnemies = new Set();
