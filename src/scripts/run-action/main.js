@@ -6,6 +6,7 @@ import seCancel from '../../assets/games/run-action/audio/se/キャンセル1.mp
 import seStageClear from '../../assets/games/run-action/audio/se/maou_game_jingle01.mp3';
 import seCountdown from '../../assets/games/run-action/audio/se/カウントダウン電子音.mp3';
 import seGoal from '../../assets/games/run-action/audio/se/ラッパのファンファーレ.mp3';
+import seStar from '../../assets/games/run-action/audio/se/パワーアップ.mp3';
 import seFire from '../../assets/games/run-action/audio/se/火炎魔法1.mp3';
 
 import bgmField from '../../assets/games/run-action/audio/bgm/maou_game_field01.mp3';
@@ -30,7 +31,17 @@ import {
   drawStar,
   moveConfetti,
 } from './draw-course.js';
-import { findStage, goalListHtml, isReleased, recordGoals } from './goals.js';
+import {
+  achievedGoals,
+  addClearedGoals,
+  findStage,
+  goalConditionsHtml,
+  goalListHtml,
+  isReleased,
+  recordGoals,
+  stageStatusHtml,
+  starIconHtml,
+} from './goals.js';
 import {
   BLOCK,
   PLAYER,
@@ -66,6 +77,7 @@ import {
     countdown: seCountdown,
     goal: seGoal,
     fire: seFire,
+    star: seStar,
   };
 
   const BGM_DB = {
@@ -198,6 +210,7 @@ import {
       if (raw) {
         const parsed = JSON.parse(raw);
         saveData = { ...saveData, ...parsed };
+        addClearedGoals(saveData);
       }
     } catch (e) {
       console.warn('Failed to load saveData:', e);
@@ -219,7 +232,7 @@ import {
     if (stageCoinsVal) stageCoinsVal.textContent = saveData.coins;
     if (shopCoinsVal) shopCoinsVal.textContent = saveData.coins;
     if (hudCoinsEl) hudCoinsEl.textContent = pickedCoins;
-    hudStarEl?.classList.toggle('star-taken', hasStar);
+    if (hudStarEl) hudStarEl.innerHTML = starIconHtml(hasStar);
   }
 
 
@@ -408,14 +421,20 @@ import {
       const value = hasItem('double_coins') ? 2 : 1;
       pickedCoins += 1;
       sessionCoins += value;
-      saveData.coins += value;
-      saveSaveData();
+      // ステージのコインは、ゴールしたときにまとめて手に入る
+      if (currentMode === 'endless') {
+        saveData.coins += value;
+        saveSaveData();
+      } else {
+        updateCoinsDisplay();
+      }
       return false;
     });
 
-    if (world.star && isPicked(world.star, world.star.radius * 2)) {
-      playSE('confirm');
-      world.star = null;
+    const { star } = world;
+    if (star && !star.isTaken && isPicked(star, star.radius * 2)) {
+      playSE('star');
+      star.isTaken = true;
       hasStar = true;
       updateCoinsDisplay();
     }
@@ -965,7 +984,8 @@ import {
     survivalTime = 0;
     sessionCoins = 0;
     pickedCoins = 0;
-    hasStar = false;
+    // 前に取ってゴールした星は、もう出さずに跡だけを見せる
+    hasStar = mode === 'stage' && achievedGoals(saveData, stageId).includes('star');
 
     if (timeElement) timeElement.textContent = '0.0';
     updateCoinsDisplay();
@@ -984,6 +1004,7 @@ import {
 
     if (mode === 'stage') {
       world = buildStage(STAGE_LAYOUTS[stageId], groundLine());
+      world.star.isTaken = hasStar;
       goalX = STAGE_LAYOUTS[stageId].goalX;
     } else {
       world = createFlatWorld(FLAT_START);
@@ -1017,7 +1038,7 @@ import {
 
     const reward = recordGoals(saveData, currentStageId, { pickedCoins, hasStar });
     sessionCoins += reward;
-    saveData.coins += reward;
+    saveData.coins += sessionCoins;
     saveSaveData();
     renderResultGoals();
 
@@ -1072,7 +1093,7 @@ import {
       if (resTitle) { resTitle.style.display = ''; resTitle.textContent = 'ゲームオーバー'; }
       if (resultScoreRow) resultScoreRow.style.display = 'none';
     }
-    if (resCoins) resCoins.textContent = sessionCoins;
+    if (resCoins) resCoins.textContent = currentMode === 'stage' ? 0 : sessionCoins;
 
     if (stageSelectBtn) stageSelectBtn.style.display = currentMode === 'stage' ? 'block' : 'none';
     if (shareBtn) shareBtn.style.display = currentMode === 'endless' ? 'block' : 'none';
@@ -1192,24 +1213,44 @@ import {
       btn.className = `btn-stage-td ${isCleared ? 'stage-cleared' : ''}`;
       if (!isUnlocked) btn.disabled = true;
 
-      // 文字バッジは付けず、名称のみ表示
-      btn.textContent = stage.name;
+      btn.innerHTML = `<span>${stage.name}</span>${stageStatusHtml(saveData, stage.id)}`;
 
       if (isUnlocked) {
         btn.onclick = (e) => {
           e.stopPropagation();
-          playSE('confirm');
-          if (stageModeScreen) stageModeScreen.style.display = 'none';
-          startGame('stage', stage.id);
+          playSE('cursor');
+          openStageConfirm(stage);
         };
       }
-      const row = document.createElement('div');
-      row.className = 'stage-row';
-      row.innerHTML = `<ul class="goal-list">${goalListHtml(saveData, stage.id)}</ul>`;
-      row.prepend(btn);
-      stageListEl.appendChild(row);
+      stageListEl.appendChild(btn);
     });
   }
+
+  // --- 始める前の確認 ---
+  const stageConfirmModal = document.getElementById('stage-confirm-modal');
+  let confirmingStageId = 1;
+
+  function openStageConfirm(stage) {
+    confirmingStageId = stage.id;
+    document.getElementById('stage-confirm-title').textContent = stage.name;
+    document.getElementById('stage-confirm-goals').innerHTML = goalConditionsHtml(
+      saveData,
+      stage.id,
+    );
+    showScreen(stageConfirmModal);
+  }
+
+  document.getElementById('stage-confirm-back-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playSE('cancel');
+    hideScreen(stageConfirmModal);
+  });
+  document.getElementById('stage-confirm-start-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playSE('confirm');
+    hideScreen(stageConfirmModal);
+    startGame('stage', confirmingStageId);
+  });
 
   // --- ショップ画面のレンダリング ---
   function renderShopScreen() {

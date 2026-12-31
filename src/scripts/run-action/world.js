@@ -57,7 +57,13 @@ export const createPlatform = (x, width, h, groundY) => ({
   width,
   height: PLATFORM_HEIGHT,
 });
-export const createStar = ({ x, h }, groundY) => ({ x, y: groundY - h, radius: STAR_RADIUS });
+export const createStar = ({ x, h }, groundY) => ({
+  x,
+  y: groundY - h,
+  radius: STAR_RADIUS,
+  /** 取ったあと。コースには跡だけが残る */
+  isTaken: false,
+});
 
 /** h は、ground では使わず、flying では頭の高さ、fire では乗っている足場の高さ */
 export function createEnemy({ type, x, h = 65, swing = FLY_SWING, phase = 0 }, groundY) {

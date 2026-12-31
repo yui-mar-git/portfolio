@@ -1,11 +1,11 @@
 /** 足場、星、火を吐く敵、ゴールの旗など、コースの部品の描き方 */
 
+import { STAR_IMAGES } from '../../data/run-action/star-images';
 import { FIRE_CHARGE_STEPS, STEPS_PER_SECOND } from './world.js';
 
 const COLORS = {
   platform: '#6ee7b7',
-  star: '#fde047',
-  starEdge: '#d97706',
+  fireCore: '#fde047',
   enemy: '#8b5cf6',
   mouth: '#ef4444',
   mouthGlow: '#fde047',
@@ -30,21 +30,21 @@ export function drawPlatforms(ctx, platforms) {
   }
 }
 
+function loadImage(url) {
+  const image = new Image();
+  image.src = url;
+  return image;
+}
+
+const starImage = loadImage(STAR_IMAGES.filled);
+const starTraceImage = loadImage(STAR_IMAGES.trace);
+const STAR_SIZE = 40;
+
 export function drawStar(ctx, star) {
   if (!star) return;
-  const { x, y, radius } = star;
-  ctx.fillStyle = COLORS.star;
-  ctx.strokeStyle = COLORS.starEdge;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const length = i % 2 === 0 ? radius + 2 : radius * 0.5;
-    const angle = (Math.PI / 5) * i - Math.PI / 2;
-    ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  const image = star.isTaken ? starTraceImage : starImage;
+  if (!image.complete) return;
+  ctx.drawImage(image, star.x - STAR_SIZE / 2, star.y - STAR_SIZE / 2, STAR_SIZE, STAR_SIZE);
 }
 
 export function drawFireEnemy(ctx, enemy) {
@@ -89,7 +89,7 @@ export function drawFireballs(ctx, fireballs) {
     ctx.beginPath();
     ctx.arc(x + radius, centerY, radius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = COLORS.star;
+    ctx.fillStyle = COLORS.fireCore;
     ctx.beginPath();
     ctx.arc(x + radius, centerY, radius * 0.5, 0, Math.PI * 2);
     ctx.fill();
