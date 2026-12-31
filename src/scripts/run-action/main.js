@@ -4,6 +4,9 @@ import seCursor from '../../assets/games/run-action/audio/se/カーソル移動7
 import seConfirm from '../../assets/games/run-action/audio/se/決定ボタンを押す2.mp3';
 import seCancel from '../../assets/games/run-action/audio/se/キャンセル1.mp3';
 import seStageClear from '../../assets/games/run-action/audio/se/maou_game_jingle01.mp3';
+import seCountdown from '../../assets/games/run-action/audio/se/カウントダウン電子音.mp3';
+import seGoal from '../../assets/games/run-action/audio/se/ラッパのファンファーレ.mp3';
+import seFire from '../../assets/games/run-action/audio/se/火炎魔法1.mp3';
 
 import bgmField from '../../assets/games/run-action/audio/bgm/maou_game_field01.mp3';
 import bgmRun from '../../assets/games/run-action/audio/bgm/maou_bgm_cyber37.mp3';
@@ -11,8 +14,35 @@ import bgmAchieve from '../../assets/games/run-action/audio/bgm/maou_game_town16
 
 import { RUN_ACHIEVEMENTS } from '../../data/run-action/achievements';
 import { ITEM_DB } from '../../data/run-action/items';
-import { STAGE_CONFIG, FIXED_STAGES } from '../../data/run-action/stages';
+import { STAGE_CONFIG, STAGE_LAYOUTS } from '../../data/run-action/stages';
 import { createScenery } from './scenery.js';
+import { buildStage, createEndlessChunk } from './course.js';
+import {
+  TEXT_SIZES,
+  countdownText,
+  createConfetti,
+  drawBigText,
+  drawConfetti,
+  drawFireballs,
+  drawFireEnemy,
+  drawGoalFlag,
+  drawPlatforms,
+  drawStar,
+  moveConfetti,
+} from './draw-course.js';
+import { findStage, goalListHtml, isReleased, recordGoals } from './goals.js';
+import {
+  BLOCK,
+  PLAYER,
+  STEPS_PER_SECOND,
+  createBlock,
+  createWorld,
+  isTouching,
+  jump,
+  movePlayer,
+  moveWorld,
+  scrollSpeedAt,
+} from './world.js';
 import { setupAchievementsUI } from '../common/achievements-ui.js';
 import { DEFAULT_BGM_GAIN, DEFAULT_SE_GAIN } from '../common/volume.js';
 import {
@@ -33,6 +63,9 @@ import {
     confirm: seConfirm,
     cancel: seCancel,
     stage_clear: seStageClear,
+    countdown: seCountdown,
+    goal: seGoal,
+    fire: seFire,
   };
 
   const BGM_DB = {
@@ -45,10 +78,19 @@ import {
   let currentBgmId = null;
 
   function playSE(seId) {
-    if (!SE_DB[seId]) return;
+    if (!SE_DB[seId]) return null;
     const se = new Audio(SE_DB[seId]);
     se.volume = configSeVolume;
     se.play().catch((e) => console.log('SE play failed:', e));
+    return se;
+  }
+
+  // カウントの音は長いので、一時停止やリタイアに合わせて止められるようにする
+  let countdownAudio = null;
+
+  function stopCountdown() {
+    countdownAudio?.pause();
+    countdownAudio = null;
   }
 
   function playBGM(bgmId) {
@@ -138,12 +180,16 @@ import {
 
   const startCoinsVal = document.getElementById('start-coins-val');
   const hudCoinsEl = document.getElementById('hud-coins');
+  const hudStarEl = document.getElementById('hud-star');
+  const resultGoalsEl = document.getElementById('result-goals');
 
   // Save Data Management
   let saveData = {
     coins: 0,
     unlockedStages: 1,
     ownedItems: [],
+    /** ステージの番号ごとの、達成した目標 */
+    goals: {},
   };
 
   function loadSaveData() {
@@ -172,7 +218,8 @@ import {
     if (startCoinsVal) startCoinsVal.textContent = saveData.coins;
     if (stageCoinsVal) stageCoinsVal.textContent = saveData.coins;
     if (shopCoinsVal) shopCoinsVal.textContent = saveData.coins;
-    if (hudCoinsEl) hudCoinsEl.textContent = sessionCoins;
+    if (hudCoinsEl) hudCoinsEl.textContent = pickedCoins;
+    hudStarEl?.classList.toggle('star-taken', hasStar);
   }
 
 
@@ -181,22 +228,21 @@ import {
   let gameState = 'start'; // start, playing, gameover, stageclear
   let currentMode = 'endless'; // endless, stage
   let currentStageId = 1;
-  let startTime = 0;
   let survivalTime = 0;
-  let distanceTravelled = 0;
   let sessionCoins = 0;
+  /** 拾ったコインの枚数。「コイン2倍」でも増えないので、目標はこちらで数える */
+  let pickedCoins = 0;
+  let hasStar = false;
   let isPaused = false;
-  let pauseStartTime = 0;
+  /** 走り始めてからの、動きの計算の回数 */
+  let step = 0;
   let animFrameCounter = 0;
 
   // ゴール演出用ステート & 入力保持ステート
   let isGoalSequence = false;
   let fadeAlpha = 0;
   let isInputHolding = false;
-  let consecutiveHoles = 0;
-  let minGroundBlocks = 0;
-  /** 続いている穴の、ここまでの幅 */
-  let holeWidth = 0;
+  let confetti = [];
 
   let highScore = Number.parseFloat(localStorage.getItem('runaction_highscore')) || 0;
   if (highscoreElement) highscoreElement.textContent = highScore.toFixed(1);
@@ -208,13 +254,13 @@ import {
   function pauseGame() {
     if (gameState !== 'playing' || isPaused) return;
     isPaused = true;
-    pauseStartTime = Date.now();
+    countdownAudio?.pause();
   }
 
   function resumeGame() {
     if (gameState !== 'playing' || !isPaused) return;
     isPaused = false;
-    startTime += Date.now() - pauseStartTime;
+    if (step < COUNTDOWN_STEPS) countdownAudio?.play().catch(() => {});
   }
 
   // Canvas Resize
@@ -225,63 +271,39 @@ import {
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  // Physics & Game Settings
-  const baseGravity = 0.55;
-  const baseJumpPower = -10.5;
-  /** 1回のジャンプで空中にいる長さ（動きの計算の回数） */
-  const jumpSteps = (2 * -baseJumpPower) / baseGravity;
-  let scrollSpeed = 5;
+  /** カウントの間、何も置かずに平らにしておく道の長さ。ステージの配置もこれにそろえている */
+  const FLAT_START = 1320;
+  const COUNTDOWN_STEPS = 4 * STEPS_PER_SECOND;
+  /** ゴールしたあと、右へ走り抜ける速さ */
+  const GOAL_RUN_SPEED = 4.5;
+  const MAGNET_RADIUS = 140;
+  const MAGNET_SPEED = 7;
+  const COIN_SIZE = 20;
+  const DEFEAT_STEPS = 25;
 
   // Game Objects
   const player = {
-    x: 60,
+    ...PLAYER,
     y: 0,
-    width: 28,
-    height: 34,
     vy: 0,
     jumpCount: 0,
-    maxJumps: 2,
     onGround: false,
     state: 'RUNNING',
   };
 
-  let blocks = [];
-  let obstacles = [];
-  let enemies = [];
-  let coins = [];
+  let world = createWorld();
   const scenery = createScenery();
-  let goalFlag = null;
-  let nextBlockX = 0;
-  let lastSpawnX = 0;
-  let blockSpawnCount = 0;
-  const blockWidth = 60;
-  const blockHeight = 40;
+  /** ゴールの旗のポールの位置。エンドレスでは null */
+  let goalX = null;
+  /** エンドレスで、次の区画を置く位置 */
+  let nextChunkX = 0;
 
-  function checkCollision(r1, r2, insetX = 4, insetY = 3) {
-    const box1 = {
-      x: r1.x + insetX,
-      y: r1.y + insetY,
-      width: r1.width - insetX * 2,
-      height: r1.height - insetY * 2,
-    };
-    const box2 = {
-      x: r2.x + insetX,
-      y: r2.y + insetY,
-      width: r2.width - insetX * 2,
-      height: r2.height - insetY * 2,
-    };
-    return (
-      box1.x < box2.x + box2.width &&
-      box1.x + box1.width > box2.x &&
-      box1.y < box2.y + box2.height &&
-      box1.y + box1.height > box2.y
-    );
-  }
+  const groundLine = () => canvas.height - BLOCK.height;
+  const hasItem = (id) => saveData.ownedItems.includes(id);
 
-  function hasGroundAt(checkX, groundY) {
-    return blocks.some(
-      (b) => checkX >= b.x && checkX <= b.x + b.width && Math.abs(b.y - groundY) < 5
-    );
+  function maxJumps() {
+    if (hasItem('infinite_jump')) return Infinity;
+    return hasItem('double_jump') ? 2 : 1;
   }
 
   // --- Main Game Loop ---
@@ -289,341 +311,126 @@ import {
     if (gameState !== 'playing' || isPaused) return;
 
     animFrameCounter++;
-
-    // アイテム効果の適用
-    const isInfiniteJumpOwned = saveData.ownedItems.includes('infinite_jump');
-    const isDoubleJumpOwned = saveData.ownedItems.includes('double_jump');
-    const isDoubleCoinsActive = saveData.ownedItems.includes('double_coins');
-    const isMagnetActive = saveData.ownedItems.includes('magnet_coin');
-    const isHighJumpOwned = saveData.ownedItems.includes('high_jump');
-
-    if (isInfiniteJumpOwned) {
-      player.maxJumps = Infinity;
-    } else if (isDoubleJumpOwned) {
-      player.maxJumps = 2;
-    } else {
-      player.maxJumps = 1;
+    if (isGoalSequence) {
+      updateGoalRun();
+      return;
     }
 
-    // 生存時間・走破距離の更新
-    const now = Date.now();
-    survivalTime = (now - startTime) / 1000;
-    if (currentMode === 'endless') {
-      if (timeElement) timeElement.textContent = survivalTime.toFixed(1);
-    } else {
-      // ステージモード: ゴールまでの残り距離を表示 (goalFlag がある場合)
-      if (timeElement) {
-        if (goalFlag) {
-          const remaining = Math.max(0, Math.round(goalFlag.x - player.x));
-          timeElement.textContent = remaining;
-        } else {
-          // まだゴールフラグが出ていない場合はゴールX - 現在スクロール量で推定
-          const stageData = FIXED_STAGES[currentStageId];
-          if (stageData) {
-            const remaining = Math.max(0, Math.round(stageData.goalX - distanceTravelled / 0.12));
-            timeElement.textContent = remaining;
-          }
-        }
-      }
-    }
-    distanceTravelled += scrollSpeed * 0.12;
+    step++;
+    survivalTime = step / STEPS_PER_SECOND;
+    const maxSpeed = currentMode === 'stage' ? findStage(currentStageId).maxSpeed : Infinity;
+    const scrollSpeed = scrollSpeedAt(step, maxSpeed);
 
-  scrollSpeed = isGoalSequence ? 0 : 5 + survivalTime / 10;
-
-  if (isGoalSequence) {
-    player.x += 4.5;
-    player.state = 'RUNNING';
-    if (player.x > canvas.width) {
-      fadeAlpha += 0.04;
-      if (fadeAlpha >= 1) {
-        isGoalSequence = false;
-        stageClear();
-        return;
-      }
-    }
-  }
-
-  // --- プレイヤー物理演算 ---
-  // ハイジャンプ（長押し）：上昇中 (vy < 0) かつ入力保持中に重力を軽減してより高く上昇
-  if (isHighJumpOwned && isInputHolding && player.vy < 0) {
-    player.vy += baseGravity * 0.55;
-  } else {
-    player.vy += baseGravity;
-  }
-  player.y += player.vy;
-
-    if (player.onGround) {
-      player.state = 'RUNNING';
-    } else if (player.vy < 0) {
-      player.state = 'JUMPING';
-    } else {
-      player.state = 'FALLING';
-    }
-
-    // --- スクロール処理 ---
-    for (let i = 0; i < blocks.length; i++) {
-      blocks[i].x -= scrollSpeed;
-    }
-    for (let i = 0; i < obstacles.length; i++) {
-      obstacles[i].x -= scrollSpeed;
-    }
-    lastSpawnX -= scrollSpeed;
-
-    // ゴールフラッグのスクロール・判定 (画面の左端手前 100px に到着したらスクロール停止・走り抜け演出へ)
-    if (goalFlag) {
-      if (!isGoalSequence) {
-        goalFlag.x -= scrollSpeed;
-        if (goalFlag.x <= 100) {
-          isGoalSequence = true;
-          scrollSpeed = 0;
-        }
-      }
-    }
-
-    // --- コインの更新・マグネット・収集判定 ---
-    for (let i = coins.length - 1; i >= 0; i--) {
-      const c = coins[i];
-      c.x -= scrollSpeed;
-
-      // マグネット効果 (プレイヤーの近くにあるコインを引き寄せる)
-      if (isMagnetActive) {
-        const dx = player.x + player.width / 2 - c.x;
-        const dy = player.y + player.height / 2 - c.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140) {
-          c.x += (dx / dist) * 7;
-          c.y += (dy / dist) * 7;
-        }
-      }
-
-      // コイン収集判定
-      if (checkCollision(player, { x: c.x - 10, y: c.y - 10, width: 20, height: 20 }, 0, 0)) {
-        playSE('confirm');
-        const coinVal = isDoubleCoinsActive ? 2 : 1;
-        sessionCoins += coinVal;
-        saveData.coins += coinVal;
-        updateCoinsDisplay();
-        saveSaveData();
-        coins.splice(i, 1);
-      }
-    }
-
-    // エネミーの更新
-    const groundY = canvas.height - blockHeight;
-
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      e.x -= scrollSpeed;
-
-      if (e.state === 'alive') {
-        if (e.type === 'flying') {
-          e.y = e.baseY + Math.sin((animFrameCounter + e.phase) * 0.08) * 20;
-        } else if (e.type === 'ground') {
-          e.x += e.patrolDir * 0.8;
-          const checkAheadX = e.x + (e.patrolDir === -1 ? -5 : e.width + 5);
-
-          const groundAhead = hasGroundAt(checkAheadX, groundY);
-          if (!groundAhead) {
-            e.patrolDir *= -1;
-          } else {
-            const obstacleAhead = obstacles.some(
-              (obs) => Math.abs(obs.x - checkAheadX) < 15 && Math.abs(obs.y - e.y) < 20
-            );
-            if (obstacleAhead) {
-              e.patrolDir *= -1;
-            }
-          }
-        }
-      } else if (e.state === 'defeated') {
-        e.defeatTimer++;
-        if (e.defeatTimer > 25) {
-          enemies.splice(i, 1);
-        }
-      }
-    }
-
+    moveWorld(world, scrollSpeed, step, () => playSE('fire'));
     scenery.update(scrollSpeed, canvas.width);
-
-    // 地面当たり判定
-    player.onGround = false;
-    for (const block of blocks) {
-      if (
-        player.x < block.x + block.width &&
-        player.x + player.width > block.x &&
-        player.y < block.y + block.height &&
-        player.y + player.height > block.y
-      ) {
-        // 着地判定
-        if (player.vy >= 0 && player.y + player.height - player.vy <= block.y + 12) {
-          player.y = block.y - player.height;
-          player.vy = 0;
-          player.jumpCount = 0;
-          player.onGround = true;
-        } else if (block.y < player.y + player.height - 8) {
-          // 高低差のある壁障害物への衝突
-          playSE('collision');
-          gameOver();
-          return;
-        }
-      }
+    if (goalX !== null) goalX -= scrollSpeed;
+    nextChunkX -= scrollSpeed;
+    if (timeElement) {
+      timeElement.textContent =
+        goalX === null ? survivalTime.toFixed(1) : Math.max(0, Math.round(goalX - player.x));
     }
 
-    // エネミー当たり判定 ＆ 踏みつけ
-    for (let i = 0; i < enemies.length; i++) {
-      const enemy = enemies[i];
-      if (enemy.state === 'alive') {
-        const isColliding = checkCollision(player, enemy, 3, 2);
-        if (isColliding) {
-          const playerBottom = player.y + player.height;
-          const enemyTop = enemy.y + 14;
-
-          if (player.vy > 0 && playerBottom - player.vy <= enemyTop + 8) {
-            playSE('jump');
-            enemy.state = 'defeated';
-            enemy.defeatTimer = 0;
-
-            player.vy = baseJumpPower * 0.85;
-            player.jumpCount = 1;
-            player.y = enemy.y - player.height;
-          } else {
-            playSE('collision');
-            gameOver();
-            return;
-          }
-        }
-      }
-    }
-
-    // 障害物判定
-    for (const obs of obstacles) {
-      if (checkCollision(player, obs, 4, 3)) {
-        playSE('collision');
-        gameOver();
-        return;
-      }
-    }
-
-    // 落下判定
-    if (player.y > canvas.height + 50) {
+    const isFloating = hasItem('high_jump') && isInputHolding;
+    const result = movePlayer(player, world, { isFloating });
+    updatePlayerState();
+    if (result === 'hit' || player.y > canvas.height + 50) {
       playSE('collision');
       gameOver();
       return;
     }
-
-    // オブジェクトの画面外削除 ＆ スポーン生成
-    blocks = blocks.filter((b) => b.x + b.width > 0);
-    obstacles = obstacles.filter((o) => o.x + o.width > 0);
-    coins = coins.filter((c) => c.x > -20);
-
-    nextBlockX -= scrollSpeed;
-
-    // ステージモードでのゴール出現判定
-    const targetDist = STAGE_CONFIG.find((s) => s.id === currentStageId)?.targetDistance || 450;
-    if (currentMode === 'stage' && distanceTravelled >= targetDist && !goalFlag) {
-      goalFlag = {
-        x: canvas.width + 100,
-        y: groundY - 70,
-        width: 30,
-        height: 70,
-      };
+    if (result) {
+      playSE('jump');
+      result.state = 'defeated';
     }
 
-    // ステージモードは固定生成のため動的生成スキップ
-    if (currentMode === 'stage') return;
+    collectItems();
+    removePassedItems();
 
-    while (nextBlockX < canvas.width + blockWidth) {
-      blockSpawnCount++;
-      // 穴が続いても、今の速さの1回のジャンプで届く幅までにする
-      const maxHoleBlocks = Math.floor((scrollSpeed * jumpSteps - holeWidth) / blockWidth);
-      let isHole = false;
+    if (goalX !== null && goalX <= player.x + player.width / 2) {
+      startGoalSequence();
+      return;
+    }
+    if (currentMode === 'endless') addEndlessChunks();
+  }
 
-      if (minGroundBlocks > 0) {
-        minGroundBlocks--;
-        isHole = false;
-      } else if (consecutiveHoles > 0) {
-        if (consecutiveHoles >= 2) {
-          isHole = false;
-          consecutiveHoles = 0;
-          minGroundBlocks = 3;
-        } else {
-          isHole = maxHoleBlocks >= 1 && Math.random() < 0.35;
-          if (isHole) consecutiveHoles++;
-          else minGroundBlocks = 3;
-        }
-      } else if (blockSpawnCount > 10 && Math.random() < 0.12) {
-        isHole = true;
-        consecutiveHoles = 1;
+  function updatePlayerState() {
+    if (player.onGround) player.state = 'RUNNING';
+    else player.state = player.vy < 0 ? 'JUMPING' : 'FALLING';
+  }
+
+  function collectItems() {
+    const isMagnetActive = hasItem('magnet_coin');
+    const centerX = player.x + player.width / 2;
+    const centerY = player.y + player.height / 2;
+    const isPicked = ({ x, y }, size) =>
+      isTouching(
+        player,
+        { x: x - size / 2, y: y - size / 2, width: size, height: size },
+        0,
+        0,
+      );
+
+    world.coins = world.coins.filter((coin) => {
+      const distance = Math.hypot(centerX - coin.x, centerY - coin.y);
+      if (isMagnetActive && distance > 0 && distance < MAGNET_RADIUS) {
+        coin.x += ((centerX - coin.x) / distance) * MAGNET_SPEED;
+        coin.y += ((centerY - coin.y) / distance) * MAGNET_SPEED;
       }
+      if (!isPicked(coin, COIN_SIZE)) return true;
 
-      if (!isHole) {
-        holeWidth = 0;
-        blocks.push({
-          x: nextBlockX,
-          y: groundY,
-          width: blockWidth,
-          height: blockHeight,
-        });
+      playSE('confirm');
+      const value = hasItem('double_coins') ? 2 : 1;
+      pickedCoins += 1;
+      sessionCoins += value;
+      saveData.coins += value;
+      saveSaveData();
+      return false;
+    });
 
-        // コインのランダム生成 (地面の上や空中)
-        if (Math.random() < 0.38) {
-          const coinY = groundY - 20 - (Math.random() < 0.4 ? 40 : 0);
-          coins.push({
-            x: nextBlockX + blockWidth / 2,
-            y: coinY,
-          });
-        }
+    if (world.star && isPicked(world.star, world.star.radius * 2)) {
+      playSE('confirm');
+      world.star = null;
+      hasStar = true;
+      updateCoinsDisplay();
+    }
+  }
 
-        const spawnDistance = nextBlockX - lastSpawnX;
-        if (
-          blockSpawnCount > 4 &&
-          nextBlockX > canvas.width * 0.7 &&
-          spawnDistance >= 220
-        ) {
-          const rand = Math.random();
-          if (rand < 0.35) {
-            enemies.push({
-              type: 'ground',
-              state: 'alive',
-              x: nextBlockX + 10,
-              y: groundY - 26,
-              width: 28,
-              height: 26,
-              patrolDir: -1,
-              patrolTimer: 0,
-              defeatTimer: 0,
-            });
-            lastSpawnX = nextBlockX;
-          } else if (rand < 0.65) {
-            const flyY = groundY - 55 - Math.random() * 45;
-            enemies.push({
-              type: 'flying',
-              state: 'alive',
-              x: nextBlockX + 10,
-              y: flyY,
-              baseY: flyY,
-              phase: Math.random() * 100,
-              width: 28,
-              height: 26,
-              defeatTimer: 0,
-            });
-            lastSpawnX = nextBlockX;
-          } else if (rand < 0.85) {
-            obstacles.push({
-              x: nextBlockX + blockWidth / 2 - 11,
-              y: groundY - 18,
-              width: 22,
-              height: 18,
-            });
-            lastSpawnX = nextBlockX;
-          }
-        }
-        nextBlockX += blockWidth;
-      } else {
-        const holeBlocks = Math.min(Math.floor(Math.random() * 2) + 2, maxHoleBlocks);
-        holeWidth += blockWidth * holeBlocks;
-        nextBlockX += blockWidth * holeBlocks;
-        lastSpawnX = nextBlockX;
-      }
+  function removePassedItems() {
+    const isAhead = (item) => item.x + item.width > 0;
+    ['blocks', 'platforms', 'obstacles', 'fireballs'].forEach((key) => {
+      world[key] = world[key].filter(isAhead);
+    });
+    world.enemies = world.enemies.filter((e) => isAhead(e) && e.defeatTimer <= DEFEAT_STEPS);
+    world.coins = world.coins.filter((coin) => coin.x > -COIN_SIZE);
+  }
+
+  function startGoalSequence() {
+    isGoalSequence = true;
+    playSE('goal');
+    confetti = createConfetti(goalX, groundLine() - 84);
+  }
+
+  /** ゴールしたら景色を止め、右へ走り抜けてから暗くして、結果の画面へ進む */
+  function updateGoalRun() {
+    player.x += GOAL_RUN_SPEED;
+    movePlayer(player, { ...world, platforms: [], obstacles: [], enemies: [], fireballs: [] });
+    updatePlayerState();
+    confetti = moveConfetti(confetti);
+    if (player.x <= canvas.width) return;
+    fadeAlpha += 0.04;
+    if (fadeAlpha >= 1) {
+      isGoalSequence = false;
+      stageClear();
+    }
+  }
+
+  function addEndlessChunks() {
+    while (nextChunkX < canvas.width + BLOCK.width) {
+      const chunk = createEndlessChunk(nextChunkX, step, groundLine());
+      ['blocks', 'platforms', 'obstacles', 'enemies', 'coins'].forEach((key) => {
+        world[key].push(...chunk.world[key]);
+      });
+      nextChunkX = chunk.end;
     }
   }
 
@@ -660,34 +467,6 @@ import {
 
       ctx.restore();
     }
-  }
-
-  // 2. 図形描画によるゴールフラッグ (白黒チェック旗 ＋ 赤いポール)
-  function drawGoalFlag(ctx, flag) {
-    if (!flag) return;
-    ctx.save();
-    ctx.translate(flag.x, flag.y);
-
-    // ポール (赤い棒)
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(0, 0, 4, flag.height);
-
-    // 旗 (白黒チェック模様)
-    const flagW = 24;
-    const flagH = 18;
-    const cols = 4;
-    const rows = 3;
-    const cellW = flagW / cols;
-    const cellH = flagH / rows;
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#000000';
-        ctx.fillRect(4 + c * cellW, r * cellH, cellW, cellH);
-      }
-    }
-
-    ctx.restore();
   }
 
   function drawPlayer(ctx, p) {
@@ -789,6 +568,10 @@ import {
 
   function drawEnemies(ctx, enemiesList) {
     for (const e of enemiesList) {
+      if (e.type === 'fire') {
+        drawFireEnemy(ctx, e);
+        continue;
+      }
       ctx.save();
       ctx.translate(e.x + e.width / 2, e.y + e.height / 2);
 
@@ -975,10 +758,10 @@ import {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // 1. Draw Scenery
-    scenery.draw(ctx, canvas.width, canvas.height - blockHeight);
+    scenery.draw(ctx, canvas.width, groundLine());
 
     // 2. Draw Blocks (Ground)
-    for (const block of blocks) {
+    for (const block of world.blocks) {
       const gGrad = ctx.createLinearGradient(0, block.y, 0, block.y + block.height);
       gGrad.addColorStop(0, '#10b981');
       gGrad.addColorStop(1, '#047857');
@@ -988,20 +771,31 @@ import {
       ctx.fillRect(block.x, block.y, block.width, 3);
     }
 
-    // 3. Draw Coins
-    drawCoins(ctx, coins);
+    drawPlatforms(ctx, world.platforms);
 
-    // 4. Draw Goal Flag (Stage mode)
-    drawGoalFlag(ctx, goalFlag);
+    // 3. Draw Goal Flag (Stage mode)
+    if (goalX !== null) drawGoalFlag(ctx, goalX, groundLine());
+
+    // 4. Draw Coins & Star
+    drawCoins(ctx, world.coins);
+    drawStar(ctx, world.star);
 
     // 5. Draw Obstacles
-    drawObstacles(ctx, obstacles);
+    drawObstacles(ctx, world.obstacles);
 
     // 6. Draw Enemies
-    drawEnemies(ctx, enemies);
+    drawEnemies(ctx, world.enemies);
+    drawFireballs(ctx, world.fireballs);
 
     // 7. Draw Player
     drawPlayer(ctx, player);
+    drawConfetti(ctx, confetti);
+
+    if (gameState === 'playing') {
+      const text = isGoalSequence ? 'ゴール！' : countdownText(step);
+      const size = isGoalSequence ? TEXT_SIZES.goal : TEXT_SIZES.countdown;
+      if (text) drawBigText(ctx, text, canvas.width, size);
+    }
 
     // 8. Draw Fade Out overlay
     if (fadeAlpha > 0) {
@@ -1011,7 +805,7 @@ import {
   }
 
   // 1秒間の描画回数は画面によって違うため、進む回数は時間で決める（1秒に60回）
-  const STEP_MS = 1000 / 60;
+  const STEP_MS = 1000 / STEPS_PER_SECOND;
   const MAX_STEPS_PER_FRAME = 5;
   // 60Hz の画面では描画の間隔がわずかに揺れるので、その分を見込まないと進まないコマができる
   const FRAME_JITTER_MS = 3;
@@ -1060,14 +854,9 @@ import {
     isInputHolding = true;
 
     if (gameState === 'playing' && !isPaused) {
-      const isInfiniteJumpOwned = saveData.ownedItems.includes('infinite_jump');
-      const isDoubleJumpOwned = saveData.ownedItems.includes('double_jump');
-      const maxJumps = isInfiniteJumpOwned ? Infinity : (isDoubleJumpOwned ? 2 : 1);
-
-      if (player.jumpCount < maxJumps) {
+      if (player.jumpCount < maxJumps()) {
         playSE('jump');
-        player.vy = baseJumpPower;
-        player.jumpCount++;
+        jump(player);
       }
     }
   }
@@ -1095,79 +884,15 @@ import {
     }
   });
 
-  // 固定ステージのマップ初期化
-  function initStageMap(stageId) {
-    const data = FIXED_STAGES[stageId] || FIXED_STAGES[1];
-    const groundY = canvas.height - blockHeight;
-
-    blocks = [];
-    obstacles = [];
-    enemies = [];
-    coins = [];
-
-    // 地面ブロックの配置 (ゴール到達後の走り抜け用に画面外右側まで多めに配置 + ゴール手前150px以降は穴無し)
-    const maxWorldX = data.goalX + 2500;
-    for (let x = 0; x < maxWorldX; x += blockWidth) {
-      const isHole = x < (data.goalX - 150) && data.holes.some((hX) => Math.abs(x - hX) < blockWidth * 0.8);
-      if (!isHole) {
-        blocks.push({ x: x, y: groundY, width: blockWidth, height: blockHeight });
-      }
-    }
-
-    // 障害物
-    data.obstacles.forEach((oX) => {
-      obstacles.push({ x: oX, y: groundY - 18, width: 22, height: 18 });
-    });
-
-    // エネミー
-    data.enemies.forEach((e) => {
-      if (e.type === 'ground') {
-        enemies.push({
-          type: 'ground',
-          state: 'alive',
-          x: e.x,
-          y: groundY - 26,
-          width: 28,
-          height: 26,
-          patrolDir: -1,
-          patrolTimer: 0,
-          defeatTimer: 0,
-        });
-      } else if (e.type === 'flying') {
-        enemies.push({
-          type: 'flying',
-          state: 'alive',
-          x: e.x,
-          y: groundY + (e.y || -65),
-          baseY: groundY + (e.y || -65),
-          phase: Math.random() * 100,
-          width: 28,
-          height: 26,
-          defeatTimer: 0,
-        });
-      }
-    });
-
-    // コイン
-    data.coins.forEach((cX) => {
-      coins.push({ x: cX, y: groundY - 25 });
-    });
-
-    // ゴールフラッグ
-    goalFlag = {
-      x: data.goalX,
-      y: groundY - 70,
-      width: 30,
-      height: 70,
-    };
-  }
-
   function startGame(mode = 'endless', stageId = 1) {
     currentMode = mode;
     currentStageId = stageId;
     isGoalSequence = false;
     fadeAlpha = 0;
+    confetti = [];
     playBGM('run');
+    stopCountdown();
+    countdownAudio = playSE('countdown');
 
     if (gameHud) gameHud.style.display = 'flex';
     const bottomHud = document.getElementById('bottom-hud');
@@ -1207,52 +932,44 @@ import {
     hideScreen(shopScreen);
     hideScreen(resultScreen);
 
-    startTime = Date.now();
+    step = 0;
     survivalTime = 0;
-    distanceTravelled = 0;
     sessionCoins = 0;
-    goalFlag = null;
+    pickedCoins = 0;
+    hasStar = false;
 
     if (timeElement) timeElement.textContent = '0.0';
     updateCoinsDisplay();
 
-    scrollSpeed = 5;
     animFrameCounter = 0;
-    blockSpawnCount = 0;
-    lastSpawnX = 0;
-    consecutiveHoles = 0;
-    minGroundBlocks = 0;
-    holeWidth = 0;
 
     // Reset Player
-    player.x = 60;
-    player.y = canvas.height - blockHeight - player.height;
+    player.x = PLAYER.x;
+    player.y = groundLine() - player.height;
     player.vy = 0;
     player.jumpCount = 0;
+    player.onGround = true;
     player.state = 'RUNNING';
-
-    // Reset World
-    blocks = [];
-    obstacles = [];
-    enemies = [];
-    coins = [];
 
     scenery.reset(canvas.width);
 
     if (mode === 'stage') {
-      initStageMap(stageId);
+      world = buildStage(STAGE_LAYOUTS[stageId], groundLine());
+      goalX = STAGE_LAYOUTS[stageId].goalX;
     } else {
-      nextBlockX = 0;
-      for (let x = 0; x < canvas.width + blockWidth; x += blockWidth) {
-        blocks.push({
-          x: nextBlockX,
-          y: canvas.height - blockHeight,
-          width: blockWidth,
-          height: blockHeight,
-        });
-        nextBlockX += blockWidth;
-      }
+      world = createFlatWorld(FLAT_START);
+      goalX = null;
+      nextChunkX = FLAT_START;
+      addEndlessChunks();
     }
+  }
+
+  function createFlatWorld(width) {
+    const flat = createWorld();
+    for (let x = 0; x < width; x += BLOCK.width) {
+      flat.blocks.push(createBlock(x, groundLine()));
+    }
+    return flat;
   }
 
   function stageClear() {
@@ -1269,11 +986,11 @@ import {
       saveData.unlockedStages = currentStageId + 1;
     }
 
-    const { clearCoins } = STAGE_CONFIG.find((s) => s.id === currentStageId);
-    sessionCoins += clearCoins;
-    saveData.coins += clearCoins;
-    updateCoinsDisplay();
+    const reward = recordGoals(saveData, currentStageId, { pickedCoins, hasStar });
+    sessionCoins += reward;
+    saveData.coins += reward;
     saveSaveData();
+    renderResultGoals();
 
     const resTitle = document.getElementById('result-title');
     const resCoins = document.getElementById('result-coins-earned');
@@ -1290,9 +1007,17 @@ import {
     showScreen(resultScreen);
   }
 
+  function renderResultGoals() {
+    if (!resultGoalsEl) return;
+    const isStage = currentMode === 'stage';
+    resultGoalsEl.hidden = !isStage;
+    resultGoalsEl.innerHTML = isStage ? goalListHtml(saveData, currentStageId) : '';
+  }
+
   function gameOver() {
-    if (isGoalSequence) return; // ゴール演出中はゲームオーバーにならない
     stopBGM();
+    stopCountdown();
+    renderResultGoals();
     if (gameHud) gameHud.style.display = 'none';
     gameState = 'gameover';
     player.state = 'GAMEOVER';
@@ -1359,7 +1084,11 @@ import {
       badge.className = `achieve-detail-badge ${unlocked ? 'unlocked' : 'locked'}`;
     }
     if (title) title.textContent = unlocked ? item.title : '？？？';
-    if (cond) cond.textContent = item.cond;
+    if (cond) {
+      const product = ITEM_DB.find((i) => i.id === item.itemId);
+      const isHidden = product && !isReleased(product, saveData);
+      cond.textContent = isHidden ? item.cond.replace(product.name, '？？？') : item.cond;
+    }
     if (desc) desc.textContent = unlocked ? item.desc : '？？？';
 
     playSE('confirm');
@@ -1417,12 +1146,6 @@ import {
     },
   });
 
-  const STAGE_NAMES = {
-    1: 'ステージ1 (初級)',
-    2: 'ステージ2 (中級)',
-    3: 'ステージ3 (上級)',
-  };
-
   // --- ステージモード画面のレンダリング ---
   function renderStageModeScreen() {
     if (!stageListEl) return;
@@ -1441,7 +1164,7 @@ import {
       if (!isUnlocked) btn.disabled = true;
 
       // 文字バッジは付けず、名称のみ表示
-      btn.textContent = STAGE_NAMES[stage.id] || stage.name;
+      btn.textContent = stage.name;
 
       if (isUnlocked) {
         btn.onclick = (e) => {
@@ -1451,7 +1174,11 @@ import {
           startGame('stage', stage.id);
         };
       }
-      stageListEl.appendChild(btn);
+      const row = document.createElement('div');
+      row.className = 'stage-row';
+      row.innerHTML = `<ul class="goal-list">${goalListHtml(saveData, stage.id)}</ul>`;
+      row.prepend(btn);
+      stageListEl.appendChild(row);
     });
   }
 
@@ -1464,8 +1191,8 @@ import {
     showScreen(shopScreen);
 
     ITEM_DB.forEach((item) => {
-      const isOwned = saveData.ownedItems.includes(item.id);
-      const isUnlocked = saveData.unlockedStages >= item.unlockStage;
+      const isOwned = hasItem(item.id);
+      const isUnlocked = isReleased(item, saveData);
 
       const row = document.createElement('div');
       row.className = 'shop-item-row';
@@ -1475,19 +1202,25 @@ import {
       if (isOwned) {
         actionHtml = `<button class="btn btn-secondary btn-buy" disabled>購入済み</button>`;
       } else if (!isUnlocked) {
-        actionHtml = `<button class="btn btn-secondary btn-buy item-unreleased" disabled>未入荷</button>`;
+        actionHtml = `<button class="btn btn-secondary btn-buy item-unreleased" disabled>？ G</button>`;
       } else {
         const canBuy = saveData.coins >= item.price;
         actionHtml = `<button class="btn btn-primary btn-buy" ${canBuy ? '' : 'disabled'}>購入 (${item.price} G)</button>`;
       }
 
+      const name = isUnlocked ? item.name : '？？？';
+      const desc = isUnlocked
+        ? item.desc
+        : `ステージ${item.requiredStage}の目標を3つ達成すると入荷`;
+      const icon = isUnlocked
+        ? `<img src="${imgSrc}" alt="${name}" class="shop-item-img" />`
+        : '<span class="shop-item-unknown">？</span>';
+
       row.innerHTML = `
-        <div class="shop-item-icon-box">
-          <img src="${imgSrc}" alt="${item.name}" class="shop-item-img" />
-        </div>
+        <div class="shop-item-icon-box">${icon}</div>
         <div class="shop-item-info">
-          <div class="shop-item-name">${item.name}</div>
-          <div class="shop-item-desc">${item.desc}</div>
+          <div class="shop-item-name">${name}</div>
+          <div class="shop-item-desc">${desc}</div>
         </div>
         <div class="shop-item-actions">
           ${actionHtml}
@@ -1711,6 +1444,7 @@ import {
     () => {
       playSE('cancel');
       stopBGM();
+      stopCountdown();
       closeModal('retire-modal');
       gameState = 'start';
       isPaused = false;
@@ -1763,20 +1497,9 @@ import {
 
   function initWorld() {
     resizeCanvas();
-    const groundY = canvas.height - blockHeight;
-    player.y = groundY - player.height;
+    player.y = groundLine() - player.height;
     player.state = 'RUNNING';
-
-    blocks = [];
-    for (let x = 0; x < canvas.width + blockWidth * 2; x += blockWidth) {
-      blocks.push({
-        x: x,
-        y: groundY,
-        width: blockWidth,
-        height: blockHeight,
-      });
-    }
-
+    world = createFlatWorld(canvas.width + BLOCK.width * 2);
     scenery.reset(canvas.width);
   }
 
