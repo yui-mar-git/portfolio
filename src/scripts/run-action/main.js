@@ -94,9 +94,17 @@ import {
   let currentBgmAudio = null;
   let currentBgmId = null;
 
+  /** 星の音。取ってから読み込むと遅れて鳴るので、走り始めに読み込んでおく */
+  let starAudio = null;
+
+  function prepareStarSE() {
+    starAudio = new Audio(SE_DB.star);
+    starAudio.preload = 'auto';
+  }
+
   function playSE(seId) {
     if (!SE_DB[seId]) return null;
-    const se = new Audio(SE_DB[seId]);
+    const se = seId === 'star' && starAudio ? starAudio : new Audio(SE_DB[seId]);
     se.volume = configSeVolume * (SE_GAIN[seId] ?? 1);
     se.play().catch((e) => console.log('SE play failed:', e));
     return se;
@@ -291,12 +299,12 @@ import {
 
   /** カウントの間、何も置かずに平らにしておく道の長さ。ステージの配置もこれにそろえている */
   const FLAT_START = 1320;
-  /** 「3、2、1」の長さ。この直後の「スタート！」で、STARTの旗を通り抜けて、BGMを流す */
+  /** 「3、2、1」の長さ。この直後の「スタート！」で、STARTの旗を通り抜ける */
   const START_STEP = 3 * STEPS_PER_SECOND;
+  /** BGMを流し始めるとき。曲の頭に約0.5秒の無音があるので、「スタート！」から1拍（1秒）あけて聞こえる */
+  const BGM_START_STEP = START_STEP + 0.5 * STEPS_PER_SECOND;
   /** カウントの音が鳴り終わるまでの長さ */
   const COUNTDOWN_STEPS = 4.5 * STEPS_PER_SECOND;
-  /** 走るBGMの、頭の無音の長さ（秒）。飛ばして流し、「スタート！」に音の出だしを合わせる */
-  const RUN_BGM_LEAD_IN = 0.5;
   /** ゴールしたあと、右へ走り抜ける速さ */
   const GOAL_RUN_SPEED = 4.5;
   const MAGNET_RADIUS = 140;
@@ -350,7 +358,7 @@ import {
     scenery.update(scrollSpeed, canvas.width);
     startX -= scrollSpeed;
     if (goalX !== null) goalX -= scrollSpeed;
-    if (step === START_STEP) startRunBGM();
+    if (step === BGM_START_STEP) startRunBGM();
     nextChunkX -= scrollSpeed;
     if (timeElement) {
       timeElement.textContent =
@@ -395,7 +403,7 @@ import {
 
   function startRunBGM() {
     if (!currentBgmAudio) return;
-    currentBgmAudio.currentTime = RUN_BGM_LEAD_IN;
+    currentBgmAudio.currentTime = 0;
     currentBgmAudio.muted = false;
   }
 
@@ -948,6 +956,7 @@ import {
     startX = startFlagX();
     stopCountdown();
     countdownAudio = playSE('countdown');
+    if (mode === 'stage') prepareStarSE();
 
     if (gameHud) gameHud.style.display = 'flex';
     const bottomHud = document.getElementById('bottom-hud');
