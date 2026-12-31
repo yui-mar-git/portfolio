@@ -6,7 +6,8 @@ import seCancel from '../../assets/games/run-action/audio/se/キャンセル1.mp
 import seStageClear from '../../assets/games/run-action/audio/se/maou_game_jingle01.mp3';
 import seCountdown from '../../assets/games/run-action/audio/se/カウントダウン電子音.mp3';
 import seGoal from '../../assets/games/run-action/audio/se/ラッパのファンファーレ.mp3';
-import seStar from '../../assets/games/run-action/audio/se/パワーアップ.mp3';
+import seStar from '../../assets/games/run-action/audio/se/きらーん1.mp3';
+import seCoin from '../../assets/games/run-action/audio/se/決定ボタンを押す51.mp3';
 import seFire from '../../assets/games/run-action/audio/se/火炎魔法1.mp3';
 
 import bgmField from '../../assets/games/run-action/audio/bgm/maou_game_field01.mp3';
@@ -78,7 +79,11 @@ import {
     goal: seGoal,
     fire: seFire,
     star: seStar,
+    coin: seCoin,
   };
+
+  /** 続けて鳴る音を、ほかの音より控えめにする倍率 */
+  const SE_GAIN = { coin: 0.6 };
 
   const BGM_DB = {
     field: bgmField,
@@ -92,7 +97,7 @@ import {
   function playSE(seId) {
     if (!SE_DB[seId]) return null;
     const se = new Audio(SE_DB[seId]);
-    se.volume = configSeVolume;
+    se.volume = configSeVolume * (SE_GAIN[seId] ?? 1);
     se.play().catch((e) => console.log('SE play failed:', e));
     return se;
   }
@@ -419,7 +424,7 @@ import {
       }
       if (!isPicked(coin, COIN_SIZE)) return true;
 
-      playSE('confirm');
+      playSE('coin');
       const value = hasItem('double_coins') ? 2 : 1;
       pickedCoins += 1;
       sessionCoins += value;
